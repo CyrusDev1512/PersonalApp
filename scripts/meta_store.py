@@ -198,6 +198,13 @@ class MetaStore:
                 self._drop_page(db, row['id'])
             db.execute('DELETE FROM businesses WHERE id=?', (business_id,))
 
+    def update_business(self, business_id: str, *, name: str | None = None, info: dict | None = None):
+        with self.connect() as db:
+            if name is not None:
+                db.execute('UPDATE businesses SET name=? WHERE id=?', (name, business_id))
+            if info is not None:
+                db.execute('UPDATE businesses SET info=? WHERE id=?', (json.dumps(info, ensure_ascii=False), business_id))
+
     def businesses(self) -> list[dict]:
         with self.connect() as db:
             rows = db.execute('SELECT id, name, info, added, updated FROM businesses ORDER BY added').fetchall()
