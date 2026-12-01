@@ -1,29 +1,11 @@
 """Windows-local account vault. Never serialize decrypted sessions to disk."""
-import ctypes
-from ctypes import wintypes
 import json
-import os
 from pathlib import Path
 import sqlite3
 import time
 from contextlib import contextmanager
 
-
-def crypt(data, decrypt=False):
-    if os.name != 'nt':
-        raise OSError('Kho phiên yêu cầu Windows DPAPI.')
-    class Blob(ctypes.Structure):
-        _fields_ = [('size', wintypes.DWORD), ('data', ctypes.POINTER(ctypes.c_ubyte))]
-    buf = ctypes.create_string_buffer(data)
-    source = Blob(len(data), ctypes.cast(buf, ctypes.POINTER(ctypes.c_ubyte)))
-    output = Blob()
-    api = ctypes.windll.crypt32.CryptUnprotectData if decrypt else ctypes.windll.crypt32.CryptProtectData
-    if not api(ctypes.byref(source), None, None, None, None, 1, ctypes.byref(output)):
-        raise OSError('Không mở được kho phiên Windows. Không ghi đè dữ liệu.')
-    try:
-        return ctypes.string_at(output.data, output.size)
-    finally:
-        ctypes.windll.kernel32.LocalFree(output.data)
+from scripts.winsec import crypt  # re-exported for existing callers
 
 
 class AccountStore:

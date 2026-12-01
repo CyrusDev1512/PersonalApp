@@ -37,3 +37,6 @@ private/
 /desktop-runtime.json
 /desktop-events.jsonl
 /app-window-*/
+
+# Meta Business app: portable data folder beside the exe/source
+/data/
