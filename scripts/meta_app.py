@@ -8,6 +8,8 @@ Tokens never leave this process in a response.
 """
 from __future__ import annotations
 
+import base64
+import binascii
 import secrets
 import threading
 import time
@@ -20,10 +22,10 @@ from scripts.google_oauth import GoogleSignIn, load_client
 from scripts.license_core import VN, LicenseError, days_left, normalize_email, verify
 from scripts.local_http import AppError
 from scripts.meta_api import TASKS_FOR, MetaClient, MetaError, Page, REQUIRED_PERMISSIONS
-from scripts.meta_paths import DataLocation
+from scripts.meta_paths import DataLocation, app_dir
 from scripts.meta_poller import Poller, clamp_interval
 from scripts.meta_store import MetaStore, StoreError
-from scripts.secret_box import DpapiBox, PasswordBox, SecretError
+from scripts.secret_box import DpapiBox, PasswordBox, SecretError, open_bundle, seal_bundle
 from scripts.winsec import protect_directory
 
 THEMES = ('dark', 'light', 'windows')
@@ -41,8 +43,10 @@ def _can(tasks) -> dict:
 class MetaLab:
     def __init__(self, location: DataLocation, *, client_factory=None, signin_factory=None, public_key=None,
                  clock=time.time, opener=webbrowser.open, protect=protect_directory, machine_box=None,
-                 autostart=True):
+                 autostart=True, portable_target=None):
         self.location = location
+        self.portable_target = portable_target  # where 'switch to portable' writes (default: data\ beside exe)
+        self.restart_required = False
         protect(location.path)
         self.csrf = secrets.token_urlsafe(32)
         self.lock = threading.RLock()
@@ -127,6 +131,8 @@ class MetaLab:
             '/api/report': self.report, '/api/status': self.status, '/api/status/recheck': self.recheck,
             '/api/poll-now': self.poll_now, '/api/settings/save': self.settings_save,
             '/api/open-url': self.open_url,
+            '/api/backup/export': self.backup_export, '/api/backup/inspect': self.backup_inspect,
+            '/api/backup/import': self.backup_import, '/api/mode/portable': self.mode_portable,
         }
         return {path: self._guard(fn) for path, fn in routes.items()}
 
@@ -167,6 +173,7 @@ class MetaLab:
         stage = self.stage()
         out = {'csrf': self.csrf, 'ui_protocol': meta_config.UI_PROTOCOL, 'version': meta_config.APP_VERSION,
                'stage': stage, 'mode': self.location.mode, 'settings': self._settings(),
+               'restart_required': self.restart_required,
                'google': self.signin.status() if self.signin else {'state': 'idle'},
                'license': None, 'license_error': None}
         if self.license:
@@ -550,6 +557,67 @@ class MetaLab:
         if 'poll_interval' in data:
             self.store.set_setting('poll_interval', clamp_interval(data['poll_interval']))
             self.poller.poke()
+        return self.state()
+
+    # ------------------------------------------------------------ backup / data mode
+    @staticmethod
+    def _password(data) -> str:
+        return str(data.get('password') or '')
+
+    @staticmethod
+    def _blob(data) -> bytes:
+        try:
+            raw = base64.b64decode(str(data.get('content_b64') or ''), validate=True)
+        except (ValueError, binascii.Error):
+            raise AppError('File sao lưu không đọc được.') from None
+        if not raw or len(raw) > 1_500_000:
+            raise AppError('File sao lưu không hợp lệ.')
+        return raw
+
+    def backup_export(self, data):
+        self._require('connect', 'main')
+        blob = seal_bundle(self._password(data), self.store.export_bundle())
+        now = self.clock()
+        self.store.set_setting('last_backup', now)
+        self.store.event('info', 'backup', 'Xuất bản sao lưu')
+        stamp = datetime.fromtimestamp(now, VN).strftime('%Y%m%d-%H%M')
+        return {'filename': f'CommentLab-{stamp}.clbak', 'content_b64': base64.b64encode(blob).decode('ascii')}
+
+    def backup_inspect(self, data):
+        self._require('activate', 'connect', 'main')
+        return self.store.bundle_summary(open_bundle(self._password(data), self._blob(data)))
+
+    def backup_import(self, data):
+        self._require('activate', 'connect', 'main')
+        if data.get('confirm') is not True:
+            raise AppError('Cần xác nhận ghi đè.')
+        bundle = open_bundle(self._password(data), self._blob(data))
+        self.store.bundle_summary(bundle)
+        self.poller.stop()
+        self.store.import_bundle(bundle)
+        self.store.event('info', 'backup', 'Nhập bản sao lưu')
+        self._load_license()
+        self.poller.poke(clear_stop=True)
+        self._maybe_start()
+        return self.state()
+
+    def mode_portable(self, data):
+        """Copy everything to data\\ beside the exe, re-encrypted with a master password."""
+        self._require('activate', 'connect', 'main')
+        if self.location.mode != 'machine':
+            raise AppError('Đang ở chế độ di động.')
+        if data.get('confirm') is not True:
+            raise AppError('Cần xác nhận.')
+        target = self.portable_target or (app_dir() / 'data')
+        if target.exists() and any(target.iterdir()):
+            raise AppError('Thư mục data cạnh ứng dụng đã có dữ liệu.')
+        box = PasswordBox.create(self._password(data))
+        copy = self.store.copy_to(target / self.location.db.name, box)
+        copy.set_setting('vault', box.vault)
+        copy.event('info', 'data', 'Chuyển sang chế độ di động')
+        self.store.event('info', 'data', 'Đã chép sang chế độ di động')
+        self.restart_required = True
+        self.poller.stop()
         return self.state()
 
     def open_url(self, data):

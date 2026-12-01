@@ -240,6 +240,51 @@ class MetaAppTests(unittest.TestCase):
         self.assertEqual(self.post('/api/inbox')[0], 409)
         self.assertEqual(self.post('/api/connect/save', {'token': SYS_TOKEN})[0], 409)
 
+    def fast_kdf(self):
+        import scripts.secret_box as sb
+        original = sb.KDF
+        sb.KDF = {'n': 2 ** 10, 'r': 8, 'p': 1}
+        self.addCleanup(setattr, sb, 'KDF', original)
+
+    def test_backup_round_trip_to_new_machine(self):
+        self.fast_kdf()
+        self.activate_and_connect()
+        self.post('/api/templates/save', {'name': 'Riêng', 'body': 'x', 'shortcut': '/rieng'})
+        self.assertEqual(self.post('/api/backup/export', {'password': '123'})[0], 400)
+        status, res, raw = self.post('/api/backup/export', {'password': 'mat-khau-sao-luu'})
+        self.assertEqual(status, 200)
+        self.assertTrue(res['filename'].endswith('.clbak'))
+        blob = base64.b64decode(res['content_b64'])
+        self.assertNotIn(SYS_TOKEN.encode(), blob)
+        self.assertNotIn(SYS_TOKEN.encode(), raw)
+        # another machine: empty data folder
+        self.start(DataLocation(self.dir / 'other', 'machine'))
+        self.assertEqual(self.get('/api/state')[1]['stage'], 'activate')
+        bad = self.post('/api/backup/inspect', {'password': 'sai-mat-khau', 'content_b64': res['content_b64']})
+        self.assertEqual(bad[1]['code'], 'wrong_password')
+        summary = self.post('/api/backup/inspect', {'password': 'mat-khau-sao-luu', 'content_b64': res['content_b64']})[1]
+        self.assertEqual((summary['businesses'], summary['pages'], summary['license']), (['Doanh nghiệp thử'], 1, 'THN202600001'))
+        self.assertEqual(self.post('/api/backup/import', {'password': 'mat-khau-sao-luu', 'content_b64': res['content_b64']})[0], 400)
+        state = self.post('/api/backup/import', {'password': 'mat-khau-sao-luu', 'content_b64': res['content_b64'],
+                                                 'confirm': True})[1]
+        self.assertEqual(state['stage'], 'main')
+        self.assertEqual(self.lab.store.page_token('100'), PAGE_TOKEN)
+        self.assertTrue(any(t['shortcut'] == '/rieng' for t in self.lab.store.templates()))
+
+    def test_switch_to_portable(self):
+        self.fast_kdf()
+        self.activate_and_connect()
+        target = self.dir / 'exe' / 'data'
+        self.lab.portable_target = target
+        self.assertEqual(self.post('/api/mode/portable', {'password': 'mat-khau-thu'})[0], 400)  # needs confirm
+        state = self.post('/api/mode/portable', {'password': 'mat-khau-thu', 'confirm': True})[1]
+        self.assertTrue(state['restart_required'])
+        self.assertEqual(self.post('/api/mode/portable', {'password': 'mat-khau-thu', 'confirm': True})[0], 400)
+        self.start(DataLocation(target, 'portable'))
+        self.assertEqual(self.get('/api/state')[1]['stage'], 'locked')
+        self.assertEqual(self.post('/api/unlock', {'password': 'mat-khau-thu'})[1]['stage'], 'main')
+        self.assertEqual(self.lab.store.page_token('100'), PAGE_TOKEN)
+
     def test_portable_setup_and_unlock(self):
         loc = DataLocation(self.dir / 'portable', 'portable')
         self.start(loc)

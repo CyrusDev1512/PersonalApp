@@ -7,6 +7,7 @@ HTTP threads can share the file.
 """
 from __future__ import annotations
 
+import base64
 import json
 import re
 import sqlite3
@@ -482,6 +483,87 @@ class MetaStore:
             db.execute('INSERT OR REPLACE INTO sync_state(page_id, since, next_due, interval, last_ok, last_error, stopped)'
                        ' VALUES(?,?,?,?,?,?,?)', (page_id, state['since'], state['next_due'], state['interval'],
                                                   state['last_ok'], state['last_error'], state['stopped']))
+
+    # ------------------------------------------------------------ backup
+    BACKUP_SETTINGS = ('theme', 'density', 'poll_interval', 'active_business', 'last_seen')
+
+    def export_bundle(self) -> dict:
+        """Everything needed to rebuild the app elsewhere (tokens in plain text:
+        the caller must seal the result with a password). Comments are not
+        included; they are polled again."""
+        with self.connect() as db:
+            businesses = [dict(r) for r in db.execute('SELECT id, name, secret, info FROM businesses')]
+            pages = [dict(r) for r in db.execute('SELECT id, business_id, name, secret, tasks, enabled FROM pages')]
+            templates = [dict(r) for r in db.execute('SELECT name, grp, body, shortcut, use, scope, pinned, used FROM templates')]
+            lic = db.execute('SELECT * FROM license').fetchone()
+        return {
+            'format': 'commentlab-backup', 'v': 1, 'created': self.clock(),
+            'settings': {k: self.setting(k) for k in self.BACKUP_SETTINGS if self.setting(k) is not None},
+            'businesses': [{'id': b['id'], 'name': b['name'], 'info': json.loads(b['info']),
+                            'token': self._open(b['secret'])} for b in businesses],
+            'pages': [{'id': p['id'], 'business_id': p['business_id'], 'name': p['name'],
+                       'tasks': json.loads(p['tasks']), 'enabled': bool(p['enabled']),
+                       'token': self._open(p['secret'])} for p in pages],
+            'templates': [dict(t, scope=json.loads(t['scope']) if t['scope'] else None, pinned=bool(t['pinned']))
+                          for t in templates],
+            'license': ({'raw': base64.b64encode(lic['raw']).decode('ascii'), 'license_id': lic['license_id'],
+                         'email': lic['email'], 'issued': lic['issued'], 'expires': lic['expires']} if lic else None),
+        }
+
+    @staticmethod
+    def bundle_summary(bundle: dict) -> dict:
+        if bundle.get('format') != 'commentlab-backup' or bundle.get('v') != 1:
+            raise StoreError('File không phải bản sao lưu CommentLab.')
+        return {'created': bundle.get('created'), 'businesses': [b['name'] for b in bundle.get('businesses', [])],
+                'pages': len(bundle.get('pages', [])), 'templates': len(bundle.get('templates', [])),
+                'license': (bundle.get('license') or {}).get('license_id')}
+
+    def import_bundle(self, bundle: dict):
+        """Replace configuration, tokens, templates and license with the bundle's."""
+        self.bundle_summary(bundle)
+        now = self.clock()
+        with self.connect() as db:
+            for table in ('comments', 'posts', 'sync_state', 'actions', 'pages', 'businesses', 'templates', 'license'):
+                db.execute(f'DELETE FROM {table}')
+            for b in bundle['businesses']:
+                db.execute('INSERT INTO businesses(id, name, secret, info, added, updated) VALUES(?,?,?,?,?,?)',
+                           (b['id'], b['name'], self._seal(b['token']), json.dumps(b.get('info') or {}, ensure_ascii=False),
+                            now, now))
+            for p in bundle['pages']:
+                db.execute('INSERT INTO pages(id, business_id, name, secret, tasks, enabled, updated) VALUES(?,?,?,?,?,?,?)',
+                           (p['id'], p['business_id'], p['name'], self._seal(p['token']), json.dumps(p.get('tasks') or []),
+                            int(p.get('enabled', True)), now))
+            for t in bundle['templates']:
+                db.execute('INSERT INTO templates(name, grp, body, shortcut, use, scope, pinned, used, updated) '
+                           'VALUES(?,?,?,?,?,?,?,?,?)',
+                           (t['name'], t.get('grp') or 'Khác', t['body'], t.get('shortcut'), t.get('use') or 'public',
+                            json.dumps(t['scope']) if t.get('scope') else None, int(bool(t.get('pinned'))),
+                            int(t.get('used') or 0), now))
+            lic = bundle.get('license')
+            if lic:
+                db.execute('INSERT INTO license(one, raw, license_id, email, issued, expires, activated) '
+                           'VALUES(1,?,?,?,?,?,?)', (base64.b64decode(lic['raw']), lic['license_id'], lic['email'],
+                                                     lic.get('issued'), lic.get('expires'), now))
+        for key, value in (bundle.get('settings') or {}).items():
+            if key in self.BACKUP_SETTINGS:
+                self.set_setting(key, value)
+
+    def copy_to(self, path: Path, new_box) -> 'MetaStore':
+        """Copy the whole database to ``path`` and re-encrypt its secrets with ``new_box``."""
+        path = Path(path)
+        if path.exists():
+            raise StoreError('Nơi chép đã có dữ liệu.')
+        path.parent.mkdir(parents=True, exist_ok=True)
+        src = sqlite3.connect(self.path)
+        dst = sqlite3.connect(path)
+        try:
+            src.backup(dst)
+        finally:
+            dst.close()
+            src.close()
+        copy = MetaStore(path, self.box, clock=self.clock)
+        copy.rekey(new_box)
+        return copy
 
     # ------------------------------------------------------------ report
     def report(self, *, page_ids: list[str], start: float, end: float, tz_offset: float = 7 * 3600) -> dict:
