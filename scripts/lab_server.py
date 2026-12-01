@@ -412,8 +412,29 @@ class Handler(BaseHTTPRequestHandler):
             return self.response(404, {"error": "Thiếu file giao diện."})
         return self.response(200, entry[0], entry[1])
 
+    def discard_unread_body(self):
+        # Closing a Windows socket with unread request bytes sends RST, which can
+        # abort the client before it reads our error status (WinError 10053).
+        # Drain a bounded body first; anything larger or chunked just closes.
+        if getattr(self, "body_read", False):
+            return
+        self.body_read = True
+        try:
+            size = int(self.headers.get("Content-Length", "0"))
+        except ValueError:
+            return
+        if self.headers.get("Transfer-Encoding") or not 0 < size <= MAX_BODY:
+            return
+        try:
+            self.connection.settimeout(10)
+            self.rfile.read(size)
+        except OSError:
+            pass
+
     def do_POST(self):
+        self.body_read = False
         if not self.allowed(mutation=True):
+            self.discard_unread_body()
             return self.response(403, {"error": "Phiên giao diện không hợp lệ. Tải lại trang local rồi thử lại."})
         try:
             if self.headers.get("Content-Type", "").split(";")[0] != "application/json":
@@ -424,6 +445,7 @@ class Handler(BaseHTTPRequestHandler):
             if not 0 < size <= MAX_BODY:
                 raise LabError("Dữ liệu quá lớn hoặc rỗng.", 413)
             self.connection.settimeout(10)
+            self.body_read = True
             data = json.loads(self.rfile.read(size))
             if not isinstance(data, dict):
                 raise LabError("Dữ liệu phải là một đối tượng JSON.")
@@ -458,8 +480,10 @@ class Handler(BaseHTTPRequestHandler):
                 raise LabError("Không có thao tác này.", 404)
             self.response(200, action(data))
         except LabError as exc:
+            self.discard_unread_body()
             self.response(exc.status, {"error": str(exc)})
         except (ValueError, TypeError, UnicodeError):
+            self.discard_unread_body()
             self.response(400, {"error": "Dữ liệu không hợp lệ. Kiểm tra định dạng link, file JSON và nội dung."})
         except Exception:
             self.response(500, {"error": "Không hoàn tất thao tác local. Kiểm tra quyền ghi thư mục. Nếu vừa gửi, kiểm tra lịch sử và bài Facebook trước khi gửi tiếp."})
