@@ -101,7 +101,9 @@ trước khi đụng vào giao diện, xác thực hay license.
 - License mức 2: script cấp `.lic` (chạy trên máy nhà cung cấp) + kiểm tra trong app.
 - Tiến độ 2026-12-01:
   - Code cho P0–P3 và license đã xong, có test.
-  - `ui-meta/` nối API thật nhưng chưa commit (chờ duyệt UI).
+  - `ui-meta/` nối API thật, đã commit cùng `tests/ui_meta.test.cjs`.
+  - Mockup hướng mở rộng (Tin nhắn Page, Tự động hoá theo từ khoá, Lead) đã vẽ,
+    chưa có code. Phần Tin nhắn cần kiểm quyền đọc hộp thư bằng token thật trước.
 - Còn lại:
   - Chạy `probe` bằng token thật để xác nhận Standard Access.
   - Tạo cặp khoá license, rồi dán `PUBLIC_KEY_B64`.
