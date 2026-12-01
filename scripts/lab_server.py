@@ -398,8 +398,23 @@ class Handler(BaseHTTPRequestHandler):
             return self.response(404, {"error": "Thiếu file giao diện."})
         return self.response(200, entry[0], entry[1])
 
+    def drain_body(self):
+        # Read a small unread body before refusing, otherwise Windows resets the
+        # connection and the client never sees the 403.
+        try:
+            size = int(self.headers.get("Content-Length", "0"))
+        except ValueError:
+            return
+        if 0 < size <= MAX_BODY and not self.headers.get("Transfer-Encoding"):
+            self.connection.settimeout(10)
+            try:
+                self.rfile.read(size)
+            except OSError:
+                pass
+
     def do_POST(self):
         if not self.allowed(mutation=True):
+            self.drain_body()
             return self.response(403, {"error": "Phiên giao diện không hợp lệ. Tải lại trang local rồi thử lại."})
         try:
             if self.headers.get("Content-Type", "").split(";")[0] != "application/json":

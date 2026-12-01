@@ -15,6 +15,7 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
+from scripts.meta_api import graph_ts  # noqa: F401  (re-exported)
 from scripts.secret_box import SecretError
 
 SCHEMA_VERSION = 1
@@ -37,7 +38,7 @@ CREATE TABLE IF NOT EXISTS pages(
     updated REAL NOT NULL);
 CREATE TABLE IF NOT EXISTS posts(
     id TEXT PRIMARY KEY, page_id TEXT NOT NULL, ad INTEGER NOT NULL DEFAULT 0, excerpt TEXT,
-    permalink TEXT, created_ts REAL, updated_ts REAL, checked_ts REAL);
+    permalink TEXT, created_ts REAL, updated_ts REAL, checked_ts REAL, gone INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS comments(
     id TEXT PRIMARY KEY, page_id TEXT NOT NULL, post_id TEXT, parent_id TEXT,
     author TEXT, author_id TEXT, message TEXT NOT NULL DEFAULT '', created_ts REAL NOT NULL,
@@ -75,16 +76,6 @@ SEED_TEMPLATES = (
 
 class StoreError(ValueError):
     pass
-
-
-def graph_ts(value) -> float | None:
-    """'2026-12-01T02:00:00+0000' -> epoch seconds."""
-    if not value:
-        return None
-    try:
-        return datetime.strptime(value, '%Y-%m-%dT%H:%M:%S%z').timestamp()
-    except (TypeError, ValueError):
-        return None
 
 
 class MetaStore:
@@ -254,17 +245,36 @@ class MetaStore:
                         graph_ts(post.get('updated_time')) or graph_ts(post.get('created_time'))))
 
     def posts_to_check(self, page_id: str, *, window_start: float, limit: int = 50) -> list[dict]:
-        """Posts with activity not yet read (updated after last check), newest first."""
+        """Posts whose Graph updated_time moved past the last check, newest first.
+
+        ``checked_ts`` holds Graph's own updated_time at the last read, so local
+        clock skew can never hide a new comment.
+        """
         with self.connect() as db:
-            rows = db.execute('SELECT * FROM posts WHERE page_id=? AND COALESCE(updated_ts, created_ts, 0) >= ? '
-                              'AND (checked_ts IS NULL OR updated_ts IS NULL OR updated_ts > checked_ts) '
+            rows = db.execute('SELECT * FROM posts WHERE page_id=? AND gone=0 '
+                              'AND COALESCE(updated_ts, created_ts, 0) >= ? '
+                              'AND (checked_ts IS NULL OR (updated_ts IS NOT NULL AND updated_ts > checked_ts)) '
                               'ORDER BY COALESCE(updated_ts, created_ts) DESC LIMIT ?',
                               (page_id, window_start, limit)).fetchall()
         return [dict(r) for r in rows]
 
-    def mark_post_checked(self, post_id: str, when: float):
+    def tracked_posts(self, page_id: str, *, window_start: float) -> list[str]:
         with self.connect() as db:
-            db.execute('UPDATE posts SET checked_ts=? WHERE id=?', (when, post_id))
+            return [r['id'] for r in db.execute(
+                'SELECT id FROM posts WHERE page_id=? AND gone=0 AND COALESCE(updated_ts, created_ts, 0) >= ? '
+                'ORDER BY COALESCE(updated_ts, created_ts) DESC', (page_id, window_start))]
+
+    def set_post_updated(self, post_id: str, updated_ts: float):
+        with self.connect() as db:
+            db.execute('UPDATE posts SET updated_ts=MAX(COALESCE(updated_ts, 0), ?) WHERE id=?', (updated_ts, post_id))
+
+    def mark_post_checked(self, post_id: str, mark: float):
+        with self.connect() as db:
+            db.execute('UPDATE posts SET checked_ts=? WHERE id=?', (mark, post_id))
+
+    def mark_post_gone(self, post_id: str):
+        with self.connect() as db:
+            db.execute('UPDATE posts SET gone=1 WHERE id=?', (post_id,))
 
     def upsert_comments(self, page_id: str, post_id: str | None, rows: list[dict]) -> int:
         """Store comments from Graph. Returns how many were new.

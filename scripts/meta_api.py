@@ -27,6 +27,8 @@ import json
 import os
 import sys
 from dataclasses import dataclass, field
+from datetime import datetime
+from urllib.parse import urlencode
 
 GRAPH_HOST = 'https://graph.facebook.com'
 
@@ -41,7 +43,19 @@ TASKS_FOR = {'read': {'MODERATE', 'CREATE_CONTENT', 'MANAGE', 'ANALYZE'},
 
 COMMENT_FIELDS = ('id,message,created_time,from{id,name},can_hide,can_reply_privately,'
                   'is_hidden,parent{id}')
+POST_FIELDS = 'id,message,created_time,updated_time,permalink_url'
 MAX_PAGES = 20  # hard stop for cursor pagination
+BATCH_MAX = 50  # Graph batch limit
+
+
+def graph_ts(value) -> float | None:
+    """'2026-12-01T02:00:00+0000' -> epoch seconds (None when absent or malformed)."""
+    if not value:
+        return None
+    try:
+        return datetime.strptime(value, '%Y-%m-%dT%H:%M:%S%z').timestamp()
+    except (TypeError, ValueError):
+        return None
 
 
 # ---------------------------------------------------------------- errors
@@ -189,16 +203,19 @@ class MetaClient:
             raise ValueError('path must be a Graph object path')
         return f'{GRAPH_HOST}/{self.version}/{path}' if self.version else f'{GRAPH_HOST}/{path}'
 
-    def request(self, method: str, path: str, *, params=None, data=None, json_body=None, token=None) -> dict:
+    def _exchange(self, method, path, *, params=None, data=None, json_body=None, token=None):
         headers = {'Authorization': f'Bearer {token or self._token}', 'Accept': 'application/json'}
         status, resp_headers, body = self._send(method, self._url(path), headers, params, data, json_body)
         low = {k.lower(): v for k, v in (resp_headers or {}).items()}
         self.api_version = low.get('facebook-api-version', self.api_version)
         self.last_usage = Usage.from_headers(resp_headers)
         try:
-            payload = json.loads(body or b'{}')
+            return status, json.loads(body or b'{}')
         except (TypeError, ValueError):
             raise MetaError('unexpected', http_status=status, message='non-JSON response') from None
+
+    @staticmethod
+    def _check(status, payload) -> dict:
         if not isinstance(payload, dict):
             raise MetaError('unexpected', http_status=status, message='non-object response')
         err = payload.get('error')
@@ -208,6 +225,47 @@ class MetaClient:
             raise MetaError(classify(code, sub, status, err.get('message', '')), code=code, subcode=sub,
                             http_status=status, fbtrace_id=err.get('fbtrace_id'), message=err.get('message', ''))
         return payload
+
+    def request(self, method: str, path: str, *, params=None, data=None, json_body=None, token=None) -> dict:
+        status, payload = self._exchange(method, path, params=params, data=data, json_body=json_body, token=token)
+        return self._check(status, payload)
+
+    def batch(self, items: list[dict], *, token=None) -> list:
+        """Up to 50 GETs in one HTTP call. Each item: {'path': str, 'params': dict}.
+
+        Returns one entry per item: the decoded object, or a MetaError for that
+        item alone. The token stays in the header of the outer request.
+        """
+        if not items:
+            return []
+        if len(items) > BATCH_MAX:
+            raise ValueError('batch is limited to 50 requests')
+        body = []
+        for it in items:
+            path = it['path'].lstrip('/')
+            if '://' in path or path.startswith('.') or '?' in path:
+                raise ValueError('path must be a Graph object path')
+            query = urlencode(it.get('params') or {})
+            body.append({'method': 'GET', 'relative_url': path + ('?' + query if query else '')})
+        status, payload = self._exchange('POST', '', data={'batch': json.dumps(body), 'include_headers': 'false'},
+                                         token=token)
+        if isinstance(payload, dict):
+            self._check(status, payload)  # whole batch refused (token, rate limit...)
+        if not isinstance(payload, list) or len(payload) != len(items):
+            raise MetaError('unexpected', http_status=status, message='batch shape')
+        out = []
+        for entry in payload:
+            if not isinstance(entry, dict):
+                out.append(MetaError('unexpected', message='batch item timed out'))
+                continue
+            try:
+                decoded = json.loads(entry.get('body') or '{}')
+                out.append(self._check(int(entry.get('code') or 500), decoded))
+            except MetaError as exc:
+                out.append(exc)
+            except (TypeError, ValueError):
+                out.append(MetaError('unexpected', message='batch item body'))
+        return out
 
     def get_all(self, path: str, params: dict | None = None, *, token=None, max_pages: int = MAX_PAGES) -> list:
         params = dict(params or {})
@@ -266,6 +324,59 @@ class MetaClient:
                             'can_hide': bool(c.get('can_hide')), 'can_reply_privately': bool(c.get('can_reply_privately')),
                             'is_reply': bool(c.get('parent'))})
         out.sort(key=lambda c: c['created_time'] or '', reverse=True)
+        return out
+
+    # -- polling helpers
+    def posts(self, page: Page, *, edge: str = 'feed', limit: int = 25, max_pages: int = 1) -> list[dict]:
+        """Newest posts with updated_time (bumped by Meta when someone comments)."""
+        if edge not in ('feed', 'ads_posts'):
+            raise ValueError('edge must be feed or ads_posts')
+        return self.get_all(f'{page.id}/{edge}', {'fields': POST_FIELDS, 'limit': limit},
+                            token=page.token, max_pages=max_pages)
+
+    def updated_times(self, page: Page, post_ids: list[str]) -> dict:
+        """{post_id: updated epoch | MetaError} via batch; one bad id never fails the rest."""
+        out = {}
+        for i in range(0, len(post_ids), BATCH_MAX):
+            chunk = post_ids[i:i + BATCH_MAX]
+            results = self.batch([{'path': pid, 'params': {'fields': 'updated_time'}} for pid in chunk],
+                                 token=page.token)
+            for pid, res in zip(chunk, results):
+                out[pid] = res if isinstance(res, MetaError) else graph_ts(res.get('updated_time'))
+        return out
+
+    def comments_for_posts(self, page: Page, post_ids: list[str], *, stop_before: dict | None = None,
+                           limit: int = 100, max_pages: int = 5) -> dict:
+        """{post_id: [raw comment] | MetaError}, newest first, all levels (filter=stream).
+
+        Pages through a post only while its oldest comment so far is newer
+        than ``stop_before[post_id]`` (epoch; None = read up to max_pages).
+        """
+        stop_before = stop_before or {}
+        params = {'fields': COMMENT_FIELDS, 'filter': 'stream', 'order': 'reverse_chronological', 'limit': limit}
+        out = {}
+        for i in range(0, len(post_ids), BATCH_MAX):
+            chunk = post_ids[i:i + BATCH_MAX]
+            results = self.batch([{'path': f'{pid}/comments', 'params': params} for pid in chunk], token=page.token)
+            for pid, res in zip(chunk, results):
+                if isinstance(res, MetaError):
+                    out[pid] = res
+                    continue
+                rows = list(res.get('data') or [])
+                paging = res.get('paging') or {}
+                for _ in range(max_pages - 1):
+                    after = (paging.get('cursors') or {}).get('after')
+                    oldest = graph_ts(rows[-1].get('created_time')) if rows else None
+                    stop = stop_before.get(pid)
+                    if not after or not paging.get('next') or (stop is not None and oldest is not None and oldest < stop):
+                        break
+                    try:
+                        more = self.request('GET', f'{pid}/comments', params=dict(params, after=after), token=page.token)
+                    except MetaError:
+                        break  # keep what was read; the next cycle continues from the post's check mark
+                    rows += more.get('data') or []
+                    paging = more.get('paging') or {}
+                out[pid] = rows
         return out
 
     # -- writes (verified against Graph's own response)
