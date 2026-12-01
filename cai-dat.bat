@@ -1,5 +1,6 @@
 @echo off
-rem Cai dat va mo CommentLab tren may moi. Can: Python 3.12+, Edge hoac trinh duyet bat ky.
+rem Buoc 1 tren may moi: cai thu vien cho CommentLab. Chi can chay mot lan.
+rem Sau do mo CommentLab bang MO-COMMENT-LAB.cmd.
 cd /d "%~dp0"
 
 set "PY="
@@ -12,9 +13,9 @@ if not defined PY (
   exit /b 1
 )
 
-echo [1/2] Cai thu vien ...
+echo Cai thu vien ...
 %PY% -m pip install --disable-pip-version-check requests python-dotenv || (pause & exit /b 1)
 
-echo [2/2] Mo CommentLab ... (dong cua so nay de tat)
-%PY% -m scripts.lab_server --open
+echo.
+echo XONG. Gio mo CommentLab bang file MO-COMMENT-LAB.cmd
 pause
