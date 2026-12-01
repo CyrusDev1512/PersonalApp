@@ -56,12 +56,18 @@ and reports. It runs standalone, with no developer server. The cookie/URL module
 above are not part of it. The architecture decisions are in `CLAUDE.md`.
 
 ```powershell
+python tools/demo_meta.py                       # demo: real UI + backend, fake Graph/Google/license
 python commentlab-entry.py                      # run from source (Edge --app window)
 python commentlab-entry.py --smoke-test out.json
 python -m scripts.meta_api probe                # read-only check of a system user token (META_SYSTEM_TOKEN)
 python -X utf8 -m unittest discover -s tests -q
 node --test tests/ui_meta.test.cjs
 ```
+
+The demo needs Python 3.12 with `requests` and `cryptography`
+(`pip install requests cryptography`). It opens `http://127.0.0.1:8792/` with
+sample Pages and comments and touches no real account. `--stage activate` or
+`--stage connect` starts at those screens instead.
 
 To release:
 
