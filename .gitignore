@@ -37,12 +37,3 @@ private/
 /desktop-runtime.json
 /desktop-events.jsonl
 /app-window-*/
-
-# Meta Business app: portable data folder beside the exe/source
-/data/
-
-# License keys, issued licenses, Google OAuth client (never in the public repo)
-*.key
-*.pem
-*.lic
-google-oauth-client.json

@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 import secrets
 import sqlite3
+import subprocess
 import tempfile
 import threading
 import time
@@ -17,7 +18,6 @@ import copy
 from scripts.comment_probe import ProbeJournal, parse_target, probe, read_personal_cookies
 from scripts.group_feed import FeedError, load_recent_posts
 from scripts.fb_session import COOKIE_KEYS
-from scripts.winsec import protect_directory  # noqa: F401  (re-exported)
 
 ROOT = Path(__file__).resolve().parents[1]
 MAX_BODY = 2_200_000
@@ -77,6 +77,20 @@ def normalize_cookies(data, expected_id):
         raise LabError("Cần c_user khớp ID đã nhập và cookie xs không rỗng.")
     return [{"name": name, "value": value, "domain": ".facebook.com", "path": "/", "secure": True}
             for name, value in values.items()]
+
+
+def protect_directory(path):
+    path.mkdir(parents=True, exist_ok=True, mode=0o700)
+    if os.name == "nt":
+        # Limit newly generated credential files to the current Windows user.
+        who = subprocess.run(["whoami", "/user", "/fo", "csv", "/nh"], capture_output=True, check=True, text=True)
+        sid = re.search(r"S-1-\d+(?:-\d+)+", who.stdout)
+        if not sid:
+            raise OSError("Unable to determine Windows identity")
+        subprocess.run(["icacls", str(path), "/inheritance:r", "/grant:r",
+                        "*" + sid.group(0) + ":(OI)(CI)F"], capture_output=True, check=True)
+    else:
+        path.chmod(0o700)
 
 
 class Lab:
@@ -398,23 +412,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.response(404, {"error": "Thiếu file giao diện."})
         return self.response(200, entry[0], entry[1])
 
-    def drain_body(self):
-        # Read a small unread body before refusing, otherwise Windows resets the
-        # connection and the client never sees the 403.
-        try:
-            size = int(self.headers.get("Content-Length", "0"))
-        except ValueError:
-            return
-        if 0 < size <= MAX_BODY and not self.headers.get("Transfer-Encoding"):
-            self.connection.settimeout(10)
-            try:
-                self.rfile.read(size)
-            except OSError:
-                pass
-
     def do_POST(self):
         if not self.allowed(mutation=True):
-            self.drain_body()
             return self.response(403, {"error": "Phiên giao diện không hợp lệ. Tải lại trang local rồi thử lại."})
         try:
             if self.headers.get("Content-Type", "").split(";")[0] != "application/json":

@@ -10,9 +10,22 @@ import threading
 import time
 
 from scripts.desktop_window import BrowserWindowTracker, focus_process, wait_for_window_close
-from scripts.desktop_shell import desktop_event, edge_path  # noqa: F401  (shared launcher helpers)
 
 from scripts.lab_server import make_server, protect_directory
+
+
+def desktop_event(root, event, **fields):
+    """Small lifecycle-only diagnostic ring; never accepts requests or credentials."""
+    allowed = {'browser_pid', 'port', 'exception_type'}
+    entry = {'event': event, 'time': int(time.time()), 'launcher_pid': os.getpid()}
+    entry.update({key: value for key, value in fields.items() if key in allowed})
+    try:
+        path = root / 'desktop-events.jsonl'
+        rows = path.read_text(encoding='utf-8').splitlines()[-63:] if path.exists() else []
+        rows.append(json.dumps(entry))
+        path.write_text('\n'.join(rows) + '\n', encoding='utf-8')
+    except OSError:
+        pass  # Diagnostics must never stop the app.
 
 
 def asset_root():
@@ -30,6 +43,16 @@ def data_root():
             and (beside / 'private/accounts.sqlite3').is_file()):
         return beside
     return Path(os.environ['LOCALAPPDATA']) / 'CommentLab'
+
+
+def edge_path():
+    for base in (os.environ.get("PROGRAMFILES(X86)"), os.environ.get("PROGRAMFILES"),
+                 os.environ.get("LOCALAPPDATA")):
+        if base:
+            path = Path(base) / "Microsoft/Edge/Application/msedge.exe"
+            if path.is_file():
+                return path
+    return None
 
 
 def smoke_test(report_path):

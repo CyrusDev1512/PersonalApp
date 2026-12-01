@@ -1,8 +1,0 @@
-# Build venv for the CommentLab (Meta Business) release: python scripts/build_meta.py
-# Nuitka needs a C compiler: Visual Studio Build Tools (C++ workload) or
-# let Nuitka download MinGW64 with --allow-downloads.
-nuitka>=2.5,<3
-ordered-set>=4.1
-zstandard>=0.23
-requests>=2.32.5
-cryptography>=44
