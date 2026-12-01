@@ -48,6 +48,35 @@ unknown `--privacy` fails instead of falling back to a wider audience.
 on how it was captured and what breaks if Facebook changes it, and the
 CHANGELOG records the real bug behind each fix rather than a version bump.
 
+## CommentLab · Meta Business (desktop app)
+
+A separate Windows app built only on the official Graph API. It handles comments
+on Pages and ads the user manages: inbox, reply, hide, private reply, templates
+and reports. It runs standalone, with no developer server. The cookie/URL modules
+above are not part of it. The architecture decisions are in `CLAUDE.md`.
+
+```powershell
+python commentlab-entry.py                      # run from source (Edge --app window)
+python commentlab-entry.py --smoke-test out.json
+python -m scripts.meta_api probe                # read-only check of a system user token (META_SYSTEM_TOKEN)
+python -X utf8 -m unittest discover -s tests -q
+node --test tests/ui_meta.test.cjs
+```
+
+To release:
+
+1. Run `python tools/issue_license.py keygen --out <outside repo>`, then paste the
+   printed key into `PUBLIC_KEY_B64` in `scripts/license_core.py`.
+2. Create a Google OAuth client of type "Desktop app", with scope `openid email`.
+3. Fill `GRAPH_SUNSETS` in `scripts/meta_config.py`.
+4. Build in a venv created from `requirements-meta-build.txt`:
+   `python scripts/build_meta.py --google-client <path>`.
+
+To sell a license, run
+`python tools/issue_license.py issue --key <key> --id THN202600001 --email <gmail> --days 365 --out <file.lic>`.
+Keys, ledgers and `.lic` files must stay outside this public repo; the tools
+refuse paths inside it.
+
 ## Setup
 
 ### 1. Install dependencies

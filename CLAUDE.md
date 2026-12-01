@@ -35,10 +35,19 @@ trước khi đụng vào giao diện, xác thực hay license.
   `pages_read_engagement`, `pages_read_user_content` (chưa chắc bắt buộc),
   `pages_manage_engagement`, `pages_manage_metadata`, `pages_messaging`,
   `ads_read`, `business_management`.
-- Tái dùng: vỏ desktop (`desktop.py`, `lab_server.py`: HTTP local + CSRF), mã hoá
-  token (`account_store.py`), khuôn job nền (`sync_jobs.py`), phân loại lỗi
-  (`remote_status.py`). Module mới: `meta_api.py` (client Graph API, phiên bản API
-  nằm trong cấu hình), poller, SQLite một file.
+- Module của bản Meta (chỉ import nhau, không import module cookie/URL):
+  - `meta_api.py`: client Graph, batch, phân loại lỗi.
+  - `meta_poller.py`: poll theo `updated_time` của bài, quét lại bài cũ mỗi 3 vòng.
+  - `meta_store.py`: SQLite một file, token niêm phong.
+  - `secret_box.py`: DPAPI / mật khẩu chủ scrypt + AES-GCM, gói sao lưu `.clbak`.
+  - `meta_paths.py`, `meta_config.py`: phiên bản app/UI, Graph version + ngày hết hỗ trợ, điền khi phát hành.
+  - `license_core.py`, `google_oauth.py`.
+  - `meta_app.py`: route API.
+  - `local_http.py`: HTTP loopback + CSRF + CSP.
+  - `meta_desktop.py` + `commentlab-entry.py`: cửa sổ Edge `--app`, `--smoke-test`.
+  - `winsec.py`, `desktop_shell.py`: dùng chung với app cũ.
+  - Cấp license: `tools/issue_license.py`. Build: `scripts/build_meta.py` (Nuitka, chặn module cookie).
+  - UI: `ui-meta/`.
 - Mã lỗi Graph cần phân loại: `190` token hết hạn/thu hồi, `10`/`200` thiếu quyền,
   `4`/`17`/`32`/`613` hạn mức, `368` bị tạm chặn.
 - Chế độ dữ liệu: theo máy (`%LOCALAPPDATA%`, token khoá DPAPI) hoặc di động
@@ -66,16 +75,19 @@ trước khi đụng vào giao diện, xác thực hay license.
 ## 4. Giao diện
 
 - Phong cách **"F + Outlook"**: các ngăn sát nhau, đường kẻ 1px, không thẻ nổi;
-  dải điều hướng trái (Hộp thư, Mẫu trả lời, Tình trạng · dưới cùng: Hướng dẫn,
-  Cài đặt); thanh trên có ô chuyển doanh nghiệp Meta + tìm kiếm (Ctrl+K); thanh
-  trạng thái dưới đáy.
+  dải điều hướng trái (Hộp thư, Mẫu trả lời, Báo cáo, Tình trạng · dưới cùng:
+  Hướng dẫn, Cài đặt); thanh trên có ô chuyển doanh nghiệp Meta + tìm kiếm (Ctrl+K);
+  thanh trạng thái dưới đáy. (Báo cáo thêm ngày 2026-12-01.)
+- CSP của server local cấm style inline: không viết `style="…"` trong `ui-meta/`;
+  kích thước động gán bằng `element.style` sau render. Mật khẩu/token không bao giờ
+  nằm trong HTML. Không render lại khi đang gõ dở (bộ gõ tiếng Việt).
 - **Sáng/tối**: mặc định tối; đổi ở Cài đặt › Giao diện (Sáng / Tối / Windows),
   nút trên thanh trên cùng, Ctrl+Shift+L. Màu teal, font Segoe UI, control 32px,
   bo góc 4px.
 - **Ít chữ, không câu thuyết minh** trên màn làm việc. Mọi hướng dẫn nằm ở mục
   **Hướng dẫn** trên thanh điều hướng.
 - Luồng màn: **Kích hoạt → Kết nối Meta Business (5 bước) → Hộp thư bình luận**;
-  thêm Mẫu trả lời, Tình trạng, Cài đặt. Không có màn chọn chế độ.
+  thêm Mẫu trả lời, Báo cáo, Tình trạng, Cài đặt. Không có màn chọn chế độ.
 - Tình trạng: token, quyền từng Page, phiên bản Graph API + ngày hết hỗ trợ, hạn
   mức, sao lưu, nhật ký.
 
@@ -87,6 +99,15 @@ trước khi đụng vào giao diện, xác thực hay license.
 - **P1**: poller + SQLite + màn Hộp thư. **P2**: chế độ di động, sao lưu, trình
   kết nối trong app. **P3**: mẫu trả lời, nhắn riêng, báo cáo.
 - License mức 2: script cấp `.lic` (chạy trên máy nhà cung cấp) + kiểm tra trong app.
+- Tiến độ 2026-12-01:
+  - Code cho P0–P3 và license đã xong, có test.
+  - `ui-meta/` nối API thật nhưng chưa commit (chờ duyệt UI).
+- Còn lại:
+  - Chạy `probe` bằng token thật để xác nhận Standard Access.
+  - Tạo cặp khoá license, rồi dán `PUBLIC_KEY_B64`.
+  - Tạo OAuth client Google loại Desktop.
+  - Điền `GRAPH_SUNSETS`.
+  - Build Nuitka (cần trình biên dịch C).
 
 ## 6. Repo
 
