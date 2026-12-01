@@ -1,0 +1,55 @@
+{
+  "checks": [
+    "Offline initial account flow loads",
+    "Step navigation selects order stage",
+    "Node selector updates detailed inspector",
+    "Risk tab and sources are available",
+    "Connection button navigates and retains connection tab",
+    "Out-of-flow node switches to full system consistently",
+    "Service path ends with manual fulfillment",
+    "Dragging moves node without opening a different node",
+    "Edges follow moved node",
+    "Dragging canvas pans view",
+    "Wheel zoom works",
+    "Minimap click changes camera",
+    "Reset restores layout for current flow",
+    "Plan dialog includes all eight phases",
+    "Plan link navigates and closes dialog",
+    "Help dialog supports Escape",
+    "Theme toggle changes appearance",
+    "Theme and local choices persist on reload",
+    "Mobile controls and inspector fit viewport",
+    "Mobile inspector stacks below canvas",
+    "320px view has no page overflow",
+    "Fit full system contains all nodes on smallest viewport",
+    "No network dependency for local HTML",
+    "No browser runtime errors"
+  ],
+  "errors": [],
+  "requests": [],
+  "mobile": {
+    "width": 390,
+    "scroll": 390,
+    "canvas": {
+      "x": 0,
+      "y": 490.796875,
+      "width": 390,
+      "height": 480,
+      "top": 490.796875,
+      "right": 390,
+      "bottom": 970.796875,
+      "left": 0
+    },
+    "panel": {
+      "x": 0,
+      "y": 1003.296875,
+      "width": 390,
+      "height": 1195.78125,
+      "top": 1003.296875,
+      "right": 390,
+      "bottom": 2199.078125,
+      "left": 0
+    },
+    "overflow": []
+  }
+}

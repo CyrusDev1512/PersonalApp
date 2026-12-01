@@ -1,0 +1,77 @@
+{
+  "errors": [],
+  "checks": [
+    {
+      "label": "desktop overview",
+      "width": 768,
+      "scrollWidth": 768,
+      "graphWidth": 768,
+      "nodeCount": 30,
+      "selected": "orders",
+      "overlap": [],
+      "overflow": [],
+      "labelOverflow": []
+    },
+    {
+      "label": "desktop service",
+      "width": 768,
+      "scrollWidth": 768,
+      "graphWidth": 768,
+      "nodeCount": 17,
+      "selected": "manual-work",
+      "overlap": [],
+      "overflow": [],
+      "labelOverflow": []
+    },
+    {
+      "label": "mobile overview",
+      "width": 352,
+      "scrollWidth": 352,
+      "graphWidth": 352,
+      "nodeCount": 30,
+      "selected": "orders",
+      "overlap": [],
+      "overflow": [],
+      "labelOverflow": []
+    },
+    {
+      "label": "mobile late flow",
+      "width": 352,
+      "scrollWidth": 352,
+      "graphWidth": 352,
+      "nodeCount": 13,
+      "selected": "mb-bank",
+      "overlap": [],
+      "overflow": [],
+      "labelOverflow": []
+    },
+    {
+      "label": "minimum content width 320",
+      "width": 320,
+      "scrollWidth": 320,
+      "graphWidth": 320,
+      "nodeCount": 30,
+      "selected": "matching",
+      "overlap": [],
+      "overflow": [],
+      "labelOverflow": []
+    },
+    {
+      "label": "narrow host width 320",
+      "width": 288,
+      "scrollWidth": 288,
+      "graphWidth": 288,
+      "nodeCount": 30,
+      "selected": "matching",
+      "overlap": [],
+      "overflow": [],
+      "labelOverflow": []
+    }
+  ],
+  "interaction": {
+    "paymentDetail": true,
+    "stepNavigation": true,
+    "allNodeSelection": true,
+    "roadmapStages": 8
+  }
+}

@@ -1,0 +1,101 @@
+[
+  {
+    "id": "catalog",
+    "title": "Danh mục và sản phẩm",
+    "purpose": "Cho chủ shop quyết định đang bán gì, giá bao nhiêu và giao theo cách nào mà không cần sửa chương trình.",
+    "inputs": ["Nhóm sản phẩm, tên gói, giá VND, mô tả và bảo hành từ web quản trị", "Cách giao: có tài khoản sẵn hoặc cần thông tin nick khách", "Trạng thái bật/tắt và các trường khách cần cung cấp"],
+    "steps": ["Kiểm tra giá, giới hạn số lượng và nội dung do quản trị nhập.", "Lưu một phiên bản sản phẩm gồm giá, bảo hành, cách giao và mẫu thông tin cần lấy.", "Cung cấp danh sách đang bật cho menu bot; lấy tồn khả dụng từ module kho.", "Khi tạo đơn, đưa phiên bản sản phẩm vào đơn để lần sửa sau không đổi nội dung khách đã mua."],
+    "outputs": ["Danh mục để bot hiển thị", "Giá và điều kiện giao cho module đơn hàng", "Mẫu thông tin để thu thập sau thanh toán nếu là dịch vụ"],
+    "stores": ["Nhóm và sản phẩm trong PostgreSQL", "Các phiên bản giá, bảo hành, cách giao và mẫu thông tin"],
+    "risks": [{"risk": "Đổi giá hoặc mẫu thông tin làm biến dạng đơn cũ.", "control": "Đơn giữ bản chụp phiên bản lúc mua; không đọc lại giá hiện tại để tính tiền đơn cũ."}, {"risk": "Nội dung nhập chứa mã thực thi hoặc định dạng gây lỗi.", "control": "Chỉ cho chọn kiểu trường đã định sẵn; kiểm dữ liệu và hiển thị nội dung an toàn."}],
+    "sources": [{"label": "Fastify: kiểm dữ liệu và lưu ý về schema", "url": "https://fastify.dev/docs/latest/Reference/Validation-and-Serialization/"}, {"label": "PostgreSQL: ràng buộc dữ liệu", "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"}]
+  },
+  {
+    "id": "orders",
+    "title": "Đơn hàng và giữ hàng",
+    "purpose": "Biến lựa chọn của khách thành một đơn có mã riêng, số tiền cố định và hàng được giữ tối đa 5 phút.",
+    "inputs": ["Khách, sản phẩm và số lượng từ bot", "Phiên bản giá và cách giao từ danh mục", "Hàng hoặc số suất còn khả dụng từ kho", "Yêu cầu hủy, kết quả thanh toán và tín hiệu hết hạn"],
+    "steps": ["Kiểm đúng khách, đúng sản phẩm và chỉ có một đơn chờ thanh toán cho mỗi khách.", "Kiểm tra đủ hàng; tạo mã đơn, giữ đủ tài khoản hoặc số suất và lưu hạn 5 phút trong cùng một lần ghi dữ liệu.", "Lưu cố định giá, thông tin bảo hành và nơi nhận tiền; sau khi lưu thành công mới yêu cầu tạo QR.", "Nhận kết quả thanh toán, hủy hoặc hết hạn rồi chuyển trạng thái theo quy tắc; các thao tác cạnh tranh cùng kiểm soát một bản ghi đơn.", "Đơn đã trả tiền được chuyển sang giao hàng hoặc chờ thông tin nick khách; không còn bị bộ đếm 5 phút hủy."],
+    "outputs": ["Mã đơn, số tiền và hạn thanh toán cho QR/bot", "Yêu cầu giữ, bán hoặc trả hàng cho kho", "Quyền nhận hàng sau thanh toán", "Lịch sử đơn để khách và quản trị tra cứu"],
+    "stores": ["Đơn, chi tiết giá và sản phẩm đã chụp lại", "Liên kết hàng/suất được giữ và thời hạn", "Lịch sử trạng thái trong PostgreSQL"],
+    "risks": [{"risk": "Khách bấm hai lần hoặc hai khách cùng tranh tài khoản cuối.", "control": "Khóa và ràng buộc trong cơ sở dữ liệu; một yêu cầu chạy lại trả cùng kết quả, thiếu hàng thì không tạo dở đơn."}, {"risk": "Thanh toán và hết hạn xảy ra cùng lúc.", "control": "Cùng kiểm trạng thái đơn trong một giao dịch dữ liệu; không trả kho sau khi đã ghi nhận trả tiền."}],
+    "sources": [{"label": "PostgreSQL: transaction", "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html"}, {"label": "PostgreSQL: khóa bản ghi", "url": "https://www.postgresql.org/docs/current/explicit-locking.html"}]
+  },
+  {
+    "id": "inventory",
+    "title": "Kho tài khoản và số suất",
+    "purpose": "Biết chính xác hàng nào còn bán được, đang thuộc đơn nào và đã bán cho ai để không giao trùng.",
+    "inputs": ["Hàng đã kiểm tra từ module nhập Sheets", "Số suất dịch vụ do chủ shop khai báo", "Yêu cầu giữ, trả hoặc chốt bán từ đơn hàng", "Yêu cầu lấy đúng hàng đã gán từ bộ phận giao hàng"],
+    "steps": ["Gắn mã riêng cho từng tài khoản hoặc từng slot; số dòng trong Sheet không phải mã hàng.", "Khi tạo đơn, chuyển đúng lượng từ khả dụng sang đang giữ; lượng đang giữ không được tính là còn bán.", "Khi đơn trả tiền, cố định hàng vào đơn và chuyển sang đã bán; dịch vụ tiêu thụ đúng số suất.", "Chỉ trả hàng đang giữ khi đơn chưa trả tiền bị hủy hoặc hết hạn.", "Giao lại dùng đúng hàng và phiên bản dữ liệu đã gắn; gửi tin lỗi không đưa hàng đã bán về kho."],
+    "outputs": ["Số tồn khả dụng cho danh mục và đơn hàng", "Tài khoản/slot cố định để giao", "Trạng thái kho cho web quản trị và bản đồng bộ Sheets"],
+    "stores": ["Mã hàng, trạng thái và phiên bản dữ liệu giao đã mã hóa", "Liên kết hàng với đơn và lịch sử giữ/trả", "Số suất khả dụng, đang giữ và đã tiêu thụ"],
+    "risks": [{"risk": "Một tài khoản bị nhập lặp hoặc được phân cho hai đơn.", "control": "Cảnh báo trùng theo quy tắc sản phẩm; mỗi mã hàng chỉ có một phân bổ đang hiệu lực trong DB."}, {"risk": "Sort, sửa hoặc xóa Sheet làm đổi tài khoản của đơn đã mua.", "control": "Tra hàng bằng mã ổn định; đơn giữ phiên bản dữ liệu cố định, thay đổi nhạy cảm phải được kiểm tra."}],
+    "sources": [{"label": "PostgreSQL: tính duy nhất và liên kết dữ liệu", "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"}, {"label": "PostgreSQL: kiểm soát thao tác đồng thời", "url": "https://www.postgresql.org/docs/current/explicit-locking.html"}]
+  },
+  {
+    "id": "sheets-sync",
+    "title": "Nhập và đồng bộ Sheets",
+    "purpose": "Chuyển hàng chủ shop nhập trên Sheets thành hàng bán được và đưa trạng thái kho từ hệ thống trở lại Sheets.",
+    "inputs": ["Các dòng hàng và mã hàng từ Google Sheets", "Yêu cầu nhập/duyệt từ quản trị", "Trạng thái hiện tại của kho trong PostgreSQL"],
+    "steps": ["Đọc phạm vi cần thiết rồi kiểm mã hàng, sản phẩm, dữ liệu trống và bản ghi trùng.", "Hiển thị kết quả nhập; chỉ đưa hàng kiểm tra thành công vào kho và lưu bản dữ liệu giao đã mã hóa.", "Ghi nhận phiên nhập và phiên bản để chạy lại không tạo thêm một bản hàng giống hệt.", "Gộp trạng thái hiện tại trong DB để ghi về Sheets theo mã hàng, kèm thời điểm đồng bộ.", "Khi Google giới hạn hoặc tạm lỗi, đợi rồi thử lại có kiểm soát; hiển thị lỗi để quản trị xử lý."],
+    "outputs": ["Hàng đã nhập hợp lệ cho module kho", "Kết quả lỗi theo dòng cho quản trị", "Trạng thái khả dụng/đang giữ/đã bán trên Sheets"],
+    "stores": ["Lịch sử phiên nhập và phiên bản hàng trong PostgreSQL", "Công việc đồng bộ, lần thử, lỗi và thời điểm thành công", "Trạng thái phản ánh trong Google Sheets"],
+    "risks": [{"risk": "Gọi Google quá nhiều hoặc gặp lỗi 429/503.", "control": "Gộp thao tác, giới hạn tốc độ và đợi tăng dần trước khi thử lại; hàng đã có bản chụp vẫn giao được."}, {"risk": "Timeout rồi chạy lại tạo hàng trùng hoặc trạng thái cũ ghi đè trạng thái mới.", "control": "Nhập theo mã hàng/phiên bản; một luồng ghi mỗi file và lấy lại trạng thái hiện hành từ DB trước khi đồng bộ."}],
+    "sources": [{"label": "Google Sheets: giới hạn sử dụng", "url": "https://developers.google.com/workspace/sheets/api/limits"}, {"label": "Google Sheets: xử lý lỗi API", "url": "https://developers.google.com/workspace/sheets/api/troubleshoot-api-errors"}]
+  },
+  {
+    "id": "google-sheets",
+    "title": "Google Sheets nhập hàng",
+    "purpose": "Là bảng quen thuộc để chủ shop nhập dữ liệu hàng thực tế và xem kết quả nhập cùng trạng thái đã đồng bộ.",
+    "inputs": ["Tài khoản/key và mã hàng do chủ shop nhập", "Trạng thái và lỗi do module đồng bộ ghi về"],
+    "steps": ["Dùng file kho riêng với các cột theo mẫu, bao gồm mã hàng ổn định và sản phẩm tương ứng.", "Chủ shop thêm dữ liệu đầu vào; module đồng bộ đọc, kiểm tra và đưa bản hợp lệ vào kho vận hành.", "Các cột trạng thái do hệ thống cập nhật; không dùng việc gõ lại khả dụng để phục hồi hàng đã bán.", "Chỉ cấp quyền file cho chủ shop và danh tính máy chủ cần thiết; tách báo cáo khỏi file chứa tài khoản."],
+    "outputs": ["Dữ liệu đầu vào cho module nhập kho", "Bảng theo dõi kết quả nhập và thời điểm đồng bộ cho chủ shop"],
+    "stores": ["Dữ liệu tài khoản/key gốc nếu tiếp tục nhập rõ trên Sheet", "Mã hàng, sản phẩm, trạng thái phản ánh và lỗi nhập"],
+    "risks": [{"risk": "Người có quyền xem file đọc hoặc sao chép được mật khẩu hàng.", "control": "Giới hạn người được truy cập và tách file; ẩn cột hoặc bảo vệ ô không che được bí mật."}, {"risk": "Nhiều người sửa cùng lúc hoặc xóa dòng gây lệch cách nhìn về tồn.", "control": "PostgreSQL quyết định quyền sở hữu và tồn vận hành; Sheets chỉ phản ánh trạng thái, xóa dòng không hủy đơn."}],
+    "sources": [{"label": "Google: bảo vệ và ẩn Sheet không phải biện pháp bảo mật", "url": "https://support.google.com/docs/answer/1218656?hl=en-gb"}, {"label": "Google: cập nhật batch và sửa đồng thời", "url": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/batchUpdate"}]
+  },
+  {
+    "id": "database",
+    "title": "PostgreSQL — dữ liệu chung",
+    "purpose": "Giữ dữ liệu vận hành thống nhất để các bộ phận cùng nhìn một kết quả về đơn, kho và tiền.",
+    "inputs": ["Các thay đổi hợp lệ từ danh mục, đơn, kho, thanh toán và credit", "Sự kiện đã nhận, công việc nền và nhật ký quản trị", "Dữ liệu giao đã mã hóa sau nhập kho"],
+    "steps": ["Lưu mỗi loại dữ liệu với mã riêng và liên kết rõ giữa khách, đơn, khoản tiền và hàng.", "Gộp những thay đổi phụ thuộc nhau vào một transaction: cùng thành công hoặc cùng hủy.", "Khóa đúng bản ghi và kiểm tính duy nhất khi có nhiều yêu cầu cùng lúc.", "Chỉ sau khi dữ liệu được lưu thành công mới cho tác vụ ngoài như gửi tin hoặc cập nhật Sheets chạy.", "Cung cấp lịch sử để quản trị tra cứu, đối soát và phục hồi khi có sự cố."],
+    "outputs": ["Trạng thái nhất quán cho bot và web quản trị", "Dữ liệu đã xác nhận cho worker thực hiện", "Dữ liệu có thể sao lưu và khôi phục"],
+    "stores": ["Khách, sản phẩm, đơn, hàng/suất và dữ liệu giao mã hóa", "Giao dịch MB, phân bổ tiền, credit và lịch sử cộng/trừ", "Sự kiện, công việc nền, kết quả gửi và audit"],
+    "risks": [{"risk": "Một thao tác ghi được đơn nhưng chưa ghi kho hoặc tiền.", "control": "Các thay đổi liên quan cùng transaction; không tách thành các lần ghi độc lập."}, {"risk": "Hai yêu cầu cùng qua kiểm tra rồi tạo dữ liệu mâu thuẫn.", "control": "Kết hợp khóa bản ghi, cập nhật có điều kiện và ràng buộc DB; kiểm tra giao diện không thay thế được chúng."}],
+    "sources": [{"label": "PostgreSQL: transaction và lưu bền", "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html"}, {"label": "PostgreSQL: ràng buộc dữ liệu", "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"}]
+  },
+  {
+    "id": "jobs",
+    "title": "Công việc nền và worker",
+    "purpose": "Ghi nhớ những việc hệ thống phải làm và tiếp tục xử lý chúng kể cả khi tiến trình bị khởi động lại.",
+    "inputs": ["Sự kiện đã nhận cần xử lý", "Yêu cầu giao hàng, thông báo, nhập/đồng bộ Sheets", "Lịch kiểm tra đơn hết hạn và đối soát giao dịch"],
+    "steps": ["Tạo công việc cùng lần lưu nghiệp vụ; ví dụ đã ghi nhận trả tiền thì đồng thời phải có việc giao hàng.", "Worker nhận việc theo loại và ưu tiên; không để thông báo Channel chặn giao hàng.", "Đọc trạng thái mới nhất và kiểm việc đã làm trước khi thực hiện; dữ liệu job chỉ chứa mã tham chiếu, không chứa mật khẩu rõ.", "Thử lại có giới hạn với lỗi tạm thời; lỗi không thể tự xử lý được đưa lên quản trị.", "Lưu kết quả nghiệp vụ riêng; việc queue dọn job cũ không được xóa dấu đã ghi tiền hoặc đã giao."],
+    "outputs": ["Lệnh gửi đúng hàng hoặc thông báo", "Cập nhật trạng thái công việc và lỗi cần xử lý", "Tác vụ đồng bộ, hết hạn và đối soát đã được thực hiện"],
+    "stores": ["Hàng đợi pg-boss trong PostgreSQL", "Trạng thái xử lý sự kiện và kết quả giao hàng ngoài bản ghi queue", "Số lần thử, lịch chạy lại và lỗi đã che bí mật"],
+    "risks": [{"risk": "App chết sau ghi nhận trả tiền nhưng trước khi xếp việc giao.", "control": "Ghi nghiệp vụ và job cùng transaction hoặc dùng outbox bền; kiểm cả trường hợp enqueue bị bỏ qua vì trùng."}, {"risk": "Worker hoặc job chạy lại làm ghi tiền/giao thêm hàng.", "control": "Chống xử lý lặp ở nghiệp vụ; retry chỉ dùng hàng đã gán, không mặc định queue bảo đảm mọi tác động ngoài chỉ xảy ra một lần."}],
+    "sources": [{"label": "pg-boss: hàng đợi trên PostgreSQL", "url": "https://github.com/timgit/pg-boss"}, {"label": "AWS: transactional outbox", "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html"}]
+  },
+  {
+    "id": "expiry",
+    "title": "Hết hạn giữ hàng 5 phút",
+    "purpose": "Trả đúng hàng đang giữ của đơn chưa thanh toán khi hết hạn, để khách khác có thể mua.",
+    "inputs": ["Đơn chờ và thời hạn đã lưu trong DB", "Giờ hệ thống/DB", "Trạng thái trả tiền hoặc hủy mới nhất của đơn"],
+    "steps": ["Quét các đơn chờ đã đến hạn từ dữ liệu lưu bền, không chỉ dùng đồng hồ đếm trong bot.", "Khóa và đọc lại đơn trước khi thay đổi để không đua với việc ghi nhận thanh toán.", "Nếu vẫn chưa trả tiền và đã hết hạn, đổi sang hết hạn và trả đúng hàng/suất trong cùng transaction.", "Đơn đã trả tiền được bỏ qua; chạy lại việc hết hạn không trả hàng thêm lần nữa.", "Sau restart tiếp tục quét đơn cũ; thông báo kết quả cho khách qua hàng đợi riêng."],
+    "outputs": ["Đơn hết hạn có lịch sử rõ", "Hàng/suất được trả về khả dụng đúng một lần", "Thông báo hết hạn cho bot"],
+    "stores": ["Thời hạn và trạng thái đơn trong PostgreSQL", "Liên kết hàng đã trả cùng lịch sử thay đổi"],
+    "risks": [{"risk": "Đã nhận tiền nhưng công việc hết hạn vẫn trả hàng.", "control": "Khóa và kiểm lại cùng bản ghi đơn; PAID không thuộc tập đơn được giải phóng."}, {"risk": "Tiền vào đúng hạn nhưng thông báo đến sau lúc kho đã trả.", "control": "Giữ riêng thời điểm ngân hàng và lúc hệ thống nhận; đưa ngoại lệ vào kiểm tra theo chính sách chưa chốt, không lấy hàng của đơn khác."}],
+    "sources": [{"label": "PostgreSQL: khóa bản ghi", "url": "https://www.postgresql.org/docs/current/explicit-locking.html"}, {"label": "PostgreSQL: thay đổi cùng transaction", "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html"}]
+  },
+  {
+    "id": "backup",
+    "title": "Sao lưu và khôi phục",
+    "purpose": "Có đường phục hồi đơn, tiền, kho và dữ liệu giao khi máy chủ hoặc dữ liệu gặp sự cố.",
+    "inputs": ["Dữ liệu PostgreSQL và nhật ký phục hồi", "Phiên bản cấu hình, chương trình và cấu trúc dữ liệu", "Quy trình khôi phục khóa mã hóa được giữ riêng"],
+    "steps": ["Lưu bản sao mã hóa ngoài máy đang chạy; ưu tiên cơ sở dữ liệu có phục hồi đến thời điểm cụ thể.", "Theo dõi lần backup thành công, dung lượng và lỗi; đặt mục tiêu mất dữ liệu/thời gian phục hồi theo hạ tầng được chọn.", "Thử khôi phục sang môi trường riêng và kiểm đủ đơn, credit, kho cùng khả năng giải mã hàng.", "Nếu phải phục hồi lùi thời gian, tạm dừng tự giao và tác động tiền.", "Đối soát giao dịch ngân hàng và những lần giao đã xảy ra ngoài DB trước khi cho worker chạy lại."],
+    "outputs": ["Bản sao có thể khôi phục", "Biên bản diễn tập và thời gian phục hồi thực tế", "Dữ liệu đã đối soát để hệ thống vận hành tiếp"],
+    "stores": ["Bản sao DB và dữ liệu phục hồi được mã hóa", "Bản khôi phục khóa mã hóa riêng với dữ liệu", "Lịch sử backup, kiểm tra và diễn tập restore"],
+    "risks": [{"risk": "Có backup nhưng thiếu khóa nên không đọc được tài khoản hàng.", "control": "Có quy trình phục hồi khóa riêng; diễn tập khôi phục và giải mã thật thay vì chỉ kiểm file backup tồn tại."}, {"risk": "Bản restore cũ chưa biết hàng đã giao hoặc tiền đã xử lý sau mốc sao lưu.", "control": "Giữ tự động hóa tạm dừng để đối soát hoạt động ngoài DB; không bật worker ngay rồi phát lại việc cũ."}],
+    "sources": [{"label": "PostgreSQL: phục hồi đến thời điểm cụ thể", "url": "https://www.postgresql.org/docs/current/continuous-archiving.html"}, {"label": "OWASP: bảo vệ dữ liệu và khóa mã hóa", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html"}]
+  }
+]

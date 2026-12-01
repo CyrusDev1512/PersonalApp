@@ -1,0 +1,2944 @@
+{
+  "nodes": [
+    {
+      "id": "customer",
+      "title": "Khách mua hàng",
+      "purpose": "Chọn sản phẩm, trả tiền và nhận tài khoản hoặc yêu cầu xử lý trên nick của mình.",
+      "inputs": [
+        "Danh sách sản phẩm và giá VND",
+        "QR MB của đúng đơn",
+        "Hướng dẫn sử dụng hoặc cung cấp nick"
+      ],
+      "steps": [
+        "Mở cuộc trò chuyện riêng với bot và chọn sản phẩm, loại gói, số lượng.",
+        "Kiểm tra mã đơn, số tiền và thời hạn giữ hàng 5 phút rồi quét QR MB.",
+        "Chờ hệ thống ghi nhận khoản chuyển tiền và báo kết quả đối chiếu.",
+        "Nhận tài khoản ngay, hoặc gửi thông tin nick được yêu cầu sau khi trả tiền.",
+        "Xem lại đơn hoặc liên hệ hỗ trợ nếu hàng lỗi hay đơn cần kiểm tra."
+      ],
+      "outputs": [
+        "Yêu cầu tạo hoặc hủy đơn",
+        "Khoản chuyển tiền vào MB của shop",
+        "Thông tin nick theo đúng sản phẩm"
+      ],
+      "stores": [
+        "Hồ sơ khách và Telegram ID trong PostgreSQL",
+        "Lịch sử đơn và số dư credit VND khi có"
+      ],
+      "risks": [
+        {
+          "risk": "Chuyển sai mã đơn hoặc tự sửa nội dung chuyển khoản.",
+          "control": "Bot hiển thị rõ mã, tiền và QR; khoản chưa xác định được đơn được đưa vào danh sách cần kiểm tra, không đoán theo tên người chuyển."
+        },
+        {
+          "risk": "Khách chuyển tiếp bằng QR cũ sau khi đơn hết hạn.",
+          "control": "Hiển thị hạn của đơn; đối chiếu trạng thái khi tiền về. Tiền thực sự vào sau hủy hoặc hết hạn, xác định đúng khách, được xử lý credit theo brief."
+        }
+      ],
+      "sources": [
+        {
+          "label": "QR theo tài khoản, số tiền và nội dung",
+          "url": "https://developer.sepay.vn/vi/tien-ich-khac/tao-qr-code"
+        },
+        {
+          "label": "Tính năng bot Telegram",
+          "url": "https://core.telegram.org/bots/features"
+        }
+      ],
+      "code": "N01",
+      "group": "bot",
+      "mapTitle": "Khách mua hàng",
+      "deployment": "Bên ngoài hệ thống: điện thoại hoặc máy tính của khách."
+    },
+    {
+      "id": "telegram",
+      "title": "Telegram",
+      "purpose": "Chuyển tin nhắn và thao tác của khách đến hệ thống shop, rồi chuyển câu trả lời của shop lại cho khách.",
+      "inputs": [
+        "Tin nhắn và nút bấm của khách",
+        "Tin nhắn, QR và thông tin đơn do shop gửi"
+      ],
+      "steps": [
+        "Khách nhắn hoặc bấm nút trong cuộc trò chuyện với bot.",
+        "Telegram gửi sự kiện tới địa chỉ nhận của shop qua kết nối HTTPS.",
+        "Hệ thống shop xử lý và gọi API Telegram để gửi kết quả.",
+        "Telegram trả kết quả gửi thành công hoặc lỗi để shop xử lý tiếp."
+      ],
+      "outputs": [
+        "Sự kiện có ID riêng cho bộ phận tiếp nhận",
+        "Tin nhắn riêng tới khách",
+        "Kết quả gửi hoặc thời gian phải đợi khi bị giới hạn"
+      ],
+      "stores": [
+        "Tin nhắn nằm trong hạ tầng Telegram",
+        "Shop lưu trạng thái cần thiết trong PostgreSQL, không dùng lịch sử chat làm sổ đơn duy nhất"
+      ],
+      "risks": [
+        {
+          "risk": "Shop ngừng nhận sự kiện quá lâu khiến không lấy lại được đầy đủ cập nhật.",
+          "control": "Theo dõi kết nối nhận tin và tồn đọng; Telegram chỉ giữ các update chưa nhận tối đa 24 giờ, nên cần lưu bền ngay khi nhận."
+        },
+        {
+          "risk": "Gửi quá nhanh hoặc khách chặn bot làm tin không đến.",
+          "control": "Tôn trọng thời gian chờ khi có lỗi giới hạn; tách trường hợp bị chặn để quản trị nhìn thấy và không làm nghẽn các khách khác."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Telegram Bot API",
+          "url": "https://core.telegram.org/bots/api"
+        },
+        {
+          "label": "Giới hạn gửi tin",
+          "url": "https://core.telegram.org/bots/faq#my-bot-is-hitting-limits-how-do-i-avoid-this"
+        }
+      ],
+      "code": "N02",
+      "group": "bot",
+      "mapTitle": "Telegram",
+      "deployment": "Dịch vụ bên ngoài do Telegram vận hành; chuyển tin, nút bấm và kết quả gửi."
+    },
+    {
+      "id": "bot-inbox",
+      "title": "Tiếp nhận tin từ Telegram",
+      "purpose": "Kiểm tra nguồn gửi và cất sự kiện an toàn trước khi báo Telegram rằng shop đã nhận.",
+      "inputs": [
+        "Tin nhắn và nút bấm do Telegram gửi",
+        "Mã bí mật của kết nối nhận tin",
+        "ID của từng sự kiện"
+      ],
+      "steps": [
+        "Kiểm tra mã bí mật trong yêu cầu, kích thước và định dạng dữ liệu.",
+        "Lưu sự kiện cùng việc cần xử lý vào cơ sở dữ liệu trong một lần ghi thống nhất.",
+        "Nếu đã lưu thành công, tự trả kết quả đã nhận cho Telegram; nếu chưa lưu được thì không báo thành công.",
+        "Bộ xử lý nền lấy sự kiện đã lưu để chạy đúng nghiệp vụ; sự kiện được gửi lại không tạo thêm một nghiệp vụ mới."
+      ],
+      "outputs": [
+        "Sự kiện đã được lưu bền",
+        "Công việc chờ xử lý",
+        "Kết quả nhận thành công gửi lại Telegram"
+      ],
+      "stores": [
+        "PostgreSQL: hộp nhận telegram_inbox đã mã hóa",
+        "ID sự kiện duy nhất theo bot và update_id",
+        "Trạng thái, số lần thử và lỗi xử lý"
+      ],
+      "risks": [
+        {
+          "risk": "Báo đã nhận rồi máy chủ tắt trước khi lưu, làm mất thao tác của khách.",
+          "control": "Chỉ báo nhận thành công sau khi dữ liệu và công việc đã ghi xong; khởi động lại tiếp tục từ cơ sở dữ liệu."
+        },
+        {
+          "risk": "Sự kiện đến lặp hoặc lệch thứ tự, hoặc sự kiện cũ vẫn chưa xử lý xong.",
+          "control": "Dùng khóa duy nhất theo ID sự kiện, kiểm trạng thái công việc cũ và điều phối theo khách; không bỏ mọi ID nhỏ hơn ID lớn nhất đã thấy."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Webhook, secret token và update_id",
+          "url": "https://core.telegram.org/bots/api#update"
+        },
+        {
+          "label": "Cấu hình nhận webhook",
+          "url": "https://core.telegram.org/bots/api#setwebhook"
+        }
+      ],
+      "code": "N03",
+      "group": "bot",
+      "mapTitle": "Nhận tin Telegram",
+      "deployment": "Module nội bộ của cùng ứng dụng API/worker; không phải một dịch vụ hay máy chủ riêng."
+    },
+    {
+      "id": "bot-menu",
+      "title": "Menu mua hàng của bot",
+      "purpose": "Dẫn khách từ chọn sản phẩm tới tạo đơn và xem lại kết quả bằng các nút trong Telegram.",
+      "inputs": [
+        "Thao tác đã qua bộ phận tiếp nhận",
+        "Danh mục, giá và tồn kho hiện hành",
+        "Đơn và quyền của đúng khách"
+      ],
+      "steps": [
+        "Hiển thị nhóm hàng, gói bán, số lượng và hướng dẫn phù hợp.",
+        "Khi khách bấm nút, báo đã nhận thao tác sớm để nút không hiện chờ mãi.",
+        "Đọc lại dữ liệu tại máy chủ và kiểm tra khách có quyền với đơn đang thao tác.",
+        "Gọi bộ phận đơn hàng để tạo, hủy hoặc tra cứu; menu không tự sửa tiền hay trừ kho.",
+        "Hiển thị mã đơn, QR, trạng thái hoặc thông tin đã mua cho đúng khách."
+      ],
+      "outputs": [
+        "Yêu cầu nghiệp vụ đã kiểm tra",
+        "Menu hoặc trạng thái đơn cập nhật",
+        "Yêu cầu gửi QR và hướng dẫn"
+      ],
+      "stores": [
+        "PostgreSQL: liên kết khách, đơn và phiên bản sản phẩm",
+        "Tham chiếu ngắn trong nút; không đưa mật khẩu hoặc giá được tin cậy vào nút"
+      ],
+      "risks": [
+        {
+          "risk": "Khách bấm hai lần hoặc dùng nút cũ sau khi đơn đã hết hạn.",
+          "control": "Kiểm trạng thái và phiên bản đơn mỗi lần; thao tác lặp trả lại kết quả cũ hoặc hướng dẫn mới, không nhân đơn."
+        },
+        {
+          "risk": "Sửa dữ liệu nút để xem đơn người khác hoặc mua theo giá không đúng.",
+          "control": "Máy chủ xác minh Telegram ID của người bấm, chủ đơn, số lượng và giá; biết mã đơn không đủ quyền truy cập."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Nút bấm và trả kết quả thao tác",
+          "url": "https://core.telegram.org/bots/api#callbackquery"
+        },
+        {
+          "label": "Kiểm quyền mọi yêu cầu",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+        }
+      ],
+      "code": "N04",
+      "group": "bot",
+      "mapTitle": "Menu bot",
+      "deployment": "Module nội bộ của cùng ứng dụng API/worker; không phải một dịch vụ hay máy chủ riêng."
+    },
+    {
+      "id": "catalog",
+      "title": "Danh mục và sản phẩm",
+      "purpose": "Cho chủ shop quyết định đang bán gì, giá bao nhiêu và giao theo cách nào mà không cần sửa chương trình.",
+      "inputs": [
+        "Nhóm sản phẩm, tên gói, giá VND, mô tả và bảo hành từ web quản trị",
+        "Cách giao: có tài khoản sẵn hoặc cần thông tin nick khách",
+        "Trạng thái bật/tắt và các trường khách cần cung cấp"
+      ],
+      "steps": [
+        "Kiểm tra giá, giới hạn số lượng và nội dung do quản trị nhập.",
+        "Lưu một phiên bản sản phẩm gồm giá, bảo hành, cách giao và mẫu thông tin cần lấy.",
+        "Cung cấp danh sách đang bật cho menu bot; lấy tồn khả dụng từ module kho.",
+        "Khi tạo đơn, đưa phiên bản sản phẩm vào đơn để lần sửa sau không đổi nội dung khách đã mua."
+      ],
+      "outputs": [
+        "Danh mục để bot hiển thị",
+        "Giá và điều kiện giao cho module đơn hàng",
+        "Mẫu thông tin để thu thập sau thanh toán nếu là dịch vụ"
+      ],
+      "stores": [
+        "Nhóm và sản phẩm trong PostgreSQL",
+        "Các phiên bản giá, bảo hành, cách giao và mẫu thông tin"
+      ],
+      "risks": [
+        {
+          "risk": "Đổi giá hoặc mẫu thông tin làm biến dạng đơn cũ.",
+          "control": "Đơn giữ bản chụp phiên bản lúc mua; không đọc lại giá hiện tại để tính tiền đơn cũ."
+        },
+        {
+          "risk": "Nội dung nhập chứa mã thực thi hoặc định dạng gây lỗi.",
+          "control": "Chỉ cho chọn kiểu trường đã định sẵn; kiểm dữ liệu và hiển thị nội dung an toàn."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Fastify: kiểm dữ liệu và lưu ý về schema",
+          "url": "https://fastify.dev/docs/latest/Reference/Validation-and-Serialization/"
+        },
+        {
+          "label": "PostgreSQL: ràng buộc dữ liệu",
+          "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
+        }
+      ],
+      "code": "N05",
+      "group": "core",
+      "mapTitle": "Danh mục sản phẩm",
+      "deployment": "Module nội bộ của cùng ứng dụng API/worker; không phải một dịch vụ hay máy chủ riêng."
+    },
+    {
+      "id": "orders",
+      "title": "Đơn hàng và giữ hàng",
+      "purpose": "Biến lựa chọn của khách thành một đơn có mã riêng, số tiền cố định và hàng được giữ tối đa 5 phút.",
+      "inputs": [
+        "Khách, sản phẩm và số lượng từ bot",
+        "Phiên bản giá và cách giao từ danh mục",
+        "Hàng hoặc số suất còn khả dụng từ kho",
+        "Yêu cầu hủy, kết quả thanh toán và tín hiệu hết hạn"
+      ],
+      "steps": [
+        "Kiểm đúng khách, đúng sản phẩm và chỉ có một đơn chờ thanh toán cho mỗi khách.",
+        "Kiểm tra đủ hàng; tạo mã đơn, giữ đủ tài khoản hoặc số suất và lưu hạn 5 phút trong cùng một lần ghi dữ liệu.",
+        "Lưu cố định giá, thông tin bảo hành và nơi nhận tiền; sau khi lưu thành công mới yêu cầu tạo QR.",
+        "Nhận kết quả thanh toán, hủy hoặc hết hạn rồi chuyển trạng thái theo quy tắc; các thao tác cạnh tranh cùng kiểm soát một bản ghi đơn.",
+        "Đơn đã trả tiền được chuyển sang giao hàng hoặc chờ thông tin nick khách; không còn bị bộ đếm 5 phút hủy."
+      ],
+      "outputs": [
+        "Mã đơn, số tiền và hạn thanh toán cho QR/bot",
+        "Yêu cầu giữ, bán hoặc trả hàng cho kho",
+        "Quyền nhận hàng sau thanh toán",
+        "Lịch sử đơn để khách và quản trị tra cứu"
+      ],
+      "stores": [
+        "Đơn, chi tiết giá và sản phẩm đã chụp lại",
+        "Liên kết hàng/suất được giữ và thời hạn",
+        "Lịch sử trạng thái trong PostgreSQL"
+      ],
+      "risks": [
+        {
+          "risk": "Khách bấm hai lần hoặc hai khách cùng tranh tài khoản cuối.",
+          "control": "Khóa và ràng buộc trong cơ sở dữ liệu; một yêu cầu chạy lại trả cùng kết quả, thiếu hàng thì không tạo dở đơn."
+        },
+        {
+          "risk": "Thanh toán và hết hạn xảy ra cùng lúc.",
+          "control": "Cùng kiểm trạng thái đơn trong một giao dịch dữ liệu; không trả kho sau khi đã ghi nhận trả tiền."
+        }
+      ],
+      "sources": [
+        {
+          "label": "PostgreSQL: transaction",
+          "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html"
+        },
+        {
+          "label": "PostgreSQL: khóa bản ghi",
+          "url": "https://www.postgresql.org/docs/current/explicit-locking.html"
+        }
+      ],
+      "code": "N06",
+      "group": "core",
+      "mapTitle": "Đơn và giữ 5 phút",
+      "deployment": "Module nội bộ của cùng ứng dụng API/worker; không phải một dịch vụ hay máy chủ riêng."
+    },
+    {
+      "id": "inventory",
+      "title": "Kho tài khoản và số suất",
+      "purpose": "Biết chính xác hàng nào còn bán được, đang thuộc đơn nào và đã bán cho ai để không giao trùng.",
+      "inputs": [
+        "Hàng đã kiểm tra từ module nhập Sheets",
+        "Số suất dịch vụ do chủ shop khai báo",
+        "Yêu cầu giữ, trả hoặc chốt bán từ đơn hàng",
+        "Yêu cầu lấy đúng hàng đã gán từ bộ phận giao hàng"
+      ],
+      "steps": [
+        "Gắn mã riêng cho từng tài khoản hoặc từng slot; số dòng trong Sheet không phải mã hàng.",
+        "Khi tạo đơn, chuyển đúng lượng từ khả dụng sang đang giữ; lượng đang giữ không được tính là còn bán.",
+        "Khi đơn trả tiền, cố định hàng vào đơn và chuyển sang đã bán; dịch vụ tiêu thụ đúng số suất.",
+        "Chỉ trả hàng đang giữ khi đơn chưa trả tiền bị hủy hoặc hết hạn.",
+        "Giao lại dùng đúng hàng và phiên bản dữ liệu đã gắn; gửi tin lỗi không đưa hàng đã bán về kho."
+      ],
+      "outputs": [
+        "Số tồn khả dụng cho danh mục và đơn hàng",
+        "Tài khoản/slot cố định để giao",
+        "Trạng thái kho cho web quản trị và bản đồng bộ Sheets"
+      ],
+      "stores": [
+        "Mã hàng, trạng thái và phiên bản dữ liệu giao đã mã hóa",
+        "Liên kết hàng với đơn và lịch sử giữ/trả",
+        "Số suất khả dụng, đang giữ và đã tiêu thụ"
+      ],
+      "risks": [
+        {
+          "risk": "Một tài khoản bị nhập lặp hoặc được phân cho hai đơn.",
+          "control": "Cảnh báo trùng theo quy tắc sản phẩm; mỗi mã hàng chỉ có một phân bổ đang hiệu lực trong DB."
+        },
+        {
+          "risk": "Sort, sửa hoặc xóa Sheet làm đổi tài khoản của đơn đã mua.",
+          "control": "Tra hàng bằng mã ổn định; đơn giữ phiên bản dữ liệu cố định, thay đổi nhạy cảm phải được kiểm tra."
+        }
+      ],
+      "sources": [
+        {
+          "label": "PostgreSQL: tính duy nhất và liên kết dữ liệu",
+          "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
+        },
+        {
+          "label": "PostgreSQL: kiểm soát thao tác đồng thời",
+          "url": "https://www.postgresql.org/docs/current/explicit-locking.html"
+        }
+      ],
+      "code": "N07",
+      "group": "core",
+      "mapTitle": "Kho / số suất",
+      "deployment": "Module nội bộ của cùng ứng dụng API/worker; không phải một dịch vụ hay máy chủ riêng."
+    },
+    {
+      "id": "qr",
+      "title": "QR MB riêng cho đơn",
+      "purpose": "Đề xuất v1: máy chủ gọi dịch vụ tạo ảnh QR của SePay bằng tài khoản MB, tổng tiền đã chốt và mã đơn, rồi bot gửi ảnh đó cho khách quét.",
+      "inputs": [
+        "Đơn đã tạo thành công với giá và số lượng được chốt lúc tạo.",
+        "Tài khoản MB nhận tiền, tổng VND, mã đơn duy nhất và thời điểm hết hạn."
+      ],
+      "steps": [
+        "Đọc STK MB, tổng tiền và mã đơn từ đơn đã lưu. Khách chỉ chọn sản phẩm và số lượng; hệ thống tự tính số tiền phải trả, không có bước khách khai giá mua.",
+        "Tạo URL gọi dịch vụ SePay tại https://vietqr.app/img với acc = STK shop, bank = MB, amount = tổng VND của đơn, des = mã đơn. Đây là phương án đề xuất cụ thể, chưa thử giao dịch thật.",
+        "Máy chủ gửi yêu cầu HTTP GET tới URL đó để lấy ảnh QR do dịch vụ tạo; kiểm tra phản hồi là ảnh trước khi gửi. Chưa khẳng định định dạng PNG vì tài liệu endpoint không cam kết định dạng cụ thể.",
+        "Bot tải ảnh nhận được lên Telegram và gửi riêng cùng mã đơn, số tiền và hạn thanh toán cho đúng khách.",
+        "Khách quét trong app ngân hàng rồi kiểm tra và xác nhận chuyển khoản."
+      ],
+      "outputs": [
+        "Ảnh QR riêng từng đơn có đúng tài khoản, số tiền và nội dung.",
+        "Thông tin chuyển khoản để khách kiểm tra; QR không phải bằng chứng đã thanh toán."
+      ],
+      "stores": [
+        "Thông tin thanh toán được chụp lại cùng đơn.",
+        "Ảnh/cache riêng theo ngân hàng, tài khoản, số tiền và mã đơn."
+      ],
+      "risks": [
+        {
+          "risk": "Ảnh cache của đơn khác hoặc mã bị cắt khiến chuyển sai nội dung.",
+          "control": "Không dùng chung tên ảnh giữa đơn; kiểm encode/decode và quét thử app ngân hàng."
+        },
+        {
+          "risk": "Dịch vụ tạo ảnh chậm, không truy cập được hoặc trả dữ liệu không phải ảnh.",
+          "control": "Đặt thời gian chờ, thử lại có giới hạn, kiểm định dạng và kích thước phản hồi; báo chưa tải được QR. Đơn vẫn giữ hạn ban đầu, không báo đã thanh toán vì có ảnh QR. Đây là biện pháp thiết kế đề xuất."
+        },
+        {
+          "risk": "Khách chuyển bằng QR cũ sau khi đơn đã hết hạn 5 phút.",
+          "control": "Xử lý thời hạn ở đơn; xóa ảnh không chặn được chuyển khoản. Trước khi mở bán phải quét thử QR trên app ngân hàng và kiểm đủ tài khoản, số tiền, mã đơn."
+        }
+      ],
+      "sources": [
+        {
+          "title": "SePay: nội dung QR và cách điền sẵn chuyển khoản",
+          "url": "https://developer.sepay.vn/vi/tien-ich-khac/tao-qr-code",
+          "label": "SePay: nội dung QR và cách điền sẵn chuyển khoản"
+        },
+        {
+          "title": "Danh sách ngân hàng của dịch vụ: MB / MBBank / BIN 970422",
+          "url": "https://vietqr.app/banks.json",
+          "label": "Danh sách ngân hàng của dịch vụ: MB / MBBank / BIN 970422"
+        }
+      ],
+      "code": "N08",
+      "group": "bot",
+      "mapTitle": "Tạo QR MB",
+      "deployment": "Module trong API/worker gọi dịch vụ tạo ảnh bên ngoài của SePay tại vietqr.app/img; đây là đề xuất v1, chưa thử QR hoặc chuyển tiền thật."
+    },
+    {
+      "id": "mb-bank",
+      "title": "Tài khoản MB của shop",
+      "purpose": "Nhận tiền khách chuyển vào tài khoản MB và là nơi phát sinh giao dịch ngân hàng thực tế.",
+      "inputs": [
+        "Khách xác nhận chuyển khoản trong app ngân hàng.",
+        "Thông tin nhận tiền: tài khoản MB, số tiền VND và nội dung là mã đơn."
+      ],
+      "steps": [
+        "Khách quét QR rồi kiểm tra người nhận, số tiền và nội dung trước khi xác nhận.",
+        "Ngân hàng thực hiện chuyển tiền; shop chỉ coi là đã nhận khi có chứng từ giao dịch hợp lệ.",
+        "Thông tin tiền vào được chuyển qua dịch vụ kết nối để hệ thống shop đối chiếu."
+      ],
+      "outputs": [
+        "Khoản tiền thực nhận trong tài khoản MB của shop.",
+        "Dữ liệu giao dịch gồm tài khoản nhận, số tiền, nội dung và thời điểm ngân hàng."
+      ],
+      "stores": [
+        "Ngân hàng MB lưu lịch sử giao dịch và số dư ngân hàng.",
+        "Hệ thống shop lưu bản ghi/bằng chứng nhận được để đối soát; không giữ mật khẩu app MB hoặc OTP."
+      ],
+      "risks": [
+        {
+          "risk": "Khách nói đã chuyển hoặc gửi ảnh nhưng tiền chưa được xác nhận.",
+          "control": "Dùng dữ liệu giao dịch đã xác thực; chưa giao hàng chỉ từ nút bấm hay ảnh chụp."
+        },
+        {
+          "risk": "Tiền đã vào MB nhưng thông tin về shop đến chậm.",
+          "control": "Lưu giờ ngân hàng riêng với giờ nhận thông báo; đối soát và đưa tình huống chưa chốt vào REVIEW."
+        }
+      ],
+      "sources": [
+        {
+          "title": "SePay: kết nối tài khoản MB cá nhân và doanh nghiệp",
+          "url": "https://docs.sepay.vn/ket-noi-mb-api.html",
+          "label": "SePay: kết nối tài khoản MB cá nhân và doanh nghiệp"
+        },
+        {
+          "title": "SePay: lịch sử trạng thái đồng bộ ngân hàng",
+          "url": "https://sepay.vn/status",
+          "label": "SePay: lịch sử trạng thái đồng bộ ngân hàng"
+        }
+      ],
+      "code": "N09",
+      "group": "pay",
+      "mapTitle": "Tài khoản MB",
+      "deployment": "Dịch vụ ngân hàng bên ngoài; đây là nơi nhận tiền thật."
+    },
+    {
+      "id": "connector",
+      "title": "Kết nối nhận giao dịch",
+      "purpose": "Chuyển thông tin giao dịch MB về shop tự động, với SePay là dịch vụ đang được đề xuất và chưa chốt.",
+      "inputs": [
+        "Tài khoản MB do chủ shop tự liên kết trên cổng dịch vụ chính thức.",
+        "Giao dịch ngân hàng mới và cấu hình địa chỉ nhận thông báo của shop."
+      ],
+      "steps": [
+        "Chủ tài khoản hoàn tất bước liên kết; hệ thống shop giữ cấu hình và khóa tích hợp cần thiết.",
+        "Dịch vụ nhận dữ liệu giao dịch từ MB.",
+        "Dịch vụ gửi thông báo có xác thực tới máy chủ shop; tiền vẫn nằm trong MB.",
+        "Nếu bật gửi lại và chưa nhận phản hồi thành công, dịch vụ thử gửi lại theo cơ chế của nó."
+      ],
+      "outputs": [
+        "Thông báo giao dịch gửi tới payment-inbox.",
+        "Dữ liệu giao dịch có thể tra cứu lại phục vụ đối soát."
+      ],
+      "stores": [
+        "Cấu hình và khóa kết nối giữ riêng phía máy chủ.",
+        "Lịch sử giao dịch/lịch sử gửi thông báo trên dịch vụ kết nối."
+      ],
+      "risks": [
+        {
+          "risk": "Thông báo đến nhiều lần hoặc hết lượt gửi lại mà shop vẫn chưa nhận.",
+          "control": "Shop chống ghi nhận trùng và có tác vụ đối soát độc lập."
+        },
+        {
+          "risk": "Sai tài khoản liên kết hoặc cấu hình lọc làm giao dịch không đến shop.",
+          "control": "Kiểm cấu hình và thử trên MB thực tế trước mở bán; đối soát cả khoản không có mã đơn."
+        }
+      ],
+      "sources": [
+        {
+          "title": "SePay: kết nối MB",
+          "url": "https://docs.sepay.vn/ket-noi-mb-api.html",
+          "label": "SePay: kết nối MB"
+        },
+        {
+          "title": "SePay: gửi lại và xử lý lỗi webhook",
+          "url": "https://developer.sepay.vn/vi/sepay-webhooks/xu-ly-loi",
+          "label": "SePay: gửi lại và xử lý lỗi webhook"
+        }
+      ],
+      "code": "N10",
+      "group": "pay",
+      "mapTitle": "SePay (đề xuất)",
+      "deployment": "Dịch vụ kết nối bên ngoài. SePay đang là đề xuất, chưa là lựa chọn đã chốt."
+    },
+    {
+      "id": "payment-inbox",
+      "title": "Nơi nhận thông báo thanh toán",
+      "purpose": "Kiểm tra và lưu thông báo giao dịch chắc chắn trước khi báo lại cho dịch vụ rằng shop đã nhận được.",
+      "inputs": [
+        "Thông báo giao dịch từ dịch vụ kết nối.",
+        "Chữ ký, thời gian ký và khóa xác thực phía máy chủ."
+      ],
+      "steps": [
+        "Kiểm chữ ký trên dữ liệu gốc, thời gian ký và cấu trúc thông báo.",
+        "Lưu thông báo vào cơ sở dữ liệu và đánh dấu việc cần xử lý; nhận diện thông báo đã từng nhận.",
+        "Chỉ khi lưu thành công mới tự trả kết quả nhận thành công cho dịch vụ; đây không phải thông báo đã giao hàng.",
+        "Tác vụ nền đọc bản ghi để xử lý tiếp; nếu tác vụ lỗi thì thử lại mà không tạo thêm tiền."
+      ],
+      "outputs": [
+        "Bản ghi thông báo bền vững, có trạng thái xử lý.",
+        "Công việc đối chiếu khoản tiền với đơn hàng."
+      ],
+      "stores": [
+        "payment_inbox: nội dung gốc được bảo vệ, ID nguồn, môi trường và thời điểm nhận.",
+        "Trạng thái chờ/đang xử lý/đã xử lý/lỗi và số lần thử."
+      ],
+      "risks": [
+        {
+          "risk": "Thông báo giả mạo làm shop tưởng có tiền.",
+          "control": "HTTPS, kiểm HMAC trên bytes gốc và thời gian ký; khóa bí mật chỉ ở máy chủ."
+        },
+        {
+          "risk": "Báo đã nhận trước khi lưu, hoặc nhầm đã nhận thành đã xử lý xong.",
+          "control": "Lưu bền trước phản hồi; giữ trạng thái công việc riêng và tiếp tục xử lý sau khi khởi động lại."
+        }
+      ],
+      "sources": [
+        {
+          "title": "SePay: hợp đồng webhook và chống thông báo trùng",
+          "url": "https://developer.sepay.vn/vi/sepay-webhooks/tich-hop-webhook",
+          "label": "SePay: hợp đồng webhook và chống thông báo trùng"
+        },
+        {
+          "title": "SePay: xác thực chữ ký và dữ liệu gốc",
+          "url": "https://developer.sepay.vn/vi/sepay-webhooks/xac-thuc",
+          "label": "SePay: xác thực chữ ký và dữ liệu gốc"
+        }
+      ],
+      "code": "N11",
+      "group": "pay",
+      "mapTitle": "Nhận giao dịch",
+      "deployment": "Module nội bộ của cùng ứng dụng API/worker; không phải một dịch vụ hay máy chủ riêng."
+    },
+    {
+      "id": "matching",
+      "title": "Đối chiếu tiền với đơn",
+      "purpose": "Xác định khoản tiền thuộc đơn nào rồi quyết định xác nhận đơn, cộng credit theo quy tắc đã chốt hoặc chuyển REVIEW.",
+      "inputs": [
+        "Khoản tiền đã được xác thực và nhận diện là một giao dịch thật duy nhất.",
+        "Đơn hàng: chủ đơn, tài khoản nhận, tổng tiền VND, mã đơn, trạng thái và hạn 5 phút."
+      ],
+      "steps": [
+        "Dùng mã đơn trong nội dung chuyển khoản để tìm đơn; dùng ID giao dịch để phân biệt các lần chuyển tiền.",
+        "Kiểm đúng tài khoản nhận, tiền vào, số tiền, trạng thái đơn và thời điểm ngân hàng.",
+        "Khóa khoản tiền và đơn; nếu đúng đủ điều kiện thì ghi đã thanh toán, chốt hàng/suất và tạo việc giao trong cùng lần lưu.",
+        "Nếu tiền thực sự vào sau hủy/hết hạn và biết đúng khách: cộng thực nhận vào credit, không giao đơn cũ.",
+        "Thiếu/thừa, thông báo trễ sau giải phóng kho hoặc khoản trả thêm: ghi tiền và chuyển REVIEW vì chính sách chưa chốt."
+      ],
+      "outputs": [
+        "Đơn PAID và công việc giao hàng hoặc thu thông tin nick.",
+        "Yêu cầu cộng credit đúng khách cho tình huống đã chốt.",
+        "Hồ sơ REVIEW cho tình huống chưa đủ điều kiện hoặc chưa có quy tắc được duyệt."
+      ],
+      "stores": [
+        "orders, bank_transactions, payment_allocations.",
+        "Liên kết hàng/suất đã chốt và công việc giao; lý do REVIEW."
+      ],
+      "risks": [
+        {
+          "risk": "Cùng khoản tiền vừa trả đơn vừa được cộng nguyên khoản vào credit.",
+          "control": "Khóa khoản tiền khi phân bổ; tổng đã phân bổ không vượt thực nhận."
+        },
+        {
+          "risk": "Thanh toán cạnh tranh với hủy/hết hạn hoặc REVIEW vô tình giữ kho lâu hơn.",
+          "control": "Các đường xử lý khóa cùng đơn; reservation tối đa 5 phút, REVIEW không tự gia hạn."
+        }
+      ],
+      "sources": [
+        {
+          "title": "SePay: trường số tiền, mã đơn và ID giao dịch",
+          "url": "https://developer.sepay.vn/vi/sepay-webhooks/tich-hop-webhook",
+          "label": "SePay: trường số tiền, mã đơn và ID giao dịch"
+        },
+        {
+          "title": "PostgreSQL: transaction và tính toàn vẹn khi lưu",
+          "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html",
+          "label": "PostgreSQL: transaction và tính toàn vẹn khi lưu"
+        }
+      ],
+      "code": "N12",
+      "group": "pay",
+      "mapTitle": "Tiền ↔ đơn",
+      "deployment": "Module nội bộ của cùng ứng dụng API/worker; không phải một dịch vụ hay máy chủ riêng."
+    },
+    {
+      "id": "jobs",
+      "title": "Công việc nền và worker",
+      "purpose": "Ghi nhớ những việc hệ thống phải làm và tiếp tục xử lý chúng kể cả khi tiến trình bị khởi động lại.",
+      "inputs": [
+        "Sự kiện đã nhận cần xử lý",
+        "Yêu cầu giao hàng, thông báo, nhập/đồng bộ Sheets",
+        "Lịch kiểm tra đơn hết hạn và đối soát giao dịch"
+      ],
+      "steps": [
+        "Tạo công việc cùng lần lưu nghiệp vụ; ví dụ đã ghi nhận trả tiền thì đồng thời phải có việc giao hàng.",
+        "Worker nhận việc theo loại và ưu tiên; không để thông báo Channel chặn giao hàng.",
+        "Đọc trạng thái mới nhất và kiểm việc đã làm trước khi thực hiện; dữ liệu job chỉ chứa mã tham chiếu, không chứa mật khẩu rõ.",
+        "Thử lại có giới hạn với lỗi tạm thời; lỗi không thể tự xử lý được đưa lên quản trị.",
+        "Lưu kết quả nghiệp vụ riêng; việc queue dọn job cũ không được xóa dấu đã ghi tiền hoặc đã giao."
+      ],
+      "outputs": [
+        "Lệnh gửi đúng hàng hoặc thông báo",
+        "Cập nhật trạng thái công việc và lỗi cần xử lý",
+        "Tác vụ đồng bộ, hết hạn và đối soát đã được thực hiện"
+      ],
+      "stores": [
+        "Hàng đợi pg-boss trong PostgreSQL",
+        "Trạng thái xử lý sự kiện và kết quả giao hàng ngoài bản ghi queue",
+        "Số lần thử, lịch chạy lại và lỗi đã che bí mật"
+      ],
+      "risks": [
+        {
+          "risk": "App chết sau ghi nhận trả tiền nhưng trước khi xếp việc giao.",
+          "control": "Ghi nghiệp vụ và job cùng transaction hoặc dùng outbox bền; kiểm cả trường hợp enqueue bị bỏ qua vì trùng."
+        },
+        {
+          "risk": "Worker hoặc job chạy lại làm ghi tiền/giao thêm hàng.",
+          "control": "Chống xử lý lặp ở nghiệp vụ; retry chỉ dùng hàng đã gán, không mặc định queue bảo đảm mọi tác động ngoài chỉ xảy ra một lần."
+        }
+      ],
+      "sources": [
+        {
+          "label": "pg-boss: hàng đợi trên PostgreSQL",
+          "url": "https://github.com/timgit/pg-boss"
+        },
+        {
+          "label": "AWS: transactional outbox",
+          "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html"
+        }
+      ],
+      "code": "N13",
+      "group": "fulfill",
+      "mapTitle": "Việc nền / worker",
+      "deployment": "Một tiến trình worker của cùng ứng dụng; hàng đợi nằm trong PostgreSQL."
+    },
+    {
+      "id": "delivery",
+      "title": "Giao tài khoản tự động",
+      "purpose": "Gửi riêng đúng bộ tài khoản đã được gán cho đơn sau khi hệ thống ghi nhận đã trả tiền.",
+      "inputs": [
+        "Đơn đã trả tiền hợp lệ",
+        "Bộ hàng và phiên bản dữ liệu đã cố định",
+        "Telegram ID của người mua"
+      ],
+      "steps": [
+        "Lấy quyền nhận hàng và đúng bộ dữ liệu đã gán cho đơn.",
+        "Kiểm tra người nhận, trạng thái gửi và quyền giải mã thông tin hàng.",
+        "Gửi riêng qua Telegram bằng công việc nền; chỉ giải mã thông tin lúc cần gửi.",
+        "Lưu mã tin nhắn khi API xác nhận thành công; nếu kết quả chưa rõ thì giữ trạng thái chưa rõ.",
+        "Nếu cần gửi lại, dùng cùng bộ hàng cho cùng khách; khách có thể xem lại qua Đơn của tôi."
+      ],
+      "outputs": [
+        "Thông tin tài khoản gửi riêng",
+        "Trạng thái đã gửi, bị chặn, lỗi hoặc chưa rõ kết quả",
+        "Lịch sử gửi lại cùng hàng"
+      ],
+      "stores": [
+        "PostgreSQL: quyền nhận hàng và liên kết hàng với đơn",
+        "Dữ liệu tài khoản mã hóa cùng phiên bản",
+        "Bản ghi gửi và message_id khi có"
+      ],
+      "risks": [
+        {
+          "risk": "Tin đã đến Telegram nhưng phản hồi bị mất, khiến shop tưởng chưa gửi.",
+          "control": "Đánh dấu chưa rõ kết quả; giữ nguyên hàng đã gán. Không cấp tài khoản mới chỉ vì gửi lại hoặc không thấy phản hồi."
+        },
+        {
+          "risk": "Thông tin bị gửi sai người hoặc lộ trong log và nội dung công việc nền.",
+          "control": "Kiểm người nhận từ chủ đơn tại máy chủ; công việc chỉ giữ ID, không giữ mật khẩu rõ; gửi riêng và che dữ liệu trong log."
+        }
+      ],
+      "sources": [
+        {
+          "label": "API gửi tin Telegram",
+          "url": "https://core.telegram.org/bots/api#sendmessage"
+        },
+        {
+          "label": "Loại bí mật khỏi nhật ký",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
+        }
+      ],
+      "code": "N14",
+      "group": "fulfill",
+      "mapTitle": "Giao tài khoản",
+      "deployment": "Module giao hàng trong worker, đọc đúng hàng đã gán và gọi Telegram API."
+    },
+    {
+      "id": "service-input",
+      "title": "Lấy thông tin nick của khách",
+      "purpose": "Thu đúng thông tin cần thiết để shop thực hiện dịch vụ trên tài khoản của người mua.",
+      "inputs": [
+        "Đơn dịch vụ đã trả tiền",
+        "Bộ trường cần điền của sản phẩm lúc mua",
+        "Thông tin khách gửi trong cuộc trò chuyện riêng"
+      ],
+      "steps": [
+        "Xác nhận đơn đã trả tiền và thuộc đúng khách đang gửi thông tin.",
+        "Hỏi các trường được cấu hình cho sản phẩm, chẳng hạn ID hoặc email của nick cần tăng token.",
+        "Kiểm tra trường bắt buộc và định dạng; yêu cầu bổ sung nếu thiếu.",
+        "Lưu phiên bản thông tin rồi đưa đơn vào hàng chờ người xử lý.",
+        "Nếu sửa khi đã có người nhận việc, lưu bản mới và báo rõ thay đổi thay vì ghi đè âm thầm."
+      ],
+      "outputs": [
+        "Thông tin hợp lệ gắn với đúng đơn",
+        "Yêu cầu bổ sung khi thiếu",
+        "Công việc dịch vụ sẵn sàng cho quản trị"
+      ],
+      "stores": [
+        "PostgreSQL: bộ trường và phiên bản từ thời điểm mua",
+        "Thông tin khách được mã hóa và phân quyền xem",
+        "Trạng thái chờ thông tin hoặc chờ xử lý"
+      ],
+      "risks": [
+        {
+          "risk": "Hiểu đưa nick chính thành yêu cầu mặc định phải gửi mật khẩu hoặc OTP.",
+          "control": "Chỉ thu trường thật sự cần cho từng gói; ưu tiên ID, email hoặc username đủ thực hiện. Không tự yêu cầu mật khẩu, OTP hay token."
+        },
+        {
+          "risk": "Khách gửi nhầm đơn hoặc đổi thông tin khi nhân viên đang làm.",
+          "control": "Luôn gắn dữ liệu với đúng đơn và chủ đơn; giữ phiên bản, khóa thao tác phù hợp và báo thay đổi cho người đang xử lý."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Giảm lưu thông tin nhạy cảm",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html"
+        },
+        {
+          "label": "Giới hạn quyền truy cập",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+        }
+      ],
+      "code": "N15",
+      "group": "fulfill",
+      "mapTitle": "Lấy nick khách",
+      "deployment": "Module nội bộ của cùng ứng dụng API/worker; không phải một dịch vụ hay máy chủ riêng."
+    },
+    {
+      "id": "manual-work",
+      "title": "Xử lý dịch vụ thủ công",
+      "purpose": "Để người quản trị nhận việc, thực hiện dịch vụ trên đúng nick và báo hoàn tất cho khách.",
+      "inputs": [
+        "Đơn đã trả tiền và đủ thông tin",
+        "Hướng dẫn xử lý theo sản phẩm",
+        "Người quản trị có quyền thực hiện"
+      ],
+      "steps": [
+        "Hiển thị danh sách việc chờ cùng thông tin cần thiết trên web quản trị.",
+        "Một người nhận việc; hệ thống ngăn người thứ hai nhận đồng thời cùng việc.",
+        "Người phụ trách thực hiện dịch vụ hoặc chuyển sang cần bổ sung thông tin.",
+        "Ghi kết quả hoàn tất hoặc lý do cần kiểm tra qua đúng thao tác có quyền.",
+        "Lưu lịch sử và tạo công việc báo kết quả cho khách."
+      ],
+      "outputs": [
+        "Dịch vụ đã hoàn tất hoặc hồ sơ cần xử lý thêm",
+        "Người phụ trách và kết quả có lịch sử",
+        "Thông báo riêng cho khách"
+      ],
+      "stores": [
+        "PostgreSQL: công việc, người phụ trách và trạng thái",
+        "Phiên bản thông tin đã dùng để xử lý",
+        "Nhật ký thao tác và công việc thông báo"
+      ],
+      "risks": [
+        {
+          "risk": "Hai người cùng làm khiến cấp dịch vụ hai lần hoặc nhầm trạng thái.",
+          "control": "Nhận việc bằng một cập nhật có điều kiện; khi hoàn tất kiểm tra người phụ trách, trạng thái và phiên bản hiện tại."
+        },
+        {
+          "risk": "Đơn đã trả bị hết hạn trong lúc chờ thông tin hoặc chờ người xử lý.",
+          "control": "Mốc 5 phút chỉ áp dụng giai đoạn chờ thanh toán; đơn đã trả giữ quyền nhận dịch vụ và được theo dõi riêng."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Khóa và xử lý cạnh tranh trong cơ sở dữ liệu",
+          "url": "https://www.postgresql.org/docs/current/explicit-locking.html"
+        },
+        {
+          "label": "Kiểm quyền thao tác",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+        }
+      ],
+      "code": "N16",
+      "group": "fulfill",
+      "mapTitle": "Xử lý dịch vụ",
+      "deployment": "Module theo dõi công việc; thao tác tăng token thực tế do quản trị làm, chưa tích hợp API Muse AI."
+    },
+    {
+      "id": "owner",
+      "title": "Chủ shop",
+      "purpose": "Nhập hàng, định nghĩa sản phẩm và quyết định các trường hợp cần người xử lý.",
+      "inputs": [
+        "Dữ liệu hàng và thông tin sản phẩm từ nguồn của shop",
+        "Đơn, lỗi và công việc cần xử lý trên web quản trị"
+      ],
+      "steps": [
+        "Đăng nhập bằng tài khoản được chỉ định trước khi dùng web quản trị.",
+        "Nhập tài khoản/key vào file Sheets riêng; xem kết quả nhập và sửa các dòng lỗi.",
+        "Cấu hình giá, bảo hành, cách giao và thông tin cần lấy từ khách.",
+        "Thực hiện dịch vụ thủ công hoặc quyết định ngoại lệ dựa trên chứng từ.",
+        "Theo dõi đối soát, tồn kho và sao lưu; thay đổi tiền/kho qua chức năng có lịch sử."
+      ],
+      "outputs": [
+        "Hàng và cấu hình sản phẩm để hệ thống xử lý",
+        "Kết quả dịch vụ, quyết định đối soát và điều chỉnh có lý do"
+      ],
+      "stores": [
+        "Danh tính, quyền và lịch sử thao tác trong PostgreSQL",
+        "Dữ liệu nhập kho trong Google Sheets riêng"
+      ],
+      "risks": [
+        {
+          "risk": "Dùng chung tài khoản quản trị hoặc chia sẻ nhầm file kho.",
+          "control": "Mỗi người dùng danh tính riêng, quyền tối thiểu; file có mật khẩu hàng chỉ cấp cho người cần."
+        },
+        {
+          "risk": "Sửa trực tiếp kho/số dư để chữa lỗi làm mất dấu nghiệp vụ.",
+          "control": "Thao tác qua chức năng có kiểm quyền và audit; không sửa bảng tiền hoặc phục hồi hàng đã bán bằng tay."
+        }
+      ],
+      "sources": [
+        {
+          "label": "OWASP: kiểm quyền",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+        },
+        {
+          "label": "Google: quyền và bảo vệ Sheet",
+          "url": "https://support.google.com/docs/answer/1218656?hl=en-gb"
+        }
+      ],
+      "code": "N17",
+      "group": "ops",
+      "mapTitle": "Chủ shop",
+      "deployment": "Bên ngoài ứng dụng: người chủ shop dùng web quản trị và Google Sheets."
+    },
+    {
+      "id": "auth",
+      "title": "Đăng nhập và kiểm quyền quản trị",
+      "purpose": "Chứng minh người đăng nhập là ai và chỉ cấp quyền cho Telegram ID nằm trong danh sách được mời.",
+      "inputs": [
+        "Đăng nhập Telegram qua OIDC với scope openid profile",
+        "Kết quả đăng nhập có chữ ký",
+        "Danh sách Telegram ID được phép cùng vai trò"
+      ],
+      "steps": [
+        "Khởi tạo đăng nhập bằng thư viện được duy trì, có mã chống giả mạo và PKCE.",
+        "Máy chủ kiểm chữ ký, nơi phát hành, ứng dụng nhận, hạn dùng và dữ liệu chống phát lại của kết quả đăng nhập.",
+        "Lấy claim id đã xác minh để đối chiếu danh sách quản trị; thiếu id hoặc chưa được mời thì từ chối.",
+        "Giữ danh tính theo cặp iss và sub dạng chuỗi; không coi sub hoặc username là Telegram ID.",
+        "Tạo phiên máy chủ trong cookie được bảo vệ; mỗi thao tác tiếp tục kiểm quyền, đăng xuất hoặc thu hồi thì hủy phiên."
+      ],
+      "outputs": [
+        "Phiên quản trị hợp lệ với quyền cụ thể",
+        "Kết quả từ chối khi sai danh tính hoặc chưa được mời",
+        "Lịch sử đăng nhập và thu hồi phiên"
+      ],
+      "stores": [
+        "PostgreSQL: danh tính theo iss và sub, Telegram ID đã xác minh, vai trò",
+        "Phiên đăng nhập phía máy chủ",
+        "Cookie Secure, HttpOnly và SameSite phù hợp; không lưu token trong localStorage"
+      ],
+      "risks": [
+        {
+          "risk": "Tin dữ liệu user do trình duyệt đưa lên hoặc coi sub là Telegram ID để cấp nhầm quyền.",
+          "control": "Chỉ dùng claim trong token đã xác minh; allowlist dựa vào id, không fallback theo username hay email. Cấu hình lấy claims từ ID token vì Telegram không có UserInfo riêng."
+        },
+        {
+          "risk": "Phiên bị lấy cắp, dùng lại hoặc vẫn hoạt động sau khi quản trị bị thu hồi quyền.",
+          "control": "Cookie được bảo vệ, xoay phiên sau login, có hạn dùng và thu hồi ở máy chủ; hành động nhạy cảm cần xác thực lại theo chính sách."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Telegram Login OIDC và các claim",
+          "url": "https://core.telegram.org/bots/telegram-login"
+        },
+        {
+          "label": "Bảo vệ phiên đăng nhập",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html"
+        }
+      ],
+      "code": "N18",
+      "group": "ops",
+      "mapTitle": "Đăng nhập / quyền",
+      "deployment": "Module xác thực của API; dùng Telegram OIDC để chứng minh danh tính và DB để cấp quyền."
+    },
+    {
+      "id": "admin",
+      "title": "Web quản trị",
+      "purpose": "Tập trung quản lý sản phẩm, kho, đơn, dịch vụ, tiền và các trường hợp cần kiểm tra trên một trang riêng.",
+      "inputs": [
+        "Phiên đăng nhập đã xác minh và quyền của quản trị",
+        "Sản phẩm, kho, đơn và giao dịch",
+        "Các lỗi hoặc ngoại lệ cần quyết định"
+      ],
+      "steps": [
+        "Kiểm tra phiên đăng nhập và vai trò trước khi mở dữ liệu hoặc thực hiện hành động.",
+        "Cho phép quản lý danh mục, nhập hàng, xem đơn và nhận việc theo đúng quyền.",
+        "Đối soát khoản tiền chưa khớp, xử lý lỗi gửi và điều chỉnh credit khi được phép.",
+        "Gọi cùng bộ xử lý nghiệp vụ mà bot sử dụng; không sửa trực tiếp số dư hoặc trạng thái hàng.",
+        "Lưu ai làm gì, với đơn hoặc khoản tiền nào và lý do của thao tác nhạy cảm."
+      ],
+      "outputs": [
+        "Thay đổi sản phẩm hoặc kho đã kiểm tra",
+        "Quyết định xử lý đơn và ngoại lệ",
+        "Điều chỉnh tiền có bút toán và lịch sử"
+      ],
+      "stores": [
+        "PostgreSQL: dữ liệu nghiệp vụ và quyền quản trị",
+        "Nhật ký thao tác, phiên bản thay đổi và lý do",
+        "Dữ liệu bí mật mặc định được che trên giao diện"
+      ],
+      "risks": [
+        {
+          "risk": "Ẩn nút trên web nhưng người không có quyền vẫn gọi thẳng chức năng.",
+          "control": "Kiểm quyền ở máy chủ cho từng yêu cầu và từng bản ghi; mặc định từ chối khi chưa có quyền rõ ràng."
+        },
+        {
+          "risk": "Chỉnh credit hoặc sửa đơn bằng tay làm mất dấu tiền và ghi đè người khác.",
+          "control": "Điều chỉnh qua cùng nghiệp vụ có bút toán, lý do và kiểm phiên bản; gửi lặp không tạo thêm lần điều chỉnh."
+        }
+      ],
+      "sources": [
+        {
+          "label": "OWASP về phân quyền",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+        },
+        {
+          "label": "OWASP về chống yêu cầu giả mạo",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html"
+        }
+      ],
+      "code": "N19",
+      "group": "ops",
+      "mapTitle": "Web quản trị",
+      "deployment": "Giao diện trong trình duyệt của chủ shop; thao tác đi qua API có kiểm quyền."
+    },
+    {
+      "id": "exceptions",
+      "title": "Các trường hợp cần kiểm tra",
+      "purpose": "Giữ đầy đủ chứng từ và lý do REVIEW để quản trị xử lý các khoản chưa khớp hoặc có chính sách chưa chốt.",
+      "inputs": [
+        "Khoản không rõ khách, sai/mất mã đơn hoặc chưa ánh xạ chắc ID giao dịch.",
+        "Chuyển thiếu/thừa, trả thêm sau credit, hai khoản thật cho một đơn.",
+        "Tiền vào đúng hạn nhưng thông báo tới sau khi đơn đã hết hạn và trả kho."
+      ],
+      "steps": [
+        "Lập hồ sơ REVIEW gắn khoản tiền, đơn nếu tìm được và lý do cụ thể.",
+        "Hiển thị chứng từ, lịch sử và ba mốc: giờ ngân hàng, giờ nhận thông báo, giờ xử lý.",
+        "Quản trị xác minh khách/khoản tiền; tình huống chưa chốt chính sách tiếp tục chờ quyết định, không tự đặt cách bù/hoàn.",
+        "Khi có quyết định, thực hiện qua cùng bộ xử lý tiền/kho với kiểm quyền, chống lặp và nhật ký."
+      ],
+      "outputs": [
+        "Danh sách cần kiểm tra trên web quản trị.",
+        "Quyết định có người thực hiện, lý do và bằng chứng.",
+        "Kết quả xử lý hoặc trạng thái vẫn đang chờ; không làm mất dấu tiền."
+      ],
+      "stores": [
+        "exception_cases: loại vấn đề, trạng thái, người xử lý và liên kết chứng từ.",
+        "audit_events và lịch sử phân bổ tiền/liên kết đơn."
+      ],
+      "risks": [
+        {
+          "risk": "Quản trị cộng tay rồi webhook hoặc đối soát lại cộng thêm.",
+          "control": "Mọi quyết định dùng chung khoản tiền và khóa chống lặp; không sửa trực tiếp số dư."
+        },
+        {
+          "risk": "REVIEW bị hiểu là gia hạn giữ hàng hoặc tự lấy hàng đang thuộc đơn khác.",
+          "control": "Hồ sơ ngoại lệ tách reservation; giữ tối đa 5 phút, không lấy allocation của đơn khác."
+        }
+      ],
+      "sources": [
+        {
+          "title": "SePay: đối soát khoản thiếu và lịch sử giao dịch",
+          "url": "https://developer.sepay.vn/vi/sepay-webhooks/doi-soat-giao-dich",
+          "label": "SePay: đối soát khoản thiếu và lịch sử giao dịch"
+        },
+        {
+          "title": "PostgreSQL: transaction bảo vệ thay đổi nghiệp vụ",
+          "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html",
+          "label": "PostgreSQL: transaction bảo vệ thay đổi nghiệp vụ"
+        }
+      ],
+      "code": "N20",
+      "group": "pay",
+      "mapTitle": "Chờ kiểm tra",
+      "deployment": "Module nội bộ của cùng ứng dụng API/worker; không phải một dịch vụ hay máy chủ riêng."
+    },
+    {
+      "id": "google-sheets",
+      "title": "Google Sheets nhập hàng",
+      "purpose": "Là bảng quen thuộc để chủ shop nhập dữ liệu hàng thực tế và xem kết quả nhập cùng trạng thái đã đồng bộ.",
+      "inputs": [
+        "Tài khoản/key và mã hàng do chủ shop nhập",
+        "Trạng thái và lỗi do module đồng bộ ghi về"
+      ],
+      "steps": [
+        "Dùng file kho riêng với các cột theo mẫu, bao gồm mã hàng ổn định và sản phẩm tương ứng.",
+        "Chủ shop thêm dữ liệu đầu vào; module đồng bộ đọc, kiểm tra và đưa bản hợp lệ vào kho vận hành.",
+        "Các cột trạng thái do hệ thống cập nhật; không dùng việc gõ lại khả dụng để phục hồi hàng đã bán.",
+        "Chỉ cấp quyền file cho chủ shop và danh tính máy chủ cần thiết; tách báo cáo khỏi file chứa tài khoản."
+      ],
+      "outputs": [
+        "Dữ liệu đầu vào cho module nhập kho",
+        "Bảng theo dõi kết quả nhập và thời điểm đồng bộ cho chủ shop"
+      ],
+      "stores": [
+        "Dữ liệu tài khoản/key gốc nếu tiếp tục nhập rõ trên Sheet",
+        "Mã hàng, sản phẩm, trạng thái phản ánh và lỗi nhập"
+      ],
+      "risks": [
+        {
+          "risk": "Người có quyền xem file đọc hoặc sao chép được mật khẩu hàng.",
+          "control": "Giới hạn người được truy cập và tách file; ẩn cột hoặc bảo vệ ô không che được bí mật."
+        },
+        {
+          "risk": "Nhiều người sửa cùng lúc hoặc xóa dòng gây lệch cách nhìn về tồn.",
+          "control": "PostgreSQL quyết định quyền sở hữu và tồn vận hành; Sheets chỉ phản ánh trạng thái, xóa dòng không hủy đơn."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Google: bảo vệ và ẩn Sheet không phải biện pháp bảo mật",
+          "url": "https://support.google.com/docs/answer/1218656?hl=en-gb"
+        },
+        {
+          "label": "Google: cập nhật batch và sửa đồng thời",
+          "url": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/batchUpdate"
+        }
+      ],
+      "code": "N21",
+      "group": "data",
+      "mapTitle": "Google Sheets",
+      "deployment": "Dịch vụ bên ngoài của Google; file kho riêng của shop."
+    },
+    {
+      "id": "sheets-sync",
+      "title": "Nhập và đồng bộ Sheets",
+      "purpose": "Chuyển hàng chủ shop nhập trên Sheets thành hàng bán được và đưa trạng thái kho từ hệ thống trở lại Sheets.",
+      "inputs": [
+        "Các dòng hàng và mã hàng từ Google Sheets",
+        "Yêu cầu nhập/duyệt từ quản trị",
+        "Trạng thái hiện tại của kho trong PostgreSQL"
+      ],
+      "steps": [
+        "Đọc phạm vi cần thiết rồi kiểm mã hàng, sản phẩm, dữ liệu trống và bản ghi trùng.",
+        "Hiển thị kết quả nhập; chỉ đưa hàng kiểm tra thành công vào kho và lưu bản dữ liệu giao đã mã hóa.",
+        "Ghi nhận phiên nhập và phiên bản để chạy lại không tạo thêm một bản hàng giống hệt.",
+        "Gộp trạng thái hiện tại trong DB để ghi về Sheets theo mã hàng, kèm thời điểm đồng bộ.",
+        "Khi Google giới hạn hoặc tạm lỗi, đợi rồi thử lại có kiểm soát; hiển thị lỗi để quản trị xử lý."
+      ],
+      "outputs": [
+        "Hàng đã nhập hợp lệ cho module kho",
+        "Kết quả lỗi theo dòng cho quản trị",
+        "Trạng thái khả dụng/đang giữ/đã bán trên Sheets"
+      ],
+      "stores": [
+        "Lịch sử phiên nhập và phiên bản hàng trong PostgreSQL",
+        "Công việc đồng bộ, lần thử, lỗi và thời điểm thành công",
+        "Trạng thái phản ánh trong Google Sheets"
+      ],
+      "risks": [
+        {
+          "risk": "Gọi Google quá nhiều hoặc gặp lỗi 429/503.",
+          "control": "Gộp thao tác, giới hạn tốc độ và đợi tăng dần trước khi thử lại; hàng đã có bản chụp vẫn giao được."
+        },
+        {
+          "risk": "Timeout rồi chạy lại tạo hàng trùng hoặc trạng thái cũ ghi đè trạng thái mới.",
+          "control": "Nhập theo mã hàng/phiên bản; một luồng ghi mỗi file và lấy lại trạng thái hiện hành từ DB trước khi đồng bộ."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Google Sheets: giới hạn sử dụng",
+          "url": "https://developers.google.com/workspace/sheets/api/limits"
+        },
+        {
+          "label": "Google Sheets: xử lý lỗi API",
+          "url": "https://developers.google.com/workspace/sheets/api/troubleshoot-api-errors"
+        }
+      ],
+      "code": "N22",
+      "group": "data",
+      "mapTitle": "Nhập / đồng bộ",
+      "deployment": "Công việc chạy trong worker, gọi Google Sheets API."
+    },
+    {
+      "id": "credit",
+      "title": "Số dư credit VND",
+      "purpose": "Giữ số dư của từng khách cùng lịch sử cộng trừ để dùng trả trọn một đơn mới khi đủ tiền.",
+      "inputs": [
+        "Khoản tiền vào sau hủy/hết hạn đã xác nhận thuộc đúng khách.",
+        "Yêu cầu dùng credit trả đơn mới hoặc điều chỉnh có quyền và lý do."
+      ],
+      "steps": [
+        "Mỗi lần cộng/trừ phải gắn với nguồn cụ thể để cùng nguồn không bị ghi lặp.",
+        "Tiền chuyển sau hủy/hết hạn được cộng theo số thực nhận; đơn cũ không giao lại.",
+        "Khi mua đơn mới, khóa số dư và chỉ trừ nếu đủ thanh toán toàn đơn; thiếu thì không trừ một phần.",
+        "Lưu bút toán, số dư và kết quả trả đơn cùng nhau; phần dư giữ cho lần sau."
+      ],
+      "outputs": [
+        "Số dư VND mới và lịch sử cộng/trừ có thể đối chiếu.",
+        "Đơn mới được trả đủ bằng credit hoặc kết quả không đủ số dư.",
+        "Credit không hết hạn, không rút về ngân hàng và không ghép chuyển khoản bù phần thiếu."
+      ],
+      "stores": [
+        "credit_wallets: số dư theo khách.",
+        "credit_entries: lịch sử chỉ thêm bút toán; sửa sai bằng bút toán đảo có lý do.",
+        "payment_allocations và liên kết tới đơn/khoản tiền nguồn."
+      ],
+      "risks": [
+        {
+          "risk": "Hai yêu cầu cùng chi một số dư hoặc lần gửi lại trừ tiền thêm.",
+          "control": "Khóa ví, kiểm đủ tiền trong cùng lần lưu và khóa duy nhất cho nguồn bút toán."
+        },
+        {
+          "risk": "Sửa số dư trực tiếp khiến tiền mất nguồn hoặc không khớp lịch sử.",
+          "control": "Mọi thay đổi đi qua sổ cộng/trừ có audit; đối chiếu tổng bút toán với số dư."
+        }
+      ],
+      "sources": [
+        {
+          "title": "PostgreSQL: kiểu số nguyên cho giá và số dư",
+          "url": "https://www.postgresql.org/docs/current/datatype-numeric.html",
+          "label": "PostgreSQL: kiểu số nguyên cho giá và số dư"
+        },
+        {
+          "title": "PostgreSQL: khóa khi nhiều yêu cầu chạy đồng thời",
+          "url": "https://www.postgresql.org/docs/current/explicit-locking.html",
+          "label": "PostgreSQL: khóa khi nhiều yêu cầu chạy đồng thời"
+        }
+      ],
+      "code": "N23",
+      "group": "pay",
+      "mapTitle": "Credit VND",
+      "deployment": "Module nội bộ của cùng ứng dụng API/worker; không phải một dịch vụ hay máy chủ riêng."
+    },
+    {
+      "id": "expiry",
+      "title": "Hết hạn giữ hàng 5 phút",
+      "purpose": "Trả đúng hàng đang giữ của đơn chưa thanh toán khi hết hạn, để khách khác có thể mua.",
+      "inputs": [
+        "Đơn chờ và thời hạn đã lưu trong DB",
+        "Giờ hệ thống/DB",
+        "Trạng thái trả tiền hoặc hủy mới nhất của đơn"
+      ],
+      "steps": [
+        "Quét các đơn chờ đã đến hạn từ dữ liệu lưu bền, không chỉ dùng đồng hồ đếm trong bot.",
+        "Khóa và đọc lại đơn trước khi thay đổi để không đua với việc ghi nhận thanh toán.",
+        "Nếu vẫn chưa trả tiền và đã hết hạn, đổi sang hết hạn và trả đúng hàng/suất trong cùng transaction.",
+        "Đơn đã trả tiền được bỏ qua; chạy lại việc hết hạn không trả hàng thêm lần nữa.",
+        "Sau restart tiếp tục quét đơn cũ; thông báo kết quả cho khách qua hàng đợi riêng."
+      ],
+      "outputs": [
+        "Đơn hết hạn có lịch sử rõ",
+        "Hàng/suất được trả về khả dụng đúng một lần",
+        "Thông báo hết hạn cho bot"
+      ],
+      "stores": [
+        "Thời hạn và trạng thái đơn trong PostgreSQL",
+        "Liên kết hàng đã trả cùng lịch sử thay đổi"
+      ],
+      "risks": [
+        {
+          "risk": "Đã nhận tiền nhưng công việc hết hạn vẫn trả hàng.",
+          "control": "Khóa và kiểm lại cùng bản ghi đơn; PAID không thuộc tập đơn được giải phóng."
+        },
+        {
+          "risk": "Tiền vào đúng hạn nhưng thông báo đến sau lúc kho đã trả.",
+          "control": "Giữ riêng thời điểm ngân hàng và lúc hệ thống nhận; đưa ngoại lệ vào kiểm tra theo chính sách chưa chốt, không lấy hàng của đơn khác."
+        }
+      ],
+      "sources": [
+        {
+          "label": "PostgreSQL: khóa bản ghi",
+          "url": "https://www.postgresql.org/docs/current/explicit-locking.html"
+        },
+        {
+          "label": "PostgreSQL: thay đổi cùng transaction",
+          "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html"
+        }
+      ],
+      "code": "N24",
+      "group": "core",
+      "mapTitle": "Hết hạn đơn",
+      "deployment": "Công việc định kỳ của worker, kiểm đơn theo giờ DB."
+    },
+    {
+      "id": "database",
+      "title": "PostgreSQL — dữ liệu chung",
+      "purpose": "Giữ dữ liệu vận hành thống nhất để các bộ phận cùng nhìn một kết quả về đơn, kho và tiền.",
+      "inputs": [
+        "Các thay đổi hợp lệ từ danh mục, đơn, kho, thanh toán và credit",
+        "Sự kiện đã nhận, công việc nền và nhật ký quản trị",
+        "Dữ liệu giao đã mã hóa sau nhập kho"
+      ],
+      "steps": [
+        "Lưu mỗi loại dữ liệu với mã riêng và liên kết rõ giữa khách, đơn, khoản tiền và hàng.",
+        "Gộp những thay đổi phụ thuộc nhau vào một transaction: cùng thành công hoặc cùng hủy.",
+        "Khóa đúng bản ghi và kiểm tính duy nhất khi có nhiều yêu cầu cùng lúc.",
+        "Chỉ sau khi dữ liệu được lưu thành công mới cho tác vụ ngoài như gửi tin hoặc cập nhật Sheets chạy.",
+        "Cung cấp lịch sử để quản trị tra cứu, đối soát và phục hồi khi có sự cố."
+      ],
+      "outputs": [
+        "Trạng thái nhất quán cho bot và web quản trị",
+        "Dữ liệu đã xác nhận cho worker thực hiện",
+        "Dữ liệu có thể sao lưu và khôi phục"
+      ],
+      "stores": [
+        "Khách, sản phẩm, đơn, hàng/suất và dữ liệu giao mã hóa",
+        "Giao dịch MB, phân bổ tiền, credit và lịch sử cộng/trừ",
+        "Sự kiện, công việc nền, kết quả gửi và audit"
+      ],
+      "risks": [
+        {
+          "risk": "Một thao tác ghi được đơn nhưng chưa ghi kho hoặc tiền.",
+          "control": "Các thay đổi liên quan cùng transaction; không tách thành các lần ghi độc lập."
+        },
+        {
+          "risk": "Hai yêu cầu cùng qua kiểm tra rồi tạo dữ liệu mâu thuẫn.",
+          "control": "Kết hợp khóa bản ghi, cập nhật có điều kiện và ràng buộc DB; kiểm tra giao diện không thay thế được chúng."
+        }
+      ],
+      "sources": [
+        {
+          "label": "PostgreSQL: transaction và lưu bền",
+          "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html"
+        },
+        {
+          "label": "PostgreSQL: ràng buộc dữ liệu",
+          "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
+        }
+      ],
+      "code": "N25",
+      "group": "data",
+      "mapTitle": "PostgreSQL",
+      "deployment": "Một PostgreSQL dùng chung cho dữ liệu vận hành và hàng đợi bền."
+    },
+    {
+      "id": "reconciliation",
+      "title": "Đối soát và bổ sung giao dịch",
+      "purpose": "So lịch sử từ dịch vụ với dữ liệu shop để tìm khoản bị thiếu và nhận ra cùng một khoản qua nhiều nguồn.",
+      "inputs": [
+        "Danh sách giao dịch từ API dịch vụ kết nối.",
+        "Khoản tiền shop đã lưu, các ID nguồn và mốc lần đối soát trước."
+      ],
+      "steps": [
+        "Lấy đủ các trang trong cửa sổ thời gian có chồng lấn để hạn chế bỏ sót khoản đến muộn.",
+        "Ánh xạ ID số webhook và UUID API v2 về cùng khoản tiền khi tài khoản, mã tham chiếu và thông tin kiểm tra khớp chắc.",
+        "Nếu ID khác nhưng chưa chứng minh được cùng hay khác khoản tiền: chuyển REVIEW, chưa cộng thêm số dư.",
+        "Giao dịch thiếu sau khi nhận diện chắc đi lại đường đối chiếu chung; không có đường cộng tiền riêng.",
+        "Lưu kết quả và mốc đối soát sau khi dữ liệu đã ghi thành công."
+      ],
+      "outputs": [
+        "Khoản thiếu được bổ sung để đối chiếu với đơn.",
+        "Các ID nguồn liên kết đúng một khoản tiền thật.",
+        "Báo cáo chênh lệch và hồ sơ REVIEW nếu ánh xạ chưa rõ."
+      ],
+      "stores": [
+        "bank_transactions và transaction_aliases.",
+        "reconciliation_runs/checkpoints: lần chạy, kết quả và mốc đã lưu."
+      ],
+      "risks": [
+        {
+          "risk": "Coi numeric ID và UUID khác nhau là hai khoản rồi cộng tiền hai lần.",
+          "control": "Dùng khoản tiền nội bộ làm chuẩn; chỉ gộp khi đủ bằng chứng, thiếu/mâu thuẫn thì REVIEW."
+        },
+        {
+          "risk": "Bỏ trang hoặc cập nhật mốc quá sớm làm giao dịch không được kiểm lại.",
+          "control": "Duyệt đủ trang, quét chồng lấn, lưu bền trước checkpoint và thử lại có giới hạn tốc độ."
+        }
+      ],
+      "sources": [
+        {
+          "title": "SePay: đối soát giao dịch bị lỡ",
+          "url": "https://developer.sepay.vn/vi/sepay-webhooks/doi-soat-giao-dich",
+          "label": "SePay: đối soát giao dịch bị lỡ"
+        },
+        {
+          "title": "SePay: ID số v1 khác UUID v2",
+          "url": "https://developer.sepay.vn/vi/sepay-api/v2/nang-cap-tu-v1",
+          "label": "SePay: ID số v1 khác UUID v2"
+        }
+      ],
+      "code": "N26",
+      "group": "pay",
+      "mapTitle": "Đối soát giao dịch",
+      "deployment": "Công việc chạy trong worker, tra cứu lịch sử tại dịch vụ nhận giao dịch."
+    },
+    {
+      "id": "security",
+      "title": "Bảo vệ bí mật và dữ liệu",
+      "purpose": "Giới hạn ai được xem thông tin nhạy cảm và giữ mật khẩu, token, khóa kết nối khỏi bị lộ ngoài nơi cần dùng.",
+      "inputs": [
+        "Tài khoản và mật khẩu hàng",
+        "Thông tin nick khách",
+        "Bot token, khóa Google, bí mật nhận thông báo và khóa mã hóa"
+      ],
+      "steps": [
+        "Phân loại dữ liệu cần bảo vệ và chỉ thu thập phần cần cho việc bán, giao và hỗ trợ.",
+        "Mã hóa dữ liệu hàng và thông tin nhạy cảm trong cơ sở dữ liệu; khóa để riêng và có phiên bản.",
+        "Chỉ giải mã cho tác vụ hoặc người có quyền, đúng lúc cần dùng; mặc định che trên web.",
+        "Loại mật khẩu và token khỏi log, báo lỗi, thống kê và nội dung công việc nền.",
+        "Quản lý đổi khóa, thời hạn lưu và khôi phục; ghi lịch sử xem hoặc xuất thông tin nhạy cảm."
+      ],
+      "outputs": [
+        "Dữ liệu mã hóa và truy cập có kiểm soát",
+        "Nhật ký đã che bí mật",
+        "Kế hoạch thay khóa và khôi phục dữ liệu"
+      ],
+      "stores": [
+        "PostgreSQL và backup dữ liệu đã mã hóa",
+        "Kho bí mật hoặc nơi lưu khóa tách khỏi dữ liệu",
+        "Sheet nguồn chỉ chia sẻ cho người thật sự cần xem hàng"
+      ],
+      "risks": [
+        {
+          "risk": "Cơ sở dữ liệu đã mã hóa nhưng bản gốc trên Sheet, log hoặc báo lỗi vẫn lộ mật khẩu.",
+          "control": "Bảo vệ cả nơi nhập, lưu, gửi và sao lưu; tách Sheet báo cáo khỏi Sheet chứa hàng; không coi ẩn hoặc khóa cột là che bí mật khỏi người có quyền xem."
+        },
+        {
+          "risk": "Mất khóa khiến không giao hoặc khôi phục được hàng đã trả tiền.",
+          "control": "Có bản lưu khóa được bảo vệ riêng, quản lý phiên bản và diễn tập khôi phục; lỗi giải mã giữ nguyên hàng của đơn và báo quản trị."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Bảo vệ dữ liệu được lưu",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html"
+        },
+        {
+          "label": "Loại bí mật khỏi nhật ký",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
+        }
+      ],
+      "code": "N27",
+      "group": "ops",
+      "mapTitle": "Bảo vệ bí mật",
+      "deployment": "Lớp bảo vệ áp dụng xuyên suốt các module; không phải một máy chủ trung gian mà mọi dữ liệu phải chạy qua."
+    },
+    {
+      "id": "monitoring",
+      "title": "Theo dõi, cảnh báo và khôi phục",
+      "purpose": "Phát hiện chậm hoặc lỗi ở từng khâu để xử lý kịp và khôi phục mà không nhân tiền hay giao thêm hàng.",
+      "inputs": [
+        "Trạng thái hộp nhận và công việc nền",
+        "Độ trễ giao dịch, gửi tin và đồng bộ Sheet",
+        "Lịch sử backup, số dư và kho"
+      ],
+      "steps": [
+        "Đo tuổi sự kiện chưa xử lý, công việc chờ lâu, lỗi gửi và khoản tiền chưa khớp.",
+        "Theo dõi đơn quá hạn, chênh lệch sổ credit, đồng bộ Sheet và lần backup gần nhất.",
+        "Cảnh báo người quản trị bằng mã bản ghi và liên kết kiểm tra, không gửi kèm mật khẩu.",
+        "Dùng hướng dẫn xử lý sự cố để kiểm tra, thử lại hoặc đối soát thay vì sửa số dư tùy ý.",
+        "Khi khôi phục backup cũ, tạm dừng tự động hóa rồi đối chiếu tiền và các lần giao đã xảy ra trước khi mở lại."
+      ],
+      "outputs": [
+        "Bảng tình trạng các khâu",
+        "Cảnh báo có thể xử lý",
+        "Kết quả đối soát, backup và diễn tập khôi phục"
+      ],
+      "stores": [
+        "Chỉ số vận hành và log đã che bí mật",
+        "PostgreSQL: lịch sử đối soát, lỗi và lần backup",
+        "Bản sao dữ liệu và khóa được bảo vệ riêng"
+      ],
+      "risks": [
+        {
+          "risk": "Máy chủ vẫn chạy nhưng một khâu ngừng xử lý âm thầm.",
+          "control": "Theo dõi độ cũ của việc chưa xong và lần thành công gần nhất, không chỉ kiểm tra trang web còn mở được."
+        },
+        {
+          "risk": "Khôi phục dữ liệu cũ rồi chạy lại công việc đã từng trả tiền hoặc giao hàng.",
+          "control": "Dừng việc tác động tiền và giao hàng; đối chiếu với sự kiện ngoài hệ thống và hàng đã gán trước khi tiếp tục; kiểm thử restore định kỳ."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Backup và phục hồi PostgreSQL",
+          "url": "https://www.postgresql.org/docs/current/continuous-archiving.html"
+        },
+        {
+          "label": "Đối soát giao dịch bị lỡ",
+          "url": "https://developer.sepay.vn/vi/sepay-webhooks/doi-soat-giao-dich"
+        }
+      ],
+      "code": "N28",
+      "group": "ops",
+      "mapTitle": "Giám sát / audit",
+      "deployment": "Nhật ký và giám sát nhận tín hiệu từ ứng dụng; không đứng chặn luồng mua hàng."
+    },
+    {
+      "id": "backup",
+      "title": "Sao lưu và khôi phục",
+      "purpose": "Có đường phục hồi đơn, tiền, kho và dữ liệu giao khi máy chủ hoặc dữ liệu gặp sự cố.",
+      "inputs": [
+        "Dữ liệu PostgreSQL và nhật ký phục hồi",
+        "Phiên bản cấu hình, chương trình và cấu trúc dữ liệu",
+        "Quy trình khôi phục khóa mã hóa được giữ riêng"
+      ],
+      "steps": [
+        "Lưu bản sao mã hóa ngoài máy đang chạy; ưu tiên cơ sở dữ liệu có phục hồi đến thời điểm cụ thể.",
+        "Theo dõi lần backup thành công, dung lượng và lỗi; đặt mục tiêu mất dữ liệu/thời gian phục hồi theo hạ tầng được chọn.",
+        "Thử khôi phục sang môi trường riêng và kiểm đủ đơn, credit, kho cùng khả năng giải mã hàng.",
+        "Nếu phải phục hồi lùi thời gian, tạm dừng tự giao và tác động tiền.",
+        "Đối soát giao dịch ngân hàng và những lần giao đã xảy ra ngoài DB trước khi cho worker chạy lại."
+      ],
+      "outputs": [
+        "Bản sao có thể khôi phục",
+        "Biên bản diễn tập và thời gian phục hồi thực tế",
+        "Dữ liệu đã đối soát để hệ thống vận hành tiếp"
+      ],
+      "stores": [
+        "Bản sao DB và dữ liệu phục hồi được mã hóa",
+        "Bản khôi phục khóa mã hóa riêng với dữ liệu",
+        "Lịch sử backup, kiểm tra và diễn tập restore"
+      ],
+      "risks": [
+        {
+          "risk": "Có backup nhưng thiếu khóa nên không đọc được tài khoản hàng.",
+          "control": "Có quy trình phục hồi khóa riêng; diễn tập khôi phục và giải mã thật thay vì chỉ kiểm file backup tồn tại."
+        },
+        {
+          "risk": "Bản restore cũ chưa biết hàng đã giao hoặc tiền đã xử lý sau mốc sao lưu.",
+          "control": "Giữ tự động hóa tạm dừng để đối soát hoạt động ngoài DB; không bật worker ngay rồi phát lại việc cũ."
+        }
+      ],
+      "sources": [
+        {
+          "label": "PostgreSQL: phục hồi đến thời điểm cụ thể",
+          "url": "https://www.postgresql.org/docs/current/continuous-archiving.html"
+        },
+        {
+          "label": "OWASP: bảo vệ dữ liệu và khóa mã hóa",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html"
+        }
+      ],
+      "code": "N29",
+      "group": "data",
+      "mapTitle": "Backup / khôi phục",
+      "deployment": "Dịch vụ/tác vụ sao lưu và nơi lưu bản sao riêng; không tham gia vào mỗi lần mua."
+    },
+    {
+      "id": "channel",
+      "title": "Channel thông báo",
+      "purpose": "Đăng tin chung của shop để khách theo dõi và phản ứng, tách khỏi nơi mua và nhận hàng riêng.",
+      "inputs": [
+        "Bài thông báo đã được chủ shop cho phép",
+        "Lịch đăng nếu có",
+        "Quyền đăng bài vừa đủ của bot"
+      ],
+      "steps": [
+        "Chủ shop soạn và kiểm tra nội dung thông báo.",
+        "Đưa bài vào hàng chờ riêng có ưu tiên thấp hơn thanh toán và giao hàng.",
+        "Bot hoặc chủ shop đăng vào đúng Channel được cấu hình.",
+        "Khách đọc và thả phản ứng theo cài đặt Channel; việc này không thay đổi đơn hay số dư."
+      ],
+      "outputs": [
+        "Bài thông báo công khai cho người theo dõi",
+        "Trạng thái đăng thành công hoặc lỗi"
+      ],
+      "stores": [
+        "Nội dung bài và lịch sử đăng khi cần",
+        "Channel ID, quyền bot và mã bài đã đăng",
+        "Không lưu credential hoặc dữ liệu đơn riêng trong bài"
+      ],
+      "risks": [
+        {
+          "risk": "Đăng nhầm tài khoản hàng, thông tin nick khách hoặc số dư lên Channel.",
+          "control": "Chỉ dùng mẫu nội dung thông báo chung; không đưa dữ liệu giao hàng vào luồng đăng Channel; phân quyền soạn và đăng phù hợp."
+        },
+        {
+          "risk": "Thông báo số lượng lớn hoặc lỗi quyền đăng làm chậm tin giao hàng.",
+          "control": "Queue riêng, ưu tiên thấp; xử lý giới hạn và lỗi quyền riêng, không để việc đăng Channel chặn giao hàng cho khách."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Quyền và gửi bài qua Bot API",
+          "url": "https://core.telegram.org/bots/api"
+        },
+        {
+          "label": "Giới hạn gửi tin",
+          "url": "https://core.telegram.org/bots/faq#my-bot-is-hitting-limits-how-do-i-avoid-this"
+        }
+      ],
+      "code": "N30",
+      "group": "bot",
+      "mapTitle": "Channel thông báo",
+      "deployment": "Kênh Telegram bên ngoài; dùng thông báo công khai, không lưu đơn hoặc tài khoản khách."
+    }
+  ],
+  "edges": [
+    {
+      "id": "customer-telegram",
+      "from": "customer",
+      "to": "telegram",
+      "label": "Tin nhắn / nút bấm",
+      "kind": "data"
+    },
+    {
+      "id": "telegram-inbox",
+      "from": "telegram",
+      "to": "bot-inbox",
+      "label": "Sự kiện của khách",
+      "kind": "data"
+    },
+    {
+      "id": "inbox-menu",
+      "from": "bot-inbox",
+      "to": "bot-menu",
+      "label": "Thao tác đã lưu",
+      "kind": "data"
+    },
+    {
+      "id": "menu-catalog",
+      "from": "bot-menu",
+      "to": "catalog",
+      "label": "Đọc sản phẩm / giá",
+      "kind": "data"
+    },
+    {
+      "id": "menu-order",
+      "from": "bot-menu",
+      "to": "orders",
+      "label": "Tạo / hủy / xem đơn",
+      "kind": "data"
+    },
+    {
+      "id": "catalog-order",
+      "from": "catalog",
+      "to": "orders",
+      "label": "Phiên bản sản phẩm",
+      "kind": "data"
+    },
+    {
+      "id": "order-stock",
+      "from": "orders",
+      "to": "inventory",
+      "label": "Giữ / bán / trả hàng",
+      "kind": "data"
+    },
+    {
+      "id": "stock-catalog",
+      "from": "inventory",
+      "to": "catalog",
+      "label": "Tồn khả dụng",
+      "kind": "data"
+    },
+    {
+      "id": "order-qr",
+      "from": "orders",
+      "to": "qr",
+      "label": "STK + tiền + mã đơn",
+      "kind": "data"
+    },
+    {
+      "id": "qr-telegram",
+      "from": "qr",
+      "to": "telegram",
+      "label": "Ảnh QR riêng",
+      "kind": "data"
+    },
+    {
+      "id": "telegram-customer",
+      "from": "telegram",
+      "to": "customer",
+      "label": "QR / hàng / trạng thái",
+      "kind": "data"
+    },
+    {
+      "id": "money",
+      "from": "customer",
+      "to": "mb-bank",
+      "label": "Tiền VND",
+      "kind": "money"
+    },
+    {
+      "id": "bank-connector",
+      "from": "mb-bank",
+      "to": "connector",
+      "label": "Dữ liệu giao dịch",
+      "kind": "data"
+    },
+    {
+      "id": "connector-inbox",
+      "from": "connector",
+      "to": "payment-inbox",
+      "label": "Thông báo có xác thực",
+      "kind": "data"
+    },
+    {
+      "id": "inbox-ack",
+      "from": "payment-inbox",
+      "to": "connector",
+      "label": "Báo đã lưu thông báo",
+      "kind": "data"
+    },
+    {
+      "id": "inbox-matching",
+      "from": "payment-inbox",
+      "to": "matching",
+      "label": "Khoản tiền cần đối chiếu",
+      "kind": "data"
+    },
+    {
+      "id": "matching-order",
+      "from": "matching",
+      "to": "orders",
+      "label": "Xác nhận PAID",
+      "kind": "data"
+    },
+    {
+      "id": "matching-stock",
+      "from": "matching",
+      "to": "inventory",
+      "label": "Chốt hàng / số suất",
+      "kind": "data"
+    },
+    {
+      "id": "matching-credit",
+      "from": "matching",
+      "to": "credit",
+      "label": "Tiền thực sự đến muộn",
+      "kind": "data"
+    },
+    {
+      "id": "matching-review",
+      "from": "matching",
+      "to": "exceptions",
+      "label": "Chưa khớp / cần quy tắc",
+      "kind": "data"
+    },
+    {
+      "id": "order-credit",
+      "from": "orders",
+      "to": "credit",
+      "label": "Kiểm đủ và trả bằng credit",
+      "kind": "data"
+    },
+    {
+      "id": "credit-order",
+      "from": "credit",
+      "to": "orders",
+      "label": "Kết quả trả đủ bằng credit",
+      "kind": "data"
+    },
+    {
+      "id": "matching-jobs",
+      "from": "matching",
+      "to": "jobs",
+      "label": "Ghi job cùng PAID",
+      "kind": "data"
+    },
+    {
+      "id": "credit-jobs",
+      "from": "credit",
+      "to": "jobs",
+      "label": "Ghi job cùng debit",
+      "kind": "data"
+    },
+    {
+      "id": "jobs-delivery",
+      "from": "jobs",
+      "to": "delivery",
+      "label": "Giao đúng hàng đã gán",
+      "kind": "data"
+    },
+    {
+      "id": "stock-delivery",
+      "from": "inventory",
+      "to": "delivery",
+      "label": "Đúng unit / phiên bản",
+      "kind": "data"
+    },
+    {
+      "id": "delivery-telegram",
+      "from": "delivery",
+      "to": "telegram",
+      "label": "Tài khoản riêng của đơn",
+      "kind": "data"
+    },
+    {
+      "id": "jobs-input",
+      "from": "jobs",
+      "to": "service-input",
+      "label": "Đơn dịch vụ đã trả",
+      "kind": "data"
+    },
+    {
+      "id": "input-telegram",
+      "from": "service-input",
+      "to": "telegram",
+      "label": "Hỏi / nhận thông tin nick",
+      "kind": "data"
+    },
+    {
+      "id": "inbox-input",
+      "from": "bot-inbox",
+      "to": "service-input",
+      "label": "Câu trả lời đúng đơn",
+      "kind": "data"
+    },
+    {
+      "id": "input-manual",
+      "from": "service-input",
+      "to": "manual-work",
+      "label": "Đủ thông tin để xử lý",
+      "kind": "data"
+    },
+    {
+      "id": "manual-jobs",
+      "from": "manual-work",
+      "to": "jobs",
+      "label": "Báo kết quả dịch vụ",
+      "kind": "data"
+    },
+    {
+      "id": "jobs-telegram",
+      "from": "jobs",
+      "to": "telegram",
+      "label": "Thông báo đơn / kết quả",
+      "kind": "data"
+    },
+    {
+      "id": "owner-admin",
+      "from": "owner",
+      "to": "admin",
+      "label": "Thao tác quản trị",
+      "kind": "data"
+    },
+    {
+      "id": "admin-auth",
+      "from": "admin",
+      "to": "auth",
+      "label": "Kiểm phiên / quyền",
+      "kind": "data"
+    },
+    {
+      "id": "admin-catalog",
+      "from": "admin",
+      "to": "catalog",
+      "label": "Cấu hình SKU / giá",
+      "kind": "data"
+    },
+    {
+      "id": "admin-manual",
+      "from": "admin",
+      "to": "manual-work",
+      "label": "Nhận việc / hoàn tất",
+      "kind": "data"
+    },
+    {
+      "id": "review-admin",
+      "from": "exceptions",
+      "to": "admin",
+      "label": "Hồ sơ cần quyết định",
+      "kind": "data"
+    },
+    {
+      "id": "admin-review",
+      "from": "admin",
+      "to": "exceptions",
+      "label": "Quyết định có audit",
+      "kind": "data"
+    },
+    {
+      "id": "review-matching",
+      "from": "exceptions",
+      "to": "matching",
+      "label": "Áp quyết định vào tiền",
+      "kind": "data"
+    },
+    {
+      "id": "admin-sync",
+      "from": "admin",
+      "to": "sheets-sync",
+      "label": "Duyệt phiên nhập",
+      "kind": "data"
+    },
+    {
+      "id": "owner-sheets",
+      "from": "owner",
+      "to": "google-sheets",
+      "label": "Nhập dữ liệu hàng",
+      "kind": "data"
+    },
+    {
+      "id": "sheets-sync",
+      "from": "google-sheets",
+      "to": "sheets-sync",
+      "label": "Dòng hàng / mã ổn định",
+      "kind": "data"
+    },
+    {
+      "id": "sync-stock",
+      "from": "sheets-sync",
+      "to": "inventory",
+      "label": "Hàng nhập hợp lệ",
+      "kind": "data"
+    },
+    {
+      "id": "stock-sync",
+      "from": "inventory",
+      "to": "sheets-sync",
+      "label": "Trạng thái kho hiện tại",
+      "kind": "data"
+    },
+    {
+      "id": "sync-sheets",
+      "from": "sheets-sync",
+      "to": "google-sheets",
+      "label": "Kết quả / trạng thái",
+      "kind": "data"
+    },
+    {
+      "id": "expiry-order",
+      "from": "expiry",
+      "to": "orders",
+      "label": "Đơn chờ quá 5 phút",
+      "kind": "data"
+    },
+    {
+      "id": "expiry-stock",
+      "from": "expiry",
+      "to": "inventory",
+      "label": "Trả đúng hàng đang giữ",
+      "kind": "data"
+    },
+    {
+      "id": "expiry-jobs",
+      "from": "expiry",
+      "to": "jobs",
+      "label": "Thông báo hết hạn",
+      "kind": "data"
+    },
+    {
+      "id": "jobs-expiry",
+      "from": "jobs",
+      "to": "expiry",
+      "label": "Chạy kiểm hạn định kỳ",
+      "kind": "data"
+    },
+    {
+      "id": "recon-connector",
+      "from": "reconciliation",
+      "to": "connector",
+      "label": "Tra cứu lịch sử qua API",
+      "kind": "data"
+    },
+    {
+      "id": "connector-recon",
+      "from": "connector",
+      "to": "reconciliation",
+      "label": "Các trang giao dịch",
+      "kind": "data"
+    },
+    {
+      "id": "recon-matching",
+      "from": "reconciliation",
+      "to": "matching",
+      "label": "Khoản thiếu đã nhận diện",
+      "kind": "data"
+    },
+    {
+      "id": "recon-review",
+      "from": "reconciliation",
+      "to": "exceptions",
+      "label": "ID mơ hồ / lệch dữ liệu",
+      "kind": "data"
+    },
+    {
+      "id": "jobs-channel",
+      "from": "jobs",
+      "to": "channel",
+      "label": "Bài thông báo công khai",
+      "kind": "data"
+    },
+    {
+      "id": "bot-inbox-db",
+      "from": "bot-inbox",
+      "to": "database",
+      "label": "Lưu / đọc dữ liệu",
+      "kind": "storage"
+    },
+    {
+      "id": "catalog-db",
+      "from": "catalog",
+      "to": "database",
+      "label": "Lưu / đọc dữ liệu",
+      "kind": "storage"
+    },
+    {
+      "id": "orders-db",
+      "from": "orders",
+      "to": "database",
+      "label": "Lưu / đọc dữ liệu",
+      "kind": "storage"
+    },
+    {
+      "id": "inventory-db",
+      "from": "inventory",
+      "to": "database",
+      "label": "Lưu / đọc dữ liệu",
+      "kind": "storage"
+    },
+    {
+      "id": "payment-inbox-db",
+      "from": "payment-inbox",
+      "to": "database",
+      "label": "Lưu / đọc dữ liệu",
+      "kind": "storage"
+    },
+    {
+      "id": "matching-db",
+      "from": "matching",
+      "to": "database",
+      "label": "Lưu / đọc dữ liệu",
+      "kind": "storage"
+    },
+    {
+      "id": "credit-db",
+      "from": "credit",
+      "to": "database",
+      "label": "Lưu / đọc dữ liệu",
+      "kind": "storage"
+    },
+    {
+      "id": "delivery-db",
+      "from": "delivery",
+      "to": "database",
+      "label": "Lưu / đọc dữ liệu",
+      "kind": "storage"
+    },
+    {
+      "id": "service-input-db",
+      "from": "service-input",
+      "to": "database",
+      "label": "Lưu / đọc dữ liệu",
+      "kind": "storage"
+    },
+    {
+      "id": "manual-work-db",
+      "from": "manual-work",
+      "to": "database",
+      "label": "Lưu / đọc dữ liệu",
+      "kind": "storage"
+    },
+    {
+      "id": "auth-db",
+      "from": "auth",
+      "to": "database",
+      "label": "Lưu / đọc dữ liệu",
+      "kind": "storage"
+    },
+    {
+      "id": "sheets-sync-db",
+      "from": "sheets-sync",
+      "to": "database",
+      "label": "Lưu / đọc dữ liệu",
+      "kind": "storage"
+    },
+    {
+      "id": "reconciliation-db",
+      "from": "reconciliation",
+      "to": "database",
+      "label": "Lưu / đọc dữ liệu",
+      "kind": "storage"
+    },
+    {
+      "id": "exceptions-db",
+      "from": "exceptions",
+      "to": "database",
+      "label": "Lưu / đọc dữ liệu",
+      "kind": "storage"
+    },
+    {
+      "id": "jobs-db",
+      "from": "jobs",
+      "to": "database",
+      "label": "Lưu / đọc dữ liệu",
+      "kind": "storage"
+    },
+    {
+      "id": "db-backup",
+      "from": "database",
+      "to": "backup",
+      "label": "Bản sao / dữ liệu phục hồi",
+      "kind": "storage"
+    },
+    {
+      "id": "security-backup",
+      "from": "security",
+      "to": "backup",
+      "label": "Khôi phục khóa riêng",
+      "kind": "control"
+    },
+    {
+      "id": "security-auth",
+      "from": "security",
+      "to": "auth",
+      "label": "Chính sách bảo vệ",
+      "kind": "control"
+    },
+    {
+      "id": "security-delivery",
+      "from": "security",
+      "to": "delivery",
+      "label": "Quyền giải mã / che log",
+      "kind": "control"
+    },
+    {
+      "id": "jobs-monitor",
+      "from": "jobs",
+      "to": "monitoring",
+      "label": "Lỗi / độ trễ công việc",
+      "kind": "control"
+    },
+    {
+      "id": "db-monitor",
+      "from": "database",
+      "to": "monitoring",
+      "label": "Sức khỏe / audit",
+      "kind": "control"
+    },
+    {
+      "id": "monitor-admin",
+      "from": "monitoring",
+      "to": "admin",
+      "label": "Cảnh báo cần xử lý",
+      "kind": "control"
+    },
+    {
+      "id": "backup-admin",
+      "from": "backup",
+      "to": "admin",
+      "label": "Kết quả backup / restore",
+      "kind": "control"
+    }
+  ],
+  "groups": [
+    {
+      "id": "bot",
+      "label": "Khách và bot",
+      "short": "Bot",
+      "color": "--viz-series-1"
+    },
+    {
+      "id": "core",
+      "label": "Đơn và kho",
+      "short": "Đơn/kho",
+      "color": "--viz-series-2"
+    },
+    {
+      "id": "pay",
+      "label": "Thanh toán",
+      "short": "Tiền",
+      "color": "--viz-series-3"
+    },
+    {
+      "id": "fulfill",
+      "label": "Giao hàng",
+      "short": "Giao",
+      "color": "--viz-series-4"
+    },
+    {
+      "id": "data",
+      "label": "Dữ liệu",
+      "short": "Dữ liệu",
+      "color": "--viz-series-5"
+    },
+    {
+      "id": "ops",
+      "label": "Quản trị",
+      "short": "Quản trị",
+      "color": "--viz-series-6"
+    }
+  ],
+  "flows": [
+    {
+      "id": "overview",
+      "label": "Toàn hệ thống · 30 node",
+      "nodes": [
+        "customer",
+        "telegram",
+        "bot-inbox",
+        "bot-menu",
+        "catalog",
+        "orders",
+        "inventory",
+        "qr",
+        "mb-bank",
+        "connector",
+        "payment-inbox",
+        "matching",
+        "jobs",
+        "delivery",
+        "service-input",
+        "manual-work",
+        "owner",
+        "auth",
+        "admin",
+        "exceptions",
+        "google-sheets",
+        "sheets-sync",
+        "credit",
+        "expiry",
+        "database",
+        "reconciliation",
+        "security",
+        "monitoring",
+        "backup",
+        "channel"
+      ],
+      "edges": null,
+      "steps": []
+    },
+    {
+      "id": "account",
+      "label": "Mua tài khoản có sẵn",
+      "nodes": [
+        "customer",
+        "telegram",
+        "bot-inbox",
+        "bot-menu",
+        "catalog",
+        "orders",
+        "inventory",
+        "qr",
+        "mb-bank",
+        "connector",
+        "payment-inbox",
+        "matching",
+        "jobs",
+        "delivery",
+        "database"
+      ],
+      "edges": [
+        "customer-telegram",
+        "telegram-inbox",
+        "inbox-menu",
+        "menu-catalog",
+        "menu-order",
+        "catalog-order",
+        "order-stock",
+        "order-qr",
+        "qr-telegram",
+        "telegram-customer",
+        "money",
+        "bank-connector",
+        "connector-inbox",
+        "inbox-ack",
+        "inbox-matching",
+        "matching-order",
+        "matching-stock",
+        "matching-jobs",
+        "jobs-delivery",
+        "stock-delivery",
+        "delivery-telegram",
+        "orders-db",
+        "matching-db",
+        "jobs-db",
+        "payment-inbox-db"
+      ],
+      "steps": [
+        {
+          "title": "Chọn hàng",
+          "text": "Khách chọn sản phẩm và số lượng; máy chủ kiểm giá và tồn khả dụng.",
+          "nodes": [
+            "customer",
+            "telegram",
+            "bot-inbox",
+            "bot-menu",
+            "catalog"
+          ],
+          "edges": [
+            "customer-telegram",
+            "telegram-inbox",
+            "inbox-menu",
+            "menu-catalog"
+          ],
+          "focus": "bot-menu"
+        },
+        {
+          "title": "Tạo đơn và giữ hàng",
+          "text": "Đơn, giá chốt và hàng giữ tối đa 5 phút được lưu cùng nhau.",
+          "nodes": [
+            "orders",
+            "catalog",
+            "inventory",
+            "database"
+          ],
+          "edges": [
+            "catalog-order",
+            "order-stock",
+            "orders-db"
+          ],
+          "focus": "orders"
+        },
+        {
+          "title": "Gửi QR MB",
+          "text": "QR lấy đúng tài khoản MB, tổng tiền và mã của đơn rồi gửi riêng cho khách.",
+          "nodes": [
+            "orders",
+            "qr",
+            "telegram",
+            "customer"
+          ],
+          "edges": [
+            "order-qr",
+            "qr-telegram",
+            "telegram-customer"
+          ],
+          "focus": "qr"
+        },
+        {
+          "title": "Khách chuyển tiền",
+          "text": "Tiền đi từ ngân hàng của khách vào tài khoản MB của shop.",
+          "nodes": [
+            "customer",
+            "mb-bank"
+          ],
+          "edges": [
+            "money"
+          ],
+          "focus": "mb-bank"
+        },
+        {
+          "title": "Nhận thông tin giao dịch",
+          "text": "SePay đề xuất chuyển thông tin về; shop lưu bền rồi báo đã nhận.",
+          "nodes": [
+            "mb-bank",
+            "connector",
+            "payment-inbox",
+            "database"
+          ],
+          "edges": [
+            "bank-connector",
+            "connector-inbox",
+            "inbox-ack",
+            "payment-inbox-db"
+          ],
+          "focus": "payment-inbox"
+        },
+        {
+          "title": "Đối chiếu và chốt đơn",
+          "text": "Kiểm đúng khoản tiền, mã đơn, số tiền và hạn; ghi PAID, cố định hàng và tạo việc giao cùng transaction.",
+          "nodes": [
+            "payment-inbox",
+            "matching",
+            "orders",
+            "inventory",
+            "database",
+            "jobs"
+          ],
+          "edges": [
+            "inbox-matching",
+            "matching-order",
+            "matching-stock",
+            "matching-jobs",
+            "matching-db"
+          ],
+          "focus": "matching"
+        },
+        {
+          "title": "Giao đúng tài khoản",
+          "text": "Worker gửi chính hàng đã gán qua Telegram; gửi lại vẫn cùng hàng.",
+          "nodes": [
+            "jobs",
+            "inventory",
+            "delivery",
+            "telegram",
+            "customer"
+          ],
+          "edges": [
+            "jobs-delivery",
+            "stock-delivery",
+            "delivery-telegram",
+            "telegram-customer"
+          ],
+          "focus": "delivery"
+        }
+      ]
+    },
+    {
+      "id": "service",
+      "label": "Dịch vụ trên nick khách",
+      "nodes": [
+        "customer",
+        "telegram",
+        "bot-inbox",
+        "bot-menu",
+        "catalog",
+        "orders",
+        "inventory",
+        "qr",
+        "mb-bank",
+        "connector",
+        "payment-inbox",
+        "matching",
+        "jobs",
+        "service-input",
+        "manual-work",
+        "admin",
+        "database"
+      ],
+      "edges": [
+        "customer-telegram",
+        "telegram-inbox",
+        "inbox-menu",
+        "menu-catalog",
+        "menu-order",
+        "catalog-order",
+        "order-stock",
+        "order-qr",
+        "qr-telegram",
+        "telegram-customer",
+        "money",
+        "bank-connector",
+        "connector-inbox",
+        "inbox-ack",
+        "inbox-matching",
+        "matching-order",
+        "matching-stock",
+        "matching-jobs",
+        "orders-db",
+        "matching-db",
+        "jobs-db",
+        "payment-inbox-db",
+        "jobs-input",
+        "input-telegram",
+        "inbox-input",
+        "input-manual",
+        "admin-manual",
+        "manual-jobs",
+        "jobs-telegram"
+      ],
+      "steps": [
+        {
+          "title": "Chọn hàng",
+          "text": "Khách chọn sản phẩm và số lượng; máy chủ kiểm giá và tồn khả dụng.",
+          "nodes": [
+            "customer",
+            "telegram",
+            "bot-inbox",
+            "bot-menu",
+            "catalog"
+          ],
+          "edges": [
+            "customer-telegram",
+            "telegram-inbox",
+            "inbox-menu",
+            "menu-catalog"
+          ],
+          "focus": "bot-menu"
+        },
+        {
+          "title": "Tạo đơn và giữ hàng",
+          "text": "Đơn, giá chốt và hàng giữ tối đa 5 phút được lưu cùng nhau.",
+          "nodes": [
+            "orders",
+            "catalog",
+            "inventory",
+            "database"
+          ],
+          "edges": [
+            "catalog-order",
+            "order-stock",
+            "orders-db"
+          ],
+          "focus": "orders"
+        },
+        {
+          "title": "Gửi QR MB",
+          "text": "QR lấy đúng tài khoản MB, tổng tiền và mã của đơn rồi gửi riêng cho khách.",
+          "nodes": [
+            "orders",
+            "qr",
+            "telegram",
+            "customer"
+          ],
+          "edges": [
+            "order-qr",
+            "qr-telegram",
+            "telegram-customer"
+          ],
+          "focus": "qr"
+        },
+        {
+          "title": "Khách chuyển tiền",
+          "text": "Tiền đi từ ngân hàng của khách vào tài khoản MB của shop.",
+          "nodes": [
+            "customer",
+            "mb-bank"
+          ],
+          "edges": [
+            "money"
+          ],
+          "focus": "mb-bank"
+        },
+        {
+          "title": "Nhận thông tin giao dịch",
+          "text": "SePay đề xuất chuyển thông tin về; shop lưu bền rồi báo đã nhận.",
+          "nodes": [
+            "mb-bank",
+            "connector",
+            "payment-inbox",
+            "database"
+          ],
+          "edges": [
+            "bank-connector",
+            "connector-inbox",
+            "inbox-ack",
+            "payment-inbox-db"
+          ],
+          "focus": "payment-inbox"
+        },
+        {
+          "title": "Đối chiếu và chốt đơn",
+          "text": "Kiểm đúng khoản tiền, mã đơn, số tiền và hạn; ghi PAID, cố định hàng và tạo việc giao cùng transaction.",
+          "nodes": [
+            "payment-inbox",
+            "matching",
+            "orders",
+            "inventory",
+            "database",
+            "jobs"
+          ],
+          "edges": [
+            "inbox-matching",
+            "matching-order",
+            "matching-stock",
+            "matching-jobs",
+            "matching-db"
+          ],
+          "focus": "matching"
+        },
+        {
+          "title": "Hỏi nick chính sau thanh toán",
+          "text": "Bot hỏi đúng trường cần thiết của gói Muse AI; chưa tự yêu cầu mật khẩu hoặc OTP.",
+          "nodes": [
+            "jobs",
+            "service-input",
+            "telegram",
+            "customer"
+          ],
+          "edges": [
+            "jobs-input",
+            "input-telegram",
+            "telegram-customer"
+          ],
+          "focus": "service-input"
+        },
+        {
+          "title": "Nhận đủ thông tin",
+          "text": "Câu trả lời gắn với đúng đơn đã trả rồi được đưa vào việc chờ quản trị.",
+          "nodes": [
+            "customer",
+            "telegram",
+            "bot-inbox",
+            "service-input",
+            "manual-work"
+          ],
+          "edges": [
+            "customer-telegram",
+            "telegram-inbox",
+            "inbox-input",
+            "input-manual"
+          ],
+          "focus": "service-input"
+        },
+        {
+          "title": "Quản trị làm và báo hoàn tất",
+          "text": "Người có quyền nhận việc, xử lý trên đúng nick, lưu kết quả và báo khách.",
+          "nodes": [
+            "admin",
+            "manual-work",
+            "jobs",
+            "telegram",
+            "customer"
+          ],
+          "edges": [
+            "admin-manual",
+            "manual-jobs",
+            "jobs-telegram",
+            "telegram-customer"
+          ],
+          "focus": "manual-work"
+        }
+      ]
+    },
+    {
+      "id": "credit",
+      "label": "Mua account bằng credit có sẵn",
+      "nodes": [
+        "customer",
+        "telegram",
+        "bot-inbox",
+        "bot-menu",
+        "catalog",
+        "orders",
+        "inventory",
+        "credit",
+        "jobs",
+        "delivery",
+        "database"
+      ],
+      "edges": [
+        "customer-telegram",
+        "telegram-inbox",
+        "inbox-menu",
+        "menu-order",
+        "menu-catalog",
+        "catalog-order",
+        "order-stock",
+        "order-credit",
+        "credit-order",
+        "credit-jobs",
+        "jobs-delivery",
+        "stock-delivery",
+        "delivery-telegram",
+        "telegram-customer",
+        "credit-db"
+      ],
+      "steps": [
+        {
+          "title": "Tạo đơn mới",
+          "text": "Tạo đơn và giữ đủ hàng giống bình thường.",
+          "nodes": [
+            "customer",
+            "telegram",
+            "bot-menu",
+            "orders",
+            "inventory"
+          ],
+          "edges": [
+            "customer-telegram",
+            "menu-order",
+            "order-stock"
+          ],
+          "focus": "orders"
+        },
+        {
+          "title": "Kiểm và trừ đủ credit",
+          "text": "Chỉ khi số dư đủ trả toàn đơn mới trừ; lưu bút toán, PAID, chốt hàng/suất và việc giao cùng transaction.",
+          "nodes": [
+            "orders",
+            "credit",
+            "inventory",
+            "database",
+            "jobs"
+          ],
+          "edges": [
+            "order-credit",
+            "credit-order",
+            "order-stock",
+            "credit-db",
+            "credit-jobs"
+          ],
+          "focus": "credit"
+        },
+        {
+          "title": "Giao hàng",
+          "text": "Worker dùng hàng đã gán của đơn; phần credit dư để lần sau.",
+          "nodes": [
+            "jobs",
+            "inventory",
+            "delivery",
+            "telegram",
+            "customer"
+          ],
+          "edges": [
+            "jobs-delivery",
+            "stock-delivery",
+            "delivery-telegram",
+            "telegram-customer"
+          ],
+          "focus": "delivery"
+        }
+      ]
+    },
+    {
+      "id": "late",
+      "label": "Hết hạn rồi tiền mới vào",
+      "nodes": [
+        "orders",
+        "inventory",
+        "expiry",
+        "jobs",
+        "telegram",
+        "customer",
+        "mb-bank",
+        "connector",
+        "payment-inbox",
+        "matching",
+        "credit",
+        "exceptions",
+        "database"
+      ],
+      "edges": [
+        "order-stock",
+        "expiry-order",
+        "expiry-stock",
+        "expiry-jobs",
+        "jobs-telegram",
+        "telegram-customer",
+        "money",
+        "bank-connector",
+        "connector-inbox",
+        "inbox-matching",
+        "matching-credit",
+        "matching-review",
+        "credit-db"
+      ],
+      "steps": [
+        {
+          "title": "Đơn chưa trả quá 5 phút",
+          "text": "Khóa và kiểm lại đơn rồi trả đúng hàng đang giữ; không giữ lâu hơn vì chờ ngân hàng.",
+          "nodes": [
+            "expiry",
+            "orders",
+            "inventory",
+            "jobs"
+          ],
+          "edges": [
+            "expiry-order",
+            "expiry-stock",
+            "expiry-jobs"
+          ],
+          "focus": "expiry"
+        },
+        {
+          "title": "Khách vẫn chuyển tiền",
+          "text": "QR cũ không chặn được việc chuyển; tiền thực sự vào sau khi đơn hết hạn.",
+          "nodes": [
+            "customer",
+            "mb-bank",
+            "connector",
+            "payment-inbox"
+          ],
+          "edges": [
+            "money",
+            "bank-connector",
+            "connector-inbox"
+          ],
+          "focus": "mb-bank"
+        },
+        {
+          "title": "Cộng credit, không giao đơn cũ",
+          "text": "Biết đúng khách thì cộng thực nhận vào credit. Chưa rõ khách hoặc giờ tiền vào mơ hồ thì cần kiểm tra.",
+          "nodes": [
+            "payment-inbox",
+            "matching",
+            "credit",
+            "exceptions",
+            "database"
+          ],
+          "edges": [
+            "inbox-matching",
+            "matching-credit",
+            "matching-review",
+            "credit-db"
+          ],
+          "focus": "matching"
+        }
+      ]
+    },
+    {
+      "id": "stock",
+      "label": "Chủ shop nhập hàng",
+      "nodes": [
+        "owner",
+        "google-sheets",
+        "admin",
+        "auth",
+        "sheets-sync",
+        "inventory",
+        "database",
+        "catalog"
+      ],
+      "edges": [
+        "owner-sheets",
+        "owner-admin",
+        "admin-auth",
+        "admin-sync",
+        "sheets-sync",
+        "sync-stock",
+        "stock-sync",
+        "sync-sheets",
+        "stock-catalog",
+        "sheets-sync-db",
+        "inventory-db"
+      ],
+      "steps": [
+        {
+          "title": "Nhập dữ liệu hàng",
+          "text": "Chủ shop điền account/key, sản phẩm và mã hàng ổn định vào file Sheets riêng.",
+          "nodes": [
+            "owner",
+            "google-sheets"
+          ],
+          "edges": [
+            "owner-sheets"
+          ],
+          "focus": "google-sheets"
+        },
+        {
+          "title": "Kiểm và nhập",
+          "text": "Module nhập kiểm dòng lỗi/trùng, lưu phiên bản dữ liệu giao mã hóa và chỉ mở bán hàng hợp lệ.",
+          "nodes": [
+            "admin",
+            "auth",
+            "google-sheets",
+            "sheets-sync",
+            "inventory",
+            "database"
+          ],
+          "edges": [
+            "admin-auth",
+            "admin-sync",
+            "sheets-sync",
+            "sync-stock",
+            "sheets-sync-db"
+          ],
+          "focus": "sheets-sync"
+        },
+        {
+          "title": "Phản ánh trạng thái",
+          "text": "Kho vận hành trong DB; Sheet nhận lại kết quả nhập và trạng thái mới để chủ shop theo dõi.",
+          "nodes": [
+            "inventory",
+            "sheets-sync",
+            "google-sheets",
+            "catalog"
+          ],
+          "edges": [
+            "stock-sync",
+            "sync-sheets",
+            "stock-catalog"
+          ],
+          "focus": "inventory"
+        }
+      ]
+    },
+    {
+      "id": "recover",
+      "label": "Bổ sung thông báo thanh toán bị lỡ",
+      "nodes": [
+        "connector",
+        "reconciliation",
+        "matching",
+        "orders",
+        "inventory",
+        "exceptions",
+        "credit",
+        "admin",
+        "database",
+        "jobs",
+        "delivery",
+        "telegram",
+        "customer"
+      ],
+      "edges": [
+        "recon-connector",
+        "connector-recon",
+        "recon-matching",
+        "recon-review",
+        "review-admin",
+        "matching-order",
+        "matching-stock",
+        "matching-jobs",
+        "matching-credit",
+        "matching-review",
+        "matching-db",
+        "jobs-delivery",
+        "delivery-telegram",
+        "telegram-customer"
+      ],
+      "steps": [
+        {
+          "title": "Lấy lại lịch sử",
+          "text": "Worker tra đủ các trang giao dịch, quét chồng lấn thời gian và lưu mốc sau commit.",
+          "nodes": [
+            "reconciliation",
+            "connector",
+            "database"
+          ],
+          "edges": [
+            "recon-connector",
+            "connector-recon"
+          ],
+          "focus": "reconciliation"
+        },
+        {
+          "title": "Nhận diện cùng khoản tiền",
+          "text": "ID số webhook và UUID API không được coi mặc nhiên là hai khoản. Không chắc thì chuyển kiểm tra.",
+          "nodes": [
+            "reconciliation",
+            "matching",
+            "exceptions"
+          ],
+          "edges": [
+            "recon-matching",
+            "recon-review"
+          ],
+          "focus": "reconciliation"
+        },
+        {
+          "title": "Đi qua cùng bộ đối chiếu",
+          "text": "Đơn còn hợp lệ thì PAID; tiền thực sự đến muộn cộng credit đúng khách; thiếu bằng chứng hoặc policy chưa chốt thì REVIEW.",
+          "nodes": [
+            "matching",
+            "orders",
+            "inventory",
+            "jobs",
+            "credit",
+            "exceptions",
+            "admin"
+          ],
+          "edges": [
+            "matching-order",
+            "matching-stock",
+            "matching-jobs",
+            "matching-credit",
+            "matching-review",
+            "review-admin"
+          ],
+          "focus": "matching"
+        }
+      ]
+    }
+  ],
+  "roadmap": [
+    {
+      "title": "0 · Chốt dữ liệu và quy tắc còn thiếu",
+      "work": "QR MB/VND và menu bot đã chốt. Chọn dịch vụ nhận giao dịch; điền SKU mẫu, giá, bảo hành, form nick, ngoại lệ và thông tin quản trị.",
+      "gate": "Có cấu hình mẫu cho cả hai kiểu giao và danh sách chính sách chưa duyệt được giữ rõ.",
+      "nodes": [
+        "catalog",
+        "connector",
+        "exceptions"
+      ]
+    },
+    {
+      "title": "1 · Dựng nền chung",
+      "work": "Tạo API, worker, PostgreSQL, đăng nhập admin, hộp nhận sự kiện và cơ chế tạo công việc cùng lần ghi dữ liệu.",
+      "gate": "Chỉ admin được chỉ định vào được; restart không mất việc; rollback dữ liệu thì không có việc giao.",
+      "nodes": [
+        "auth",
+        "database",
+        "jobs",
+        "bot-inbox"
+      ]
+    },
+    {
+      "title": "2 · Danh mục và kho",
+      "work": "Làm quản lý SKU, giá và cách giao; nhập Sheets có kiểm tra; mã hàng ổn định; dữ liệu giao được giữ theo phiên bản.",
+      "gate": "Nhập lại, sort và sửa Sheet không tạo hàng trùng hay đổi hàng đã bán.",
+      "nodes": [
+        "catalog",
+        "google-sheets",
+        "sheets-sync",
+        "inventory"
+      ]
+    },
+    {
+      "title": "3 · Đơn và giữ 5 phút",
+      "work": "Làm một đơn chờ mỗi khách, giữ/trả đúng hàng hoặc suất, hủy và hết hạn theo thời gian đã lưu.",
+      "gate": "Hai khách tranh hàng cuối không mua trùng; hết hạn và nhận tiền cạnh tranh không làm sai kho.",
+      "nodes": [
+        "orders",
+        "inventory",
+        "expiry"
+      ]
+    },
+    {
+      "title": "4 · QR MB và tự nhận thanh toán",
+      "work": "Sinh QR theo đơn, kiểm thông báo có xác thực, lưu khoản tiền, ánh xạ ID và đối soát; thêm credit VND đúng brief.",
+      "gate": "Thông báo lặp không tạo tiền; hai khoản thật cùng mã đơn vẫn được ghi riêng; ngoại lệ thấy trên admin.",
+      "nodes": [
+        "qr",
+        "payment-inbox",
+        "matching",
+        "reconciliation",
+        "credit"
+      ]
+    },
+    {
+      "title": "5 · Hai cách giao hàng",
+      "work": "Làm giao account cố định; thu nick sau paid; nhận việc và hoàn tất dịch vụ; khách xem lại đơn và hỗ trợ.",
+      "gate": "Gửi lại không cấp account khác; đơn đã trả không hết hạn khi chờ input; hai quản trị không cùng nhận một việc.",
+      "nodes": [
+        "delivery",
+        "service-input",
+        "manual-work",
+        "admin"
+      ]
+    },
+    {
+      "title": "6 · Diễn tập sự cố",
+      "work": "Kiểm giả mạo/quyền, crash, lỗi Google/Telegram/ngân hàng, che log, rotate khóa và restore bản sao rồi đối soát.",
+      "gate": "32 kịch bản nghiệm thu trong kế hoạch được thực hiện; tiền/kho/quyền không còn lỗi nghiêm trọng.",
+      "nodes": [
+        "security",
+        "monitoring",
+        "backup",
+        "reconciliation"
+      ]
+    },
+    {
+      "title": "7 · Chạy thử giới hạn",
+      "work": "Chủ tài khoản liên kết dịch vụ, thử giao dịch nhỏ trên tài khoản MB thật rồi mở một số SKU/khách giới hạn.",
+      "gate": "Đối chiếu mỗi khoản tiền, đơn và hàng đã giao; đo độ trễ thật trước mở rộng.",
+      "nodes": [
+        "mb-bank",
+        "connector",
+        "admin",
+        "monitoring"
+      ]
+    }
+  ]
+}

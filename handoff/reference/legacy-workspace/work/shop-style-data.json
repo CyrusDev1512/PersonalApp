@@ -1,0 +1,881 @@
+{
+  "nodes": [
+    {
+      "id": "sync",
+      "kind": "backend",
+      "x": 70,
+      "y": 30,
+      "w": 240,
+      "h": 150,
+      "title": "Đồng bộ KhoMMO",
+      "subtitle": "Sản phẩm · giá nhập\ntồn tại lúc tra cứu",
+      "purpose": "Nguồn cấp danh mục cho khoảng 80% sản phẩm của shop.",
+      "steps": [
+        "Đọc danh sách và chi tiết sản phẩm từ API bằng token giữ ở backend.",
+        "Chủ shop chọn SKU được bán và ánh xạ mã sản phẩm của shop với productId bên KhoMMO.",
+        "Lưu giá nhập, loại giao và tồn tham khảo; tên, giá bán và chính sách của shop được cấu hình riêng."
+      ],
+      "notes": [
+        "80/20 là tỷ lệ nguồn sản phẩm; chọn nguồn theo cấu hình từng SKU, không chia ngẫu nhiên các đơn.",
+        "stock/inStock là dữ liệu tại lúc tra cứu. Tài liệu chưa công bố cơ chế giữ hàng 5 phút bên KhoMMO."
+      ],
+      "sources": [
+        {
+          "label": "Tài liệu KhoMMO Partner API",
+          "url": "https://api.khommo.vn/docs/partner"
+        }
+      ]
+    },
+    {
+      "id": "self-product",
+      "kind": "backend",
+      "x": 380,
+      "y": 30,
+      "w": 240,
+      "h": 150,
+      "title": "Nhập sản phẩm tự làm",
+      "subtitle": "Web quản trị / Sheets\nAccount hoặc dịch vụ",
+      "purpose": "Nguồn dữ liệu cho khoảng 20% sản phẩm shop tự sản xuất.",
+      "steps": [
+        "Chủ shop tạo sản phẩm và chọn cách giao: có hàng sẵn hoặc cần nick của khách.",
+        "Account/key được nhập qua Sheets và kiểm tra trước khi mở bán; dịch vụ được cấu hình năng lực và mẫu thông tin.",
+        "PostgreSQL lưu trạng thái kho, đơn và tiền; Sheet là nơi nhập và theo dõi dữ liệu hàng."
+      ],
+      "notes": [
+        "Tự sản xuất không đồng nghĩa làm thủ công: hàng sẵn vẫn có thể giao tự động."
+      ],
+      "sources": []
+    },
+    {
+      "id": "catalog",
+      "kind": "backend",
+      "x": 350,
+      "y": 250,
+      "w": 240,
+      "h": 150,
+      "title": "Danh mục trong DB shop",
+      "subtitle": "Giá bán · nguồn hàng\ncách giao · mã sản phẩm",
+      "purpose": "Nơi menu lấy thông tin bán hàng và nơi máy chủ lấy giá để tạo đơn.",
+      "steps": [
+        "Lưu giá bán cho khách tách khỏi giá nhập từ KhoMMO.",
+        "Mỗi SKU có nguồn hàng KHO_MMO hoặc SELF và cách giao được xác minh.",
+        "Menu dùng dữ liệu này. Nếu giá menu đã cũ, hiển thị giá mới để khách xác nhận trước khi tạo đơn.",
+        "Khi đã tạo đơn, dùng giá được chốt trong đơn; đổi giá sản phẩm không sửa tiền của đơn cũ."
+      ],
+      "notes": [],
+      "sources": []
+    },
+    {
+      "id": "order",
+      "kind": "backend",
+      "x": 680,
+      "y": 250,
+      "w": 250,
+      "h": 170,
+      "title": "Tạo đơn của shop",
+      "subtitle": "Chốt giá + nguồn + cách giao\nMã duy nhất · chờ 5 phút",
+      "purpose": "Tạo đơn và lưu đủ dữ liệu để thanh toán, lấy hàng và tra cứu về sau.",
+      "steps": [
+        "Khách chọn gói và số lượng; máy chủ tự tính tổng từ DB rồi lưu giá và cấu hình vào đơn.",
+        "Cấp mã đơn duy nhất, không tái sử dụng; GPT2091 là ví dụ cấu trúc mã hàng + số thứ tự.",
+        "Kho shop giữ đúng unit hàng sẵn hoặc số suất dịch vụ nội bộ tối đa 5 phút. Hàng KhoMMO chỉ được kiểm tồn tham khảo, chưa giữ được tồn nguồn.",
+        "Lưu expires_at cho đơn chưa trả. Hết hạn không xóa bản ghi hoặc mã đơn.",
+        "Mã đơn chỉ dùng nhận diện, không thay quyền xem đơn. Mọi thao tác kiểm tra đúng Telegram ID của chủ đơn."
+      ],
+      "notes": [
+        "Tiền thực sự vào sau hủy/hết hạn, xác định đúng khách: cộng credit theo brief, không giao đơn cũ.",
+        "Tiền vào đúng hạn nhưng thông báo đến sau khi trả kho, thiếu/thừa hoặc các ngoại lệ chưa chốt: đưa kiểm tra."
+      ],
+      "sources": []
+    },
+    {
+      "id": "qr",
+      "kind": "backend",
+      "x": 1030,
+      "y": 250,
+      "w": 240,
+      "h": 170,
+      "title": "Tạo ảnh QR MB",
+      "subtitle": "SePay: vietqr.app/img\nSTK + số tiền + mã đơn",
+      "purpose": "Phương án đề xuất: gọi dịch vụ tạo ảnh QR của SePay rồi gửi ảnh qua bot.",
+      "steps": [
+        "Đọc STK MB, tổng VND và mã đơn từ đơn đã lưu.",
+        "Gọi https://vietqr.app/img với acc = STK shop, bank = MB, amount = tổng tiền, des = mã đơn.",
+        "Dịch vụ trả ảnh QR; backend kiểm phản hồi là ảnh rồi tải lên Telegram.",
+        "Gửi kèm số tiền, mã đơn và thời hạn để khách kiểm tra trước khi chuyển."
+      ],
+      "notes": [
+        "Đây là thiết kế đề xuất, chưa quét thử hoặc giao dịch thật.",
+        "Ảnh QR không tự xác nhận thanh toán và không tự chặn chuyển khoản sau 5 phút."
+      ],
+      "sources": [
+        {
+          "label": "SePay: dịch vụ tạo ảnh QR",
+          "url": "https://developer.sepay.vn/vi/tien-ich-khac/tao-qr-code"
+        }
+      ]
+    },
+    {
+      "id": "enter",
+      "kind": "customer",
+      "x": 70,
+      "y": 640,
+      "w": 190,
+      "h": 120,
+      "title": "Khách vào shop",
+      "subtitle": "Bắt đầu chọn hàng",
+      "purpose": "Khách mở cuộc trò chuyện riêng với bot.",
+      "steps": [
+        "Mở bot và vào menu shop.",
+        "Xem nhóm sản phẩm đang bán."
+      ],
+      "notes": [],
+      "sources": []
+    },
+    {
+      "id": "menu",
+      "kind": "ui",
+      "x": 350,
+      "y": 610,
+      "w": 240,
+      "h": 180,
+      "title": "Menu shop trên Telegram",
+      "subtitle": "Nhóm hàng · gói bán\ngiá · số lượng",
+      "purpose": "Giao diện menu bot, không cần Mini App trong phạm vi hiện tại.",
+      "steps": [
+        "Bot đọc danh mục từ DB của shop.",
+        "Khách chọn sản phẩm/gói bằng các nút.",
+        "Thông tin sản phẩm có thể đến từ KhoMMO hoặc nguồn tự làm nhưng cùng một menu."
+      ],
+      "notes": [],
+      "sources": [
+        {
+          "label": "Telegram Bot API",
+          "url": "https://core.telegram.org/bots/api"
+        }
+      ]
+    },
+    {
+      "id": "choose",
+      "kind": "customer",
+      "x": 680,
+      "y": 640,
+      "w": 210,
+      "h": 120,
+      "title": "Khách chọn gói",
+      "subtitle": "Bấm thanh toán",
+      "purpose": "Thao tác của khách yêu cầu hệ thống tạo đơn và chuẩn bị QR.",
+      "steps": [
+        "Chọn số lượng và kiểm tra giá bán.",
+        "Bấm thanh toán; backend tạo đơn thành công rồi mới cung cấp thông tin trả tiền."
+      ],
+      "notes": [],
+      "sources": []
+    },
+    {
+      "id": "payment-ui",
+      "kind": "ui",
+      "x": 1030,
+      "y": 610,
+      "w": 240,
+      "h": 180,
+      "title": "Thông tin thanh toán",
+      "subtitle": "Ảnh QR MB\nsố tiền · mã đơn · thời hạn",
+      "purpose": "Phần thanh toán hiển thị trong chat bot Telegram.",
+      "steps": [
+        "Hiện QR riêng cho đúng đơn đã tạo.",
+        "Hiện rõ số tiền, nội dung chuyển khoản và thời hạn.",
+        "Trạng thái thanh toán đọc từ hệ thống shop; bấm xem trạng thái không tự đánh dấu PAID."
+      ],
+      "notes": [],
+      "sources": []
+    },
+    {
+      "id": "transfer",
+      "kind": "customer",
+      "x": 1360,
+      "y": 640,
+      "w": 210,
+      "h": 120,
+      "title": "Khách quét QR",
+      "subtitle": "Xác nhận chuyển khoản",
+      "purpose": "Khách thao tác trong app ngân hàng của mình để chuyển tiền vào MB của shop.",
+      "steps": [
+        "Quét hoặc chọn ảnh QR trong app ngân hàng.",
+        "Kiểm tra người nhận, số tiền và mã đơn đã được điền sẵn.",
+        "Xác nhận chuyển khoản trong app ngân hàng."
+      ],
+      "notes": [],
+      "sources": []
+    },
+    {
+      "id": "mb",
+      "kind": "backend",
+      "x": 1360,
+      "y": 950,
+      "w": 210,
+      "h": 150,
+      "title": "Tài khoản MB của shop",
+      "subtitle": "Nhận tiền VND thật",
+      "purpose": "Tài khoản ngân hàng nhận tiền từ khách; nằm ngoài máy chủ shop.",
+      "steps": [
+        "Ngân hàng xử lý khoản chuyển của khách.",
+        "Kết nối ngân hàng cung cấp thông tin giao dịch cho dịch vụ nhận giao dịch."
+      ],
+      "notes": [
+        "Tiền này vào MB của shop. Không có dây tự chuyển khoản tiền đó sang ví KhoMMO trong thiết kế."
+      ],
+      "sources": []
+    },
+    {
+      "id": "payment-event",
+      "kind": "backend",
+      "x": 1690,
+      "y": 950,
+      "w": 240,
+      "h": 150,
+      "title": "SePay nhận giao dịch",
+      "subtitle": "Thông báo tiền vào\ngửi về backend shop",
+      "purpose": "SePay đang là phương án đề xuất để lấy thông tin tiền vào MB.",
+      "steps": [
+        "Dịch vụ gửi thông tin giao dịch tới endpoint đã cấu hình của shop.",
+        "Backend xác thực nguồn, lưu bền thông báo rồi trả phản hồi đã tiếp nhận.",
+        "Thông báo lặp không được tạo thêm khoản tiền hoặc lần giao hàng."
+      ],
+      "notes": [],
+      "sources": [
+        {
+          "label": "SePay: nhận thông báo giao dịch",
+          "url": "https://developer.sepay.vn/vi/sepay-webhooks/tich-hop-webhook"
+        }
+      ]
+    },
+    {
+      "id": "matching",
+      "kind": "backend",
+      "x": 1690,
+      "y": 610,
+      "w": 240,
+      "h": 180,
+      "title": "Đối chiếu thanh toán",
+      "subtitle": "Đúng đơn · đúng tiền\nđúng hạn · đúng trạng thái",
+      "purpose": "Chỉ giao dịch ngân hàng có bằng chứng và khớp quy tắc mới chuyển đơn sang PAID.",
+      "steps": [
+        "Kiểm tiền vào đúng tài khoản MB cấu hình và nhận diện đúng giao dịch thực tế.",
+        "Dùng nội dung để tìm mã đơn, đối chiếu số tiền, thời điểm và trạng thái đơn.",
+        "Ghi thanh toán, chốt unit hoặc số suất nội bộ và tạo việc giao hàng cùng lần ghi dữ liệu; worker chạy việc sau khi commit.",
+        "Trường hợp chưa khớp được giữ riêng để kiểm tra, không lấy ảnh QR hoặc nút khách bấm làm bằng chứng tiền vào."
+      ],
+      "notes": [
+        "Mã đơn dùng tìm đơn; mã giao dịch dùng nhận biết lần chuyển tiền. Hai mã này khác nhau."
+      ],
+      "sources": []
+    },
+    {
+      "id": "payment-review",
+      "kind": "backend",
+      "x": 1690,
+      "y": 1260,
+      "w": 240,
+      "h": 160,
+      "title": "Thanh toán cần kiểm tra",
+      "subtitle": "Thiếu / thừa / chưa rõ\nngoại lệ chưa có quy tắc",
+      "purpose": "Giữ chứng từ và lý do thay vì tự giao hoặc tự đặt quy tắc hoàn tiền.",
+      "steps": [
+        "Lưu khoản tiền thật, mã đơn nếu tìm được và lý do chưa khớp.",
+        "Hiển thị giờ ngân hàng, giờ nhận thông báo và giờ xử lý cho quản trị.",
+        "Áp dụng quy tắc đã chốt; tình huống chưa có chính sách tiếp tục chờ quyết định."
+      ],
+      "notes": [
+        "Tiền thực sự vào sau hủy/hết hạn, biết đúng khách: cộng credit đã được brief chốt, không mặc định là ngoại lệ chưa có quy tắc.",
+        "Tiền vào đúng hạn nhưng thông báo đến sau khi kho đã trả là trường hợp khác, vẫn cần chốt cách xử lý."
+      ],
+      "sources": []
+    },
+    {
+      "id": "router",
+      "kind": "backend",
+      "x": 2090,
+      "y": 610,
+      "w": 250,
+      "h": 180,
+      "title": "Đơn đã PAID",
+      "subtitle": "Chọn nguồn hàng\ntheo SKU đã chốt trong đơn",
+      "purpose": "Điểm tách giữa hàng KhoMMO và hàng tự sản xuất.",
+      "steps": [
+        "Chạy sau khi shop đã xác nhận khách trả tiền hợp lệ.",
+        "Đọc nguồn hàng và cách giao đã lưu lúc tạo đơn, không đổi theo cấu hình sản phẩm mới.",
+        "Nguồn KHO_MMO chuyển sang module mua nguồn; nguồn SELF chuyển sang kho hoặc công việc nội bộ.",
+        "Theo dõi riêng trạng thái đã thanh toán và trạng thái đã giao."
+      ],
+      "notes": [
+        "Sơ đồ đề xuất mua từ KhoMMO sau khi khách trả tiền. Mua ôm hàng trước là một mô hình khác, chưa được dùng ở đây."
+      ],
+      "sources": []
+    },
+    {
+      "id": "kho-buy",
+      "kind": "backend",
+      "x": 2090,
+      "y": 230,
+      "w": 250,
+      "h": 180,
+      "title": "~80% · Nguồn KhoMMO",
+      "subtitle": "POST /orders\nChi từ ví VND của shop",
+      "purpose": "Mua đúng sản phẩm nguồn đã ánh xạ cho đơn khách.",
+      "steps": [
+        "Worker tạo bản ghi lần mua, bảo đảm chỉ một worker đang xử lý đơn đó.",
+        "Kiểm điều kiện mua và giá nhập trong giới hạn shop cho phép.",
+        "Gọi API với productId, quantity và paymentMode = VND; token chỉ nằm ở backend.",
+        "Lưu orderNo bên KhoMMO liên kết với mã đơn shop ngay khi nhận được."
+      ],
+      "notes": [
+        "Tài liệu xác nhận mua trừ ví VND đối tác của shop; tiền khách thanh toán MB và tiền chi nguồn là hai dòng riêng.",
+        "Tài liệu chưa công bố cơ chế giữ tồn 5 phút, idempotency hoặc trường mã đơn shop trong request.",
+        "Hết hàng / đổi giá / thiếu ví sau khi khách trả: đơn vẫn đã thanh toán nhưng chưa giao, chờ xử lý theo chính sách.",
+        "Kiểm giá trước mua chưa bảo đảm khóa được giá cuối. Tài liệu chưa công bố tham số giá tối đa lúc đặt; cần xác minh cách nguồn chốt giá và chính sách chấp nhận chênh lệch của shop."
+      ],
+      "sources": [
+        {
+          "label": "Tài liệu KhoMMO Partner API",
+          "url": "https://api.khommo.vn/docs/partner"
+        }
+      ]
+    },
+    {
+      "id": "kho-track",
+      "kind": "backend",
+      "x": 2480,
+      "y": 230,
+      "w": 260,
+      "h": 180,
+      "title": "Theo dõi đơn nguồn",
+      "subtitle": "Lưu orderNo\nlấy nội dung giao khi có",
+      "purpose": "Lấy kết quả mua và gắn chính xác vào đơn của khách.",
+      "steps": [
+        "Dùng orderNo để tra cứu chi tiết đơn bên KhoMMO.",
+        "Đọc kết quả và nội dung giao khi có; kiểm loại hàng và đủ số lượng trước khi chuyển giao.",
+        "Lưu nội dung cần giao vào đơn shop để lần gửi lại không mua hoặc cấp hàng khác.",
+        "Chưa có hàng hoặc kết quả chưa rõ thì giữ trạng thái chờ, không báo khách đã giao."
+      ],
+      "notes": [
+        "Tài liệu chưa nêu schema trạng thái đầy đủ, webhook giao hàng hoặc trường truyền nick khách.",
+        "Chỉ mở bán luồng API tự động cho SKU đã xác minh cách giao. Không mặc định mọi sản phẩm trả account ngay."
+      ],
+      "sources": [
+        {
+          "label": "Tài liệu KhoMMO Partner API",
+          "url": "https://api.khommo.vn/docs/partner"
+        }
+      ]
+    },
+    {
+      "id": "kho-review",
+      "kind": "backend",
+      "x": 2860,
+      "y": 230,
+      "w": 280,
+      "h": 180,
+      "title": "Kết quả mua chưa rõ",
+      "subtitle": "Chờ xác minh\nkhông mua lại ngay",
+      "purpose": "Tránh mua hai lần khi request đã tới nguồn nhưng phản hồi bị mất.",
+      "steps": [
+        "Đánh dấu lần mua chưa rõ kết quả khi timeout hoặc không xác định được trạng thái.",
+        "Tra cứu đơn đã biết orderNo; nếu chưa biết, dùng lịch sử để tìm chứng từ và kiểm tra.",
+        "Nếu có nhiều đơn giống nhau, không tự ghép theo số tiền/sản phẩm rồi coi là chắc chắn.",
+        "Chỉ mua lại khi đã có căn cứ; tình huống mơ hồ đưa quản trị xác minh."
+      ],
+      "notes": [
+        "Chống lặp tại shop không tự bảo đảm chống mua trùng tại nhà cung cấp.",
+        "Mã lỗi 502 không đủ để kết luận chắc chắn chưa trừ ví."
+      ],
+      "sources": [
+        {
+          "label": "Tài liệu KhoMMO Partner API",
+          "url": "https://api.khommo.vn/docs/partner"
+        }
+      ]
+    },
+    {
+      "id": "self-route",
+      "kind": "backend",
+      "x": 2090,
+      "y": 1060,
+      "w": 250,
+      "h": 160,
+      "title": "~20% · Tự sản xuất",
+      "subtitle": "Đọc cách giao của SKU\nhàng sẵn hoặc dịch vụ",
+      "purpose": "Dùng kho và công việc nội bộ đã có trong thiết kế trước.",
+      "steps": [
+        "Nếu là account/key có sẵn, lấy đúng hàng đã giữ cho đơn.",
+        "Nếu là dịch vụ trên nick khách, hỏi thông tin sau khi thanh toán rồi đưa vào hàng đợi quản trị.",
+        "Đơn đã trả tiền không bị hết hạn trong lúc chờ khách cung cấp thông tin."
+      ],
+      "notes": [],
+      "sources": []
+    },
+    {
+      "id": "self-stock",
+      "kind": "backend",
+      "x": 2480,
+      "y": 950,
+      "w": 260,
+      "h": 160,
+      "title": "Account / key có sẵn",
+      "subtitle": "Lấy đúng hàng đã giữ\ngán cố định cho đơn",
+      "purpose": "Giao hàng từ kho riêng của shop.",
+      "steps": [
+        "Kho quyết định unit nào đang thuộc đơn; không đọc ngẫu nhiên dòng đầu tiên trong Sheet.",
+        "Chốt unit đã bán khi đơn trả tiền thành công.",
+        "Gửi lỗi thì thử gửi lại chính nội dung đã gán, không cấp unit mới."
+      ],
+      "notes": [],
+      "sources": []
+    },
+    {
+      "id": "ask-input",
+      "kind": "backend",
+      "x": 2090,
+      "y": 1370,
+      "w": 250,
+      "h": 150,
+      "title": "Dịch vụ cần nick khách",
+      "subtitle": "Bot hỏi sau thanh toán",
+      "purpose": "Thu thông tin để shop xử lý trên nick chính của khách.",
+      "steps": [
+        "Bot dùng mẫu thông tin đã lưu theo sản phẩm lúc tạo đơn.",
+        "Chỉ hỏi những trường cần thiết; không tự yêu cầu OTP hoặc mật khẩu khi chưa có lý do và thiết kế bảo vệ cụ thể.",
+        "Câu trả lời được gắn với đúng chủ đơn và đúng đơn đã thanh toán."
+      ],
+      "notes": [],
+      "sources": []
+    },
+    {
+      "id": "customer-input",
+      "kind": "customer",
+      "x": 2480,
+      "y": 1370,
+      "w": 240,
+      "h": 150,
+      "title": "Khách gửi thông tin nick",
+      "subtitle": "Theo mẫu của sản phẩm",
+      "purpose": "Khách cung cấp tài khoản cần nhận dịch vụ sau khi đã trả tiền.",
+      "steps": [
+        "Đọc hướng dẫn của bot.",
+        "Gửi email / username / account ID hoặc thông tin cần thiết theo mẫu.",
+        "Bổ sung nếu thông tin chưa đủ để xử lý."
+      ],
+      "notes": [],
+      "sources": []
+    },
+    {
+      "id": "manual",
+      "kind": "backend",
+      "x": 2860,
+      "y": 1370,
+      "w": 280,
+      "h": 150,
+      "title": "Quản trị xử lý dịch vụ",
+      "subtitle": "Nhận việc · thực hiện\nghi kết quả hoàn tất",
+      "purpose": "Chủ shop hoặc người có quyền làm dịch vụ trên đúng nick khách.",
+      "steps": [
+        "Người có quyền nhận việc trên web quản trị.",
+        "Kiểm tra thông tin, thực hiện dịch vụ và lưu kết quả.",
+        "Hoàn tất công việc thì hệ thống gửi thông báo cho khách; không tự coi có thanh toán là đã làm xong dịch vụ."
+      ],
+      "notes": [],
+      "sources": []
+    },
+    {
+      "id": "deliver",
+      "kind": "backend",
+      "x": 2630,
+      "y": 610,
+      "w": 240,
+      "h": 180,
+      "title": "Lưu & giao kết quả",
+      "subtitle": "Bot gửi đúng đơn\ncho đúng khách",
+      "purpose": "Điểm hợp nhất kết quả từ KhoMMO, kho riêng hoặc dịch vụ tự làm.",
+      "steps": [
+        "Lưu cố định hàng/kết quả và nguồn gốc vào đơn của shop.",
+        "Gửi nội dung hoặc thông báo hoàn tất qua bot tới chủ đơn.",
+        "Nếu Telegram gửi lỗi, thử lại có giới hạn; gửi lại vẫn dùng cùng kết quả đã lưu.",
+        "Khách xem lại hàng đã mua qua chức năng có kiểm quyền."
+      ],
+      "notes": [],
+      "sources": [
+        {
+          "label": "Telegram Bot API",
+          "url": "https://core.telegram.org/bots/api"
+        }
+      ]
+    },
+    {
+      "id": "receive",
+      "kind": "customer",
+      "x": 2960,
+      "y": 640,
+      "w": 210,
+      "h": 120,
+      "title": "Khách nhận kết quả",
+      "subtitle": "Nhận hàng / hoàn tất\nxem lại đơn",
+      "purpose": "Khách nhận account/key hoặc xác nhận dịch vụ đã hoàn tất.",
+      "steps": [
+        "Đọc thông tin bot gửi riêng.",
+        "Xem lại đơn hoặc liên hệ hỗ trợ nếu cần."
+      ],
+      "notes": [],
+      "sources": []
+    }
+  ],
+  "edges": [
+    {
+      "id": "sync--catalog",
+      "a": "sync",
+      "b": "catalog",
+      "kind": "backend",
+      "label": "Sản phẩm nguồn đã chọn + giá nhập + tồn tham khảo",
+      "fp": "bottom",
+      "tp": "top"
+    },
+    {
+      "id": "self-product--catalog",
+      "a": "self-product",
+      "b": "catalog",
+      "kind": "backend",
+      "label": "Sản phẩm và cấu hình tự làm",
+      "fp": "bottom",
+      "tp": "top"
+    },
+    {
+      "id": "catalog--menu",
+      "a": "catalog",
+      "b": "menu",
+      "kind": "backend",
+      "label": "Thông tin sản phẩm và giá bán",
+      "fp": "bottom",
+      "tp": "top"
+    },
+    {
+      "id": "catalog--order",
+      "a": "catalog",
+      "b": "order",
+      "kind": "backend",
+      "label": "Giá và cấu hình tại lúc tạo đơn",
+      "fp": "right",
+      "tp": "left"
+    },
+    {
+      "id": "enter--menu",
+      "a": "enter",
+      "b": "menu",
+      "kind": "customer",
+      "label": "Mở shop",
+      "fp": "right",
+      "tp": "left"
+    },
+    {
+      "id": "menu--choose",
+      "a": "menu",
+      "b": "choose",
+      "kind": "customer",
+      "label": "Chọn gói và số lượng",
+      "fp": "right",
+      "tp": "left"
+    },
+    {
+      "id": "choose--order",
+      "a": "choose",
+      "b": "order",
+      "kind": "customer",
+      "label": "Yêu cầu tạo đơn",
+      "fp": "top",
+      "tp": "bottom"
+    },
+    {
+      "id": "choose--payment-ui",
+      "a": "choose",
+      "b": "payment-ui",
+      "kind": "customer",
+      "label": "Hành trình khách: mở phần thanh toán sau khi QR đã sẵn sàng",
+      "fp": "right",
+      "tp": "left"
+    },
+    {
+      "id": "order--qr",
+      "a": "order",
+      "b": "qr",
+      "kind": "backend",
+      "label": "STK MB + tổng tiền đã chốt + mã đơn",
+      "fp": "right",
+      "tp": "left"
+    },
+    {
+      "id": "qr--payment-ui",
+      "a": "qr",
+      "b": "payment-ui",
+      "kind": "backend",
+      "label": "Ảnh QR và thông tin thanh toán",
+      "fp": "bottom",
+      "tp": "top"
+    },
+    {
+      "id": "payment-ui--transfer",
+      "a": "payment-ui",
+      "b": "transfer",
+      "kind": "customer",
+      "label": "Quét QR và kiểm tra thông tin",
+      "fp": "right",
+      "tp": "left"
+    },
+    {
+      "id": "transfer--mb",
+      "a": "transfer",
+      "b": "mb",
+      "kind": "customer",
+      "label": "Tiền VND thực tế",
+      "fp": "bottom",
+      "tp": "top"
+    },
+    {
+      "id": "mb--payment-event",
+      "a": "mb",
+      "b": "payment-event",
+      "kind": "backend",
+      "label": "Thông tin giao dịch ngân hàng",
+      "fp": "right",
+      "tp": "left"
+    },
+    {
+      "id": "payment-event--matching",
+      "a": "payment-event",
+      "b": "matching",
+      "kind": "backend",
+      "label": "Thông báo giao dịch đã được xác thực và lưu",
+      "fp": "top",
+      "tp": "bottom"
+    },
+    {
+      "id": "matching--router",
+      "a": "matching",
+      "b": "router",
+      "kind": "backend",
+      "label": "Khớp quy tắc → ghi PAID → tạo việc giao",
+      "fp": "right",
+      "tp": "left"
+    },
+    {
+      "id": "matching--payment-review",
+      "a": "matching",
+      "b": "payment-review",
+      "kind": "backend",
+      "label": "Khoản chưa khớp hoặc cần quyết định",
+      "fp": "right",
+      "tp": "right"
+    },
+    {
+      "id": "router--kho-buy",
+      "a": "router",
+      "b": "kho-buy",
+      "kind": "backend",
+      "label": "SKU nguồn KhoMMO đã được xác minh",
+      "fp": "top",
+      "tp": "bottom"
+    },
+    {
+      "id": "kho-buy--kho-track",
+      "a": "kho-buy",
+      "b": "kho-track",
+      "kind": "backend",
+      "label": "Mã đơn nguồn và kết quả nhận được",
+      "fp": "right",
+      "tp": "left"
+    },
+    {
+      "id": "kho-track--deliver",
+      "a": "kho-track",
+      "b": "deliver",
+      "kind": "backend",
+      "label": "Có nội dung giao hợp lệ",
+      "fp": "bottom",
+      "tp": "top"
+    },
+    {
+      "id": "kho-track--kho-review",
+      "a": "kho-track",
+      "b": "kho-review",
+      "kind": "backend",
+      "label": "Chưa rõ kết quả / chưa có nội dung giao",
+      "fp": "right",
+      "tp": "left"
+    },
+    {
+      "id": "kho-buy--kho-review",
+      "a": "kho-buy",
+      "b": "kho-review",
+      "kind": "backend",
+      "label": "Timeout / không chắc đã mua hay chưa",
+      "fp": "top",
+      "tp": "top"
+    },
+    {
+      "id": "router--self-route",
+      "a": "router",
+      "b": "self-route",
+      "kind": "backend",
+      "label": "SKU nguồn tự sản xuất",
+      "fp": "bottom",
+      "tp": "top"
+    },
+    {
+      "id": "self-route--self-stock",
+      "a": "self-route",
+      "b": "self-stock",
+      "kind": "backend",
+      "label": "Cách giao: account/key có sẵn",
+      "fp": "right",
+      "tp": "left"
+    },
+    {
+      "id": "self-stock--deliver",
+      "a": "self-stock",
+      "b": "deliver",
+      "kind": "backend",
+      "label": "Đúng unit đã gán cho đơn",
+      "fp": "top",
+      "tp": "bottom"
+    },
+    {
+      "id": "self-route--ask-input",
+      "a": "self-route",
+      "b": "ask-input",
+      "kind": "backend",
+      "label": "Cách giao: cần thông tin nick khách",
+      "fp": "bottom",
+      "tp": "top"
+    },
+    {
+      "id": "ask-input--customer-input",
+      "a": "ask-input",
+      "b": "customer-input",
+      "kind": "backend",
+      "label": "Câu hỏi và hướng dẫn cần cung cấp",
+      "fp": "right",
+      "tp": "left"
+    },
+    {
+      "id": "customer-input--manual",
+      "a": "customer-input",
+      "b": "manual",
+      "kind": "customer",
+      "label": "Thông tin nick theo đúng đơn",
+      "fp": "right",
+      "tp": "left"
+    },
+    {
+      "id": "manual--deliver",
+      "a": "manual",
+      "b": "deliver",
+      "kind": "backend",
+      "label": "Kết quả dịch vụ đã hoàn tất",
+      "fp": "top",
+      "tp": "bottom"
+    },
+    {
+      "id": "deliver--receive",
+      "a": "deliver",
+      "b": "receive",
+      "kind": "backend",
+      "label": "Tin nhắn giao hàng hoặc hoàn tất",
+      "fp": "right",
+      "tp": "left"
+    }
+  ],
+  "regions": [
+    {
+      "id": "buy",
+      "label": "1 · Chọn hàng & QR",
+      "ids": [
+        "sync",
+        "self-product",
+        "catalog",
+        "order",
+        "qr",
+        "enter",
+        "menu",
+        "choose",
+        "payment-ui"
+      ]
+    },
+    {
+      "id": "pay",
+      "label": "2 · Thanh toán MB",
+      "ids": [
+        "payment-ui",
+        "transfer",
+        "mb",
+        "payment-event",
+        "matching",
+        "payment-review"
+      ]
+    },
+    {
+      "id": "supply",
+      "label": "3 · KhoMMO ~80%",
+      "paddingTop": 180,
+      "ids": [
+        "router",
+        "kho-buy",
+        "kho-track",
+        "kho-review",
+        "deliver",
+        "receive"
+      ]
+    },
+    {
+      "id": "self",
+      "label": "4 · Tự làm ~20%",
+      "ids": [
+        "router",
+        "self-route",
+        "self-stock",
+        "ask-input",
+        "customer-input",
+        "manual",
+        "deliver",
+        "receive"
+      ]
+    },
+    {
+      "id": "all",
+      "label": "Toàn sơ đồ",
+      "ids": [
+        "sync",
+        "self-product",
+        "catalog",
+        "order",
+        "qr",
+        "enter",
+        "menu",
+        "choose",
+        "payment-ui",
+        "transfer",
+        "mb",
+        "payment-event",
+        "matching",
+        "payment-review",
+        "router",
+        "kho-buy",
+        "kho-track",
+        "kho-review",
+        "self-route",
+        "self-stock",
+        "ask-input",
+        "customer-input",
+        "manual",
+        "deliver",
+        "receive"
+      ]
+    }
+  ]
+}

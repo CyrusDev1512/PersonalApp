@@ -1,0 +1,279 @@
+{
+  "version": "1.1",
+  "scope": "Nội dung giải thích node cho shop Telegram, thanh toán QR MB và VND; kiến trúc đề xuất.",
+  "nodes": [
+    {
+      "id": "customer",
+      "title": "Khách mua hàng",
+      "purpose": "Chọn sản phẩm, trả tiền và nhận tài khoản hoặc yêu cầu xử lý trên nick của mình.",
+      "inputs": ["Danh sách sản phẩm và giá VND", "QR MB của đúng đơn", "Hướng dẫn sử dụng hoặc cung cấp nick"],
+      "steps": [
+        "Mở cuộc trò chuyện riêng với bot và chọn sản phẩm, loại gói, số lượng.",
+        "Kiểm tra mã đơn, số tiền và thời hạn giữ hàng 5 phút rồi quét QR MB.",
+        "Chờ hệ thống ghi nhận khoản chuyển tiền và báo kết quả đối chiếu.",
+        "Nhận tài khoản ngay, hoặc gửi thông tin nick được yêu cầu sau khi trả tiền.",
+        "Xem lại đơn hoặc liên hệ hỗ trợ nếu hàng lỗi hay đơn cần kiểm tra."
+      ],
+      "outputs": ["Yêu cầu tạo hoặc hủy đơn", "Khoản chuyển tiền vào MB của shop", "Thông tin nick theo đúng sản phẩm"],
+      "stores": ["Hồ sơ khách và Telegram ID trong PostgreSQL", "Lịch sử đơn và số dư credit VND khi có"],
+      "risks": [
+        {"risk": "Chuyển sai mã đơn hoặc tự sửa nội dung chuyển khoản.", "control": "Bot hiển thị rõ mã, tiền và QR; khoản chưa xác định được đơn được đưa vào danh sách cần kiểm tra, không đoán theo tên người chuyển."},
+        {"risk": "Khách chuyển tiếp bằng QR cũ sau khi đơn hết hạn.", "control": "Hiển thị hạn của đơn; đối chiếu trạng thái khi tiền về. Tiền thực sự vào sau hủy hoặc hết hạn, xác định đúng khách, được xử lý credit theo brief."}
+      ],
+      "sources": [
+        {"label": "QR theo tài khoản, số tiền và nội dung", "url": "https://developer.sepay.vn/vi/tien-ich-khac/tao-qr-code"},
+        {"label": "Tính năng bot Telegram", "url": "https://core.telegram.org/bots/features"}
+      ]
+    },
+    {
+      "id": "telegram",
+      "title": "Telegram",
+      "purpose": "Chuyển tin nhắn và thao tác của khách đến hệ thống shop, rồi chuyển câu trả lời của shop lại cho khách.",
+      "inputs": ["Tin nhắn và nút bấm của khách", "Tin nhắn, QR và thông tin đơn do shop gửi"],
+      "steps": [
+        "Khách nhắn hoặc bấm nút trong cuộc trò chuyện với bot.",
+        "Telegram gửi sự kiện tới địa chỉ nhận của shop qua kết nối HTTPS.",
+        "Hệ thống shop xử lý và gọi API Telegram để gửi kết quả.",
+        "Telegram trả kết quả gửi thành công hoặc lỗi để shop xử lý tiếp."
+      ],
+      "outputs": ["Sự kiện có ID riêng cho bộ phận tiếp nhận", "Tin nhắn riêng tới khách", "Kết quả gửi hoặc thời gian phải đợi khi bị giới hạn"],
+      "stores": ["Tin nhắn nằm trong hạ tầng Telegram", "Shop lưu trạng thái cần thiết trong PostgreSQL, không dùng lịch sử chat làm sổ đơn duy nhất"],
+      "risks": [
+        {"risk": "Shop ngừng nhận sự kiện quá lâu khiến không lấy lại được đầy đủ cập nhật.", "control": "Theo dõi kết nối nhận tin và tồn đọng; Telegram chỉ giữ các update chưa nhận tối đa 24 giờ, nên cần lưu bền ngay khi nhận."},
+        {"risk": "Gửi quá nhanh hoặc khách chặn bot làm tin không đến.", "control": "Tôn trọng thời gian chờ khi có lỗi giới hạn; tách trường hợp bị chặn để quản trị nhìn thấy và không làm nghẽn các khách khác."}
+      ],
+      "sources": [
+        {"label": "Telegram Bot API", "url": "https://core.telegram.org/bots/api"},
+        {"label": "Giới hạn gửi tin", "url": "https://core.telegram.org/bots/faq#my-bot-is-hitting-limits-how-do-i-avoid-this"}
+      ]
+    },
+    {
+      "id": "bot-inbox",
+      "title": "Tiếp nhận tin từ Telegram",
+      "purpose": "Kiểm tra nguồn gửi và cất sự kiện an toàn trước khi báo Telegram rằng shop đã nhận.",
+      "inputs": ["Tin nhắn và nút bấm do Telegram gửi", "Mã bí mật của kết nối nhận tin", "ID của từng sự kiện"],
+      "steps": [
+        "Kiểm tra mã bí mật trong yêu cầu, kích thước và định dạng dữ liệu.",
+        "Lưu sự kiện cùng việc cần xử lý vào cơ sở dữ liệu trong một lần ghi thống nhất.",
+        "Nếu đã lưu thành công, tự trả kết quả đã nhận cho Telegram; nếu chưa lưu được thì không báo thành công.",
+        "Bộ xử lý nền lấy sự kiện đã lưu để chạy đúng nghiệp vụ; sự kiện được gửi lại không tạo thêm một nghiệp vụ mới."
+      ],
+      "outputs": ["Sự kiện đã được lưu bền", "Công việc chờ xử lý", "Kết quả nhận thành công gửi lại Telegram"],
+      "stores": ["PostgreSQL: hộp nhận telegram_inbox đã mã hóa", "ID sự kiện duy nhất theo bot và update_id", "Trạng thái, số lần thử và lỗi xử lý"],
+      "risks": [
+        {"risk": "Báo đã nhận rồi máy chủ tắt trước khi lưu, làm mất thao tác của khách.", "control": "Chỉ báo nhận thành công sau khi dữ liệu và công việc đã ghi xong; khởi động lại tiếp tục từ cơ sở dữ liệu."},
+        {"risk": "Sự kiện đến lặp hoặc lệch thứ tự, hoặc sự kiện cũ vẫn chưa xử lý xong.", "control": "Dùng khóa duy nhất theo ID sự kiện, kiểm trạng thái công việc cũ và điều phối theo khách; không bỏ mọi ID nhỏ hơn ID lớn nhất đã thấy."}
+      ],
+      "sources": [
+        {"label": "Webhook, secret token và update_id", "url": "https://core.telegram.org/bots/api#update"},
+        {"label": "Cấu hình nhận webhook", "url": "https://core.telegram.org/bots/api#setwebhook"}
+      ]
+    },
+    {
+      "id": "bot-menu",
+      "title": "Menu mua hàng của bot",
+      "purpose": "Dẫn khách từ chọn sản phẩm tới tạo đơn và xem lại kết quả bằng các nút trong Telegram.",
+      "inputs": ["Thao tác đã qua bộ phận tiếp nhận", "Danh mục, giá và tồn kho hiện hành", "Đơn và quyền của đúng khách"],
+      "steps": [
+        "Hiển thị nhóm hàng, gói bán, số lượng và hướng dẫn phù hợp.",
+        "Khi khách bấm nút, báo đã nhận thao tác sớm để nút không hiện chờ mãi.",
+        "Đọc lại dữ liệu tại máy chủ và kiểm tra khách có quyền với đơn đang thao tác.",
+        "Gọi bộ phận đơn hàng để tạo, hủy hoặc tra cứu; menu không tự sửa tiền hay trừ kho.",
+        "Hiển thị mã đơn, QR, trạng thái hoặc thông tin đã mua cho đúng khách."
+      ],
+      "outputs": ["Yêu cầu nghiệp vụ đã kiểm tra", "Menu hoặc trạng thái đơn cập nhật", "Yêu cầu gửi QR và hướng dẫn"],
+      "stores": ["PostgreSQL: liên kết khách, đơn và phiên bản sản phẩm", "Tham chiếu ngắn trong nút; không đưa mật khẩu hoặc giá được tin cậy vào nút"],
+      "risks": [
+        {"risk": "Khách bấm hai lần hoặc dùng nút cũ sau khi đơn đã hết hạn.", "control": "Kiểm trạng thái và phiên bản đơn mỗi lần; thao tác lặp trả lại kết quả cũ hoặc hướng dẫn mới, không nhân đơn."},
+        {"risk": "Sửa dữ liệu nút để xem đơn người khác hoặc mua theo giá không đúng.", "control": "Máy chủ xác minh Telegram ID của người bấm, chủ đơn, số lượng và giá; biết mã đơn không đủ quyền truy cập."}
+      ],
+      "sources": [
+        {"label": "Nút bấm và trả kết quả thao tác", "url": "https://core.telegram.org/bots/api#callbackquery"},
+        {"label": "Kiểm quyền mọi yêu cầu", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"}
+      ]
+    },
+    {
+      "id": "delivery",
+      "title": "Giao tài khoản tự động",
+      "purpose": "Gửi riêng đúng bộ tài khoản đã được gán cho đơn sau khi hệ thống ghi nhận đã trả tiền.",
+      "inputs": ["Đơn đã trả tiền hợp lệ", "Bộ hàng và phiên bản dữ liệu đã cố định", "Telegram ID của người mua"],
+      "steps": [
+        "Lấy quyền nhận hàng và đúng bộ dữ liệu đã gán cho đơn.",
+        "Kiểm tra người nhận, trạng thái gửi và quyền giải mã thông tin hàng.",
+        "Gửi riêng qua Telegram bằng công việc nền; chỉ giải mã thông tin lúc cần gửi.",
+        "Lưu mã tin nhắn khi API xác nhận thành công; nếu kết quả chưa rõ thì giữ trạng thái chưa rõ.",
+        "Nếu cần gửi lại, dùng cùng bộ hàng cho cùng khách; khách có thể xem lại qua Đơn của tôi."
+      ],
+      "outputs": ["Thông tin tài khoản gửi riêng", "Trạng thái đã gửi, bị chặn, lỗi hoặc chưa rõ kết quả", "Lịch sử gửi lại cùng hàng"],
+      "stores": ["PostgreSQL: quyền nhận hàng và liên kết hàng với đơn", "Dữ liệu tài khoản mã hóa cùng phiên bản", "Bản ghi gửi và message_id khi có"],
+      "risks": [
+        {"risk": "Tin đã đến Telegram nhưng phản hồi bị mất, khiến shop tưởng chưa gửi.", "control": "Đánh dấu chưa rõ kết quả; giữ nguyên hàng đã gán. Không cấp tài khoản mới chỉ vì gửi lại hoặc không thấy phản hồi."},
+        {"risk": "Thông tin bị gửi sai người hoặc lộ trong log và nội dung công việc nền.", "control": "Kiểm người nhận từ chủ đơn tại máy chủ; công việc chỉ giữ ID, không giữ mật khẩu rõ; gửi riêng và che dữ liệu trong log."}
+      ],
+      "sources": [
+        {"label": "API gửi tin Telegram", "url": "https://core.telegram.org/bots/api#sendmessage"},
+        {"label": "Loại bí mật khỏi nhật ký", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"}
+      ]
+    },
+    {
+      "id": "service-input",
+      "title": "Lấy thông tin nick của khách",
+      "purpose": "Thu đúng thông tin cần thiết để shop thực hiện dịch vụ trên tài khoản của người mua.",
+      "inputs": ["Đơn dịch vụ đã trả tiền", "Bộ trường cần điền của sản phẩm lúc mua", "Thông tin khách gửi trong cuộc trò chuyện riêng"],
+      "steps": [
+        "Xác nhận đơn đã trả tiền và thuộc đúng khách đang gửi thông tin.",
+        "Hỏi các trường được cấu hình cho sản phẩm, chẳng hạn ID hoặc email của nick cần tăng token.",
+        "Kiểm tra trường bắt buộc và định dạng; yêu cầu bổ sung nếu thiếu.",
+        "Lưu phiên bản thông tin rồi đưa đơn vào hàng chờ người xử lý.",
+        "Nếu sửa khi đã có người nhận việc, lưu bản mới và báo rõ thay đổi thay vì ghi đè âm thầm."
+      ],
+      "outputs": ["Thông tin hợp lệ gắn với đúng đơn", "Yêu cầu bổ sung khi thiếu", "Công việc dịch vụ sẵn sàng cho quản trị"],
+      "stores": ["PostgreSQL: bộ trường và phiên bản từ thời điểm mua", "Thông tin khách được mã hóa và phân quyền xem", "Trạng thái chờ thông tin hoặc chờ xử lý"],
+      "risks": [
+        {"risk": "Hiểu đưa nick chính thành yêu cầu mặc định phải gửi mật khẩu hoặc OTP.", "control": "Chỉ thu trường thật sự cần cho từng gói; ưu tiên ID, email hoặc username đủ thực hiện. Không tự yêu cầu mật khẩu, OTP hay token."},
+        {"risk": "Khách gửi nhầm đơn hoặc đổi thông tin khi nhân viên đang làm.", "control": "Luôn gắn dữ liệu với đúng đơn và chủ đơn; giữ phiên bản, khóa thao tác phù hợp và báo thay đổi cho người đang xử lý."}
+      ],
+      "sources": [
+        {"label": "Giảm lưu thông tin nhạy cảm", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html"},
+        {"label": "Giới hạn quyền truy cập", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"}
+      ]
+    },
+    {
+      "id": "manual-work",
+      "title": "Xử lý dịch vụ thủ công",
+      "purpose": "Để người quản trị nhận việc, thực hiện dịch vụ trên đúng nick và báo hoàn tất cho khách.",
+      "inputs": ["Đơn đã trả tiền và đủ thông tin", "Hướng dẫn xử lý theo sản phẩm", "Người quản trị có quyền thực hiện"],
+      "steps": [
+        "Hiển thị danh sách việc chờ cùng thông tin cần thiết trên web quản trị.",
+        "Một người nhận việc; hệ thống ngăn người thứ hai nhận đồng thời cùng việc.",
+        "Người phụ trách thực hiện dịch vụ hoặc chuyển sang cần bổ sung thông tin.",
+        "Ghi kết quả hoàn tất hoặc lý do cần kiểm tra qua đúng thao tác có quyền.",
+        "Lưu lịch sử và tạo công việc báo kết quả cho khách."
+      ],
+      "outputs": ["Dịch vụ đã hoàn tất hoặc hồ sơ cần xử lý thêm", "Người phụ trách và kết quả có lịch sử", "Thông báo riêng cho khách"],
+      "stores": ["PostgreSQL: công việc, người phụ trách và trạng thái", "Phiên bản thông tin đã dùng để xử lý", "Nhật ký thao tác và công việc thông báo"],
+      "risks": [
+        {"risk": "Hai người cùng làm khiến cấp dịch vụ hai lần hoặc nhầm trạng thái.", "control": "Nhận việc bằng một cập nhật có điều kiện; khi hoàn tất kiểm tra người phụ trách, trạng thái và phiên bản hiện tại."},
+        {"risk": "Đơn đã trả bị hết hạn trong lúc chờ thông tin hoặc chờ người xử lý.", "control": "Mốc 5 phút chỉ áp dụng giai đoạn chờ thanh toán; đơn đã trả giữ quyền nhận dịch vụ và được theo dõi riêng."}
+      ],
+      "sources": [
+        {"label": "Khóa và xử lý cạnh tranh trong cơ sở dữ liệu", "url": "https://www.postgresql.org/docs/current/explicit-locking.html"},
+        {"label": "Kiểm quyền thao tác", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"}
+      ]
+    },
+    {
+      "id": "admin",
+      "title": "Web quản trị",
+      "purpose": "Tập trung quản lý sản phẩm, kho, đơn, dịch vụ, tiền và các trường hợp cần kiểm tra trên một trang riêng.",
+      "inputs": ["Phiên đăng nhập đã xác minh và quyền của quản trị", "Sản phẩm, kho, đơn và giao dịch", "Các lỗi hoặc ngoại lệ cần quyết định"],
+      "steps": [
+        "Kiểm tra phiên đăng nhập và vai trò trước khi mở dữ liệu hoặc thực hiện hành động.",
+        "Cho phép quản lý danh mục, nhập hàng, xem đơn và nhận việc theo đúng quyền.",
+        "Đối soát khoản tiền chưa khớp, xử lý lỗi gửi và điều chỉnh credit khi được phép.",
+        "Gọi cùng bộ xử lý nghiệp vụ mà bot sử dụng; không sửa trực tiếp số dư hoặc trạng thái hàng.",
+        "Lưu ai làm gì, với đơn hoặc khoản tiền nào và lý do của thao tác nhạy cảm."
+      ],
+      "outputs": ["Thay đổi sản phẩm hoặc kho đã kiểm tra", "Quyết định xử lý đơn và ngoại lệ", "Điều chỉnh tiền có bút toán và lịch sử"],
+      "stores": ["PostgreSQL: dữ liệu nghiệp vụ và quyền quản trị", "Nhật ký thao tác, phiên bản thay đổi và lý do", "Dữ liệu bí mật mặc định được che trên giao diện"],
+      "risks": [
+        {"risk": "Ẩn nút trên web nhưng người không có quyền vẫn gọi thẳng chức năng.", "control": "Kiểm quyền ở máy chủ cho từng yêu cầu và từng bản ghi; mặc định từ chối khi chưa có quyền rõ ràng."},
+        {"risk": "Chỉnh credit hoặc sửa đơn bằng tay làm mất dấu tiền và ghi đè người khác.", "control": "Điều chỉnh qua cùng nghiệp vụ có bút toán, lý do và kiểm phiên bản; gửi lặp không tạo thêm lần điều chỉnh."}
+      ],
+      "sources": [
+        {"label": "OWASP về phân quyền", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"},
+        {"label": "OWASP về chống yêu cầu giả mạo", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html"}
+      ]
+    },
+    {
+      "id": "auth",
+      "title": "Đăng nhập và kiểm quyền quản trị",
+      "purpose": "Chứng minh người đăng nhập là ai và chỉ cấp quyền cho Telegram ID nằm trong danh sách được mời.",
+      "inputs": ["Đăng nhập Telegram qua OIDC với scope openid profile", "Kết quả đăng nhập có chữ ký", "Danh sách Telegram ID được phép cùng vai trò"],
+      "steps": [
+        "Khởi tạo đăng nhập bằng thư viện được duy trì, có mã chống giả mạo và PKCE.",
+        "Máy chủ kiểm chữ ký, nơi phát hành, ứng dụng nhận, hạn dùng và dữ liệu chống phát lại của kết quả đăng nhập.",
+        "Lấy claim id đã xác minh để đối chiếu danh sách quản trị; thiếu id hoặc chưa được mời thì từ chối.",
+        "Giữ danh tính theo cặp iss và sub dạng chuỗi; không coi sub hoặc username là Telegram ID.",
+        "Tạo phiên máy chủ trong cookie được bảo vệ; mỗi thao tác tiếp tục kiểm quyền, đăng xuất hoặc thu hồi thì hủy phiên."
+      ],
+      "outputs": ["Phiên quản trị hợp lệ với quyền cụ thể", "Kết quả từ chối khi sai danh tính hoặc chưa được mời", "Lịch sử đăng nhập và thu hồi phiên"],
+      "stores": ["PostgreSQL: danh tính theo iss và sub, Telegram ID đã xác minh, vai trò", "Phiên đăng nhập phía máy chủ", "Cookie Secure, HttpOnly và SameSite phù hợp; không lưu token trong localStorage"],
+      "risks": [
+        {"risk": "Tin dữ liệu user do trình duyệt đưa lên hoặc coi sub là Telegram ID để cấp nhầm quyền.", "control": "Chỉ dùng claim trong token đã xác minh; allowlist dựa vào id, không fallback theo username hay email. Cấu hình lấy claims từ ID token vì Telegram không có UserInfo riêng."},
+        {"risk": "Phiên bị lấy cắp, dùng lại hoặc vẫn hoạt động sau khi quản trị bị thu hồi quyền.", "control": "Cookie được bảo vệ, xoay phiên sau login, có hạn dùng và thu hồi ở máy chủ; hành động nhạy cảm cần xác thực lại theo chính sách."}
+      ],
+      "sources": [
+        {"label": "Telegram Login OIDC và các claim", "url": "https://core.telegram.org/bots/telegram-login"},
+        {"label": "Bảo vệ phiên đăng nhập", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html"}
+      ]
+    },
+    {
+      "id": "security",
+      "title": "Bảo vệ bí mật và dữ liệu",
+      "purpose": "Giới hạn ai được xem thông tin nhạy cảm và giữ mật khẩu, token, khóa kết nối khỏi bị lộ ngoài nơi cần dùng.",
+      "inputs": ["Tài khoản và mật khẩu hàng", "Thông tin nick khách", "Bot token, khóa Google, bí mật nhận thông báo và khóa mã hóa"],
+      "steps": [
+        "Phân loại dữ liệu cần bảo vệ và chỉ thu thập phần cần cho việc bán, giao và hỗ trợ.",
+        "Mã hóa dữ liệu hàng và thông tin nhạy cảm trong cơ sở dữ liệu; khóa để riêng và có phiên bản.",
+        "Chỉ giải mã cho tác vụ hoặc người có quyền, đúng lúc cần dùng; mặc định che trên web.",
+        "Loại mật khẩu và token khỏi log, báo lỗi, thống kê và nội dung công việc nền.",
+        "Quản lý đổi khóa, thời hạn lưu và khôi phục; ghi lịch sử xem hoặc xuất thông tin nhạy cảm."
+      ],
+      "outputs": ["Dữ liệu mã hóa và truy cập có kiểm soát", "Nhật ký đã che bí mật", "Kế hoạch thay khóa và khôi phục dữ liệu"],
+      "stores": ["PostgreSQL và backup dữ liệu đã mã hóa", "Kho bí mật hoặc nơi lưu khóa tách khỏi dữ liệu", "Sheet nguồn chỉ chia sẻ cho người thật sự cần xem hàng"],
+      "risks": [
+        {"risk": "Cơ sở dữ liệu đã mã hóa nhưng bản gốc trên Sheet, log hoặc báo lỗi vẫn lộ mật khẩu.", "control": "Bảo vệ cả nơi nhập, lưu, gửi và sao lưu; tách Sheet báo cáo khỏi Sheet chứa hàng; không coi ẩn hoặc khóa cột là che bí mật khỏi người có quyền xem."},
+        {"risk": "Mất khóa khiến không giao hoặc khôi phục được hàng đã trả tiền.", "control": "Có bản lưu khóa được bảo vệ riêng, quản lý phiên bản và diễn tập khôi phục; lỗi giải mã giữ nguyên hàng của đơn và báo quản trị."}
+      ],
+      "sources": [
+        {"label": "Bảo vệ dữ liệu được lưu", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html"},
+        {"label": "Loại bí mật khỏi nhật ký", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"}
+      ]
+    },
+    {
+      "id": "monitoring",
+      "title": "Theo dõi, cảnh báo và khôi phục",
+      "purpose": "Phát hiện chậm hoặc lỗi ở từng khâu để xử lý kịp và khôi phục mà không nhân tiền hay giao thêm hàng.",
+      "inputs": ["Trạng thái hộp nhận và công việc nền", "Độ trễ giao dịch, gửi tin và đồng bộ Sheet", "Lịch sử backup, số dư và kho"],
+      "steps": [
+        "Đo tuổi sự kiện chưa xử lý, công việc chờ lâu, lỗi gửi và khoản tiền chưa khớp.",
+        "Theo dõi đơn quá hạn, chênh lệch sổ credit, đồng bộ Sheet và lần backup gần nhất.",
+        "Cảnh báo người quản trị bằng mã bản ghi và liên kết kiểm tra, không gửi kèm mật khẩu.",
+        "Dùng hướng dẫn xử lý sự cố để kiểm tra, thử lại hoặc đối soát thay vì sửa số dư tùy ý.",
+        "Khi khôi phục backup cũ, tạm dừng tự động hóa rồi đối chiếu tiền và các lần giao đã xảy ra trước khi mở lại."
+      ],
+      "outputs": ["Bảng tình trạng các khâu", "Cảnh báo có thể xử lý", "Kết quả đối soát, backup và diễn tập khôi phục"],
+      "stores": ["Chỉ số vận hành và log đã che bí mật", "PostgreSQL: lịch sử đối soát, lỗi và lần backup", "Bản sao dữ liệu và khóa được bảo vệ riêng"],
+      "risks": [
+        {"risk": "Máy chủ vẫn chạy nhưng một khâu ngừng xử lý âm thầm.", "control": "Theo dõi độ cũ của việc chưa xong và lần thành công gần nhất, không chỉ kiểm tra trang web còn mở được."},
+        {"risk": "Khôi phục dữ liệu cũ rồi chạy lại công việc đã từng trả tiền hoặc giao hàng.", "control": "Dừng việc tác động tiền và giao hàng; đối chiếu với sự kiện ngoài hệ thống và hàng đã gán trước khi tiếp tục; kiểm thử restore định kỳ."}
+      ],
+      "sources": [
+        {"label": "Backup và phục hồi PostgreSQL", "url": "https://www.postgresql.org/docs/current/continuous-archiving.html"},
+        {"label": "Đối soát giao dịch bị lỡ", "url": "https://developer.sepay.vn/vi/sepay-webhooks/doi-soat-giao-dich"}
+      ]
+    },
+    {
+      "id": "channel",
+      "title": "Channel thông báo",
+      "purpose": "Đăng tin chung của shop để khách theo dõi và phản ứng, tách khỏi nơi mua và nhận hàng riêng.",
+      "inputs": ["Bài thông báo đã được chủ shop cho phép", "Lịch đăng nếu có", "Quyền đăng bài vừa đủ của bot"],
+      "steps": [
+        "Chủ shop soạn và kiểm tra nội dung thông báo.",
+        "Đưa bài vào hàng chờ riêng có ưu tiên thấp hơn thanh toán và giao hàng.",
+        "Bot hoặc chủ shop đăng vào đúng Channel được cấu hình.",
+        "Khách đọc và thả phản ứng theo cài đặt Channel; việc này không thay đổi đơn hay số dư."
+      ],
+      "outputs": ["Bài thông báo công khai cho người theo dõi", "Trạng thái đăng thành công hoặc lỗi"],
+      "stores": ["Nội dung bài và lịch sử đăng khi cần", "Channel ID, quyền bot và mã bài đã đăng", "Không lưu credential hoặc dữ liệu đơn riêng trong bài"],
+      "risks": [
+        {"risk": "Đăng nhầm tài khoản hàng, thông tin nick khách hoặc số dư lên Channel.", "control": "Chỉ dùng mẫu nội dung thông báo chung; không đưa dữ liệu giao hàng vào luồng đăng Channel; phân quyền soạn và đăng phù hợp."},
+        {"risk": "Thông báo số lượng lớn hoặc lỗi quyền đăng làm chậm tin giao hàng.", "control": "Queue riêng, ưu tiên thấp; xử lý giới hạn và lỗi quyền riêng, không để việc đăng Channel chặn giao hàng cho khách."}
+      ],
+      "sources": [
+        {"label": "Quyền và gửi bài qua Bot API", "url": "https://core.telegram.org/bots/api"},
+        {"label": "Giới hạn gửi tin", "url": "https://core.telegram.org/bots/faq#my-bot-is-hitting-limits-how-do-i-avoid-this"}
+      ]
+    }
+  ]
+}

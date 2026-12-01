@@ -1,0 +1,135 @@
+# Brief shop Telegram
+
+**Phiên bản 0.4 · Ngày 16/10/2026**  
+Mục đích: thống nhất yêu cầu xây dựng. Dev đồng thời là chủ đầu tư.
+
+## 1 Tổng quan
+
+| Thành phần | Chức năng |
+| --- | --- |
+| Bot bán hàng | Nhận đơn, thanh toán, giao hàng hoặc chuyển quản trị xử lý |
+| Google Sheets | Lưu dữ liệu hàng thực tế để giao và cập nhật tồn kho |
+| Quản trị | Thêm/sửa sản phẩm, nhập hàng, xem đơn và xử lý đơn thủ công |
+| Telegram Channel | Chủ shop đăng thông báo; khách chỉ xem và thả tim |
+
+**Telegram quản trị:** cung cấp sau; chỉ tài khoản được chỉ định có quyền quản trị.  
+**Tên shop và link hỗ trợ:** cung cấp sau.
+
+## 2 Danh mục
+
+| Nhóm sản phẩm | Loại sản phẩm |
+| --- | --- |
+| GPT | Để trống, bổ sung sau |
+| Claude | Để trống, bổ sung sau |
+| Muse AI | Để trống, bổ sung sau |
+| CapCut | Để trống, bổ sung sau |
+
+- Cho phép bổ sung nhóm mới và nhiều loại sản phẩm trong mỗi nhóm.
+- Mỗi loại có tên, mô tả, giá, tồn kho/số suất, cách giao và ghi chú bảo hành riêng.
+- Ghi chú bảo hành hiển thị khi khách chọn sản phẩm, trước thanh toán.
+- Chủ shop có thể thêm/sửa sản phẩm và nhập hàng mà không cần sửa code.
+
+## 3 Luồng mua hàng
+
+**Chọn nhóm → Chọn loại sản phẩm → Chọn số lượng → Tạo đơn → Thanh toán → Nhận hàng hoặc gửi thông tin để quản trị xử lý.**
+
+| Quy tắc | Yêu cầu đã chốt |
+| --- | --- |
+| Giữ hàng | Tối đa **5 phút** từ lúc tạo đơn thành công |
+| Đơn chờ | Mỗi khách chỉ có **1 đơn chờ thanh toán** |
+| Mua đơn tiếp theo | Sau khi thanh toán, hủy hoặc đơn cũ hết hạn |
+| Hủy đơn | Khách được hủy đơn chưa thanh toán |
+| Hết hạn/hủy | Trả hàng hoặc suất đang giữ về kho |
+| Tồn khả dụng | Không bao gồm hàng đang giữ hoặc đã bán |
+
+Ví dụ: kho có 10 sản phẩm, 3 đang giữ thì khách khác chỉ mua được tối đa 7.
+
+## 4 Thanh toán và credit
+
+### QR MB Bank
+
+**Cần thảo luận thêm trong thực tế. Chưa chốt phương án triển khai.**
+
+Mong muốn của chủ shop: khi khách xác nhận đơn, bot gửi QR vào tài khoản MB Bank được chỉ định trước, điền sẵn **số tiền và mã đơn trong nội dung chuyển khoản**.
+
+Phần cần trao đổi thực tế gồm cách tạo QR, tự xác nhận tiền về và điều kiện áp dụng cho kênh bán. Brief chưa lựa chọn phương án hoặc nhà cung cấp.
+
+### Credit
+
+Credit là số dư của khách, hiển thị bằng **VND**.
+
+| Tình huống | Cách xử lý đã chốt |
+| --- | --- |
+| Chuyển tiền sau khi đơn hết hạn | Cộng số tiền thực nhận vào credit của đúng khách; không giao đơn cũ |
+| Hủy đơn rồi vẫn chuyển tiền | Cộng số tiền thực nhận vào credit của đúng khách; không giao đơn cũ |
+| Credit đủ thanh toán đơn mới | Trừ đúng tiền đơn, giữ phần dư cho lần mua tiếp theo |
+| Credit không đủ | Không dùng credit cho đơn; không kết hợp credit với chuyển khoản phần thiếu |
+| Hoàn/rút credit về ngân hàng | Không hỗ trợ |
+| Hạn sử dụng credit | Không hết hạn |
+
+**Ví dụ:** có 80.000 VND credit, mua đơn 50.000 VND thì còn 30.000 VND.
+
+Chỉ cộng credit sau khi xác nhận nhận tiền và xác định được đúng khách. Nếu không xác định được khách, chuyển quản trị kiểm tra. Hiển thị rõ quy tắc credit trước thanh toán và lưu lịch sử mọi lần cộng/trừ.
+
+## 5 Kho và giao hàng
+
+| Loại hàng | Quản lý tồn | Sau thanh toán |
+| --- | --- | --- |
+| Có dữ liệu giao sẵn | Sheets lưu từng đơn vị hàng, ví dụ tài khoản và mật khẩu | Bot gửi riêng đúng dữ liệu cho khách |
+| Cần thông tin khách | Chủ shop nhập số suất có thể nhận | Bot lấy thông tin rồi gửi đơn cho quản trị xử lý |
+
+**Hàng có sẵn:** mỗi đơn vị hàng có mã riêng và trạng thái **khả dụng / đang giữ / đã bán**. Không giao cùng một đơn vị hàng cho hai đơn.
+
+**Hàng xử lý thủ công:** giữ/trừ/trả số suất theo số lượng khách mua. Luồng xử lý:
+
+**Đã thanh toán → Chờ khách gửi thông tin → Chờ quản trị xử lý → Hoàn tất.**
+
+- Chỉ lấy thông tin khách **sau thanh toán**; các trường cần nhập tùy từng loại sản phẩm.
+- Đơn đã thanh toán không hết hạn theo bộ đếm 5 phút trong lúc chờ thông tin.
+- Khi đủ thông tin, bot gửi đơn riêng cho quản trị xử lý lần lượt.
+- Nếu đã nhận tiền nhưng gửi hàng lỗi, giữ hàng thuộc đơn để gửi lại; không trả hàng về kho.
+- Sau thanh toán, hiển thị mã đơn và link chat hỗ trợ/khiếu nại.
+
+## 6 Quản trị
+
+| Chức năng | Yêu cầu |
+| --- | --- |
+| Danh mục | Thêm/sửa nhóm, loại sản phẩm, giá, mô tả, bảo hành; bật/tắt bán |
+| Kho | Nhập hàng, cập nhật số suất, xem tồn khả dụng/đang giữ/đã bán |
+| Đơn hàng | Xem đơn, xử lý đơn thủ công và ngoại lệ thanh toán/giao hàng |
+| Credit | Xem số dư và lịch sử cộng/trừ theo khách và đơn |
+| Thông báo | Dùng Channel; chỉ chủ shop đăng, khách xem và thả tim |
+
+Nơi thao tác quản trị và giao diện khách mua hàng: **cần chốt**.
+
+## 7 Những mục còn cần thảo luận
+
+Các mục dưới đây **chưa có phương án được duyệt**.
+
+| Mục | Nội dung cần chốt |
+| --- | --- |
+| QR MB Bank | Trao đổi thực tế về tạo QR, xác nhận giao dịch và điều kiện triển khai |
+| Giao diện | Khách dùng menu bot hay Mini App; quản trị thao tác ở đâu |
+| Thông báo thanh toán muộn | Tiền vào ngân hàng đúng hạn nhưng hệ thống nhận xác nhận sau hết hạn |
+| Sai số tiền | Khách chuyển thiếu hoặc thừa cho đơn còn hiệu lực |
+| Thanh toán thêm | Đơn đã trả bằng credit nhưng khách vẫn chuyển khoản |
+| Đơn không hoàn thành | Hàng lỗi, không thể giao hoặc không thể thực hiện đơn thủ công |
+| Thời gian xử lý | Thời gian hoàn tất đơn thủ công và cách nhắc khách chưa gửi đủ thông tin |
+| Vận hành | Ngân sách hàng tháng và thời điểm chạy thử |
+
+Thông tin bổ sung sau: **Telegram quản trị, link hỗ trợ, tên shop, các loại sản phẩm, giá và nội dung bảo hành**.
+
+## 8 Kiểm tra trước khi chạy thật
+
+- [ ] Thêm sản phẩm, nhập hàng và hiển thị đúng tồn kho.
+- [ ] Mỗi khách chỉ có một đơn chờ; hủy/hết 5 phút thì giải phóng hàng.
+- [ ] Hai khách mua cùng lúc không nhận trùng hàng hoặc vượt số suất.
+- [ ] Một giao dịch không bị ghi nhận, cộng credit hoặc giao hàng hai lần.
+- [ ] Dùng credit trừ đúng tiền, giữ phần dư, không tạo số dư âm.
+- [ ] Đơn thủ công lấy thông tin sau thanh toán và gửi đúng quản trị.
+- [ ] Giao hàng lỗi có thể gửi lại đúng hàng của đơn.
+- [ ] Chỉ tài khoản được chỉ định truy cập được quản trị; dữ liệu kho không lộ cho khách khác.
+- [ ] Khởi động lại hệ thống không làm mất đơn, credit hoặc trạng thái giữ hàng.
+- [ ] Có sao lưu và lịch sử giao dịch để đối soát; khóa kết nối dịch vụ được giữ riêng phía máy chủ.
+
+**Không yêu cầu bàn giao theo mô hình thuê ngoài**, vì dev đồng thời là chủ đầu tư.

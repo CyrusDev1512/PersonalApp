@@ -1,0 +1,32 @@
+{
+  "checks": [
+    "All 25 nodes render offline",
+    "Node boxes do not overlap",
+    "Node labels fit their boxes",
+    "Wires avoid unrelated boxes",
+    "Node picker opens supplier detail",
+    "Supplier detail separates wallet payment",
+    "Connected node navigation works",
+    "Region navigation changes camera",
+    "Dragging a box moves it",
+    "Wires stay attached when box moves",
+    "Dragging background pans camera",
+    "Zoom button updates map",
+    "Reset restores node layout",
+    "Help dialog opens",
+    "SVG export includes diagram and payment distinction",
+    "Mobile toolbar fits screen",
+    "Mobile details open",
+    "Mobile detail panel stays inside screen",
+    "320px layout has no horizontal page overflow",
+    "No JavaScript errors",
+    "No network dependencies or API calls"
+  ],
+  "errors": [],
+  "requests": [],
+  "geometry": {
+    "overflow": [],
+    "overlaps": [],
+    "crossings": []
+  }
+}

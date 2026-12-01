@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="vi" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Shop Telegram · Bản đồ hệ thống</title>
+<style>
+:root{color-scheme:light;--bg:#f5f6f8;--panel:#fff;--canvas:#f0f3f7;--text:#202a3b;--muted:#647187;--line:#dce2eb;--grid:#d7dee9;--accent:#315fde;--accent-soft:#edf2ff;--wire:#9aa9c0;--shadow:0 4px 18px #2234500c;--bot:#3972d5;--core:#bb6e23;--pay:#248564;--fulfill:#a04f86;--data:#7b60b6;--ops:#607b8d;--risk:#a36c1b}
+html[data-theme="dark"]{color-scheme:dark;--bg:#161c25;--panel:#202936;--canvas:#19222e;--text:#e1e8f4;--muted:#9daec4;--line:#344254;--grid:#2c3b4e;--accent:#91b1ff;--accent-soft:#2a3b59;--wire:#7489a3;--shadow:0 4px 18px #0002;--bot:#87b2ff;--core:#eab175;--pay:#7bd3ad;--fulfill:#d69bc5;--data:#b6a0ed;--ops:#9ebacb;--risk:#e2ba79}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.55 "Segoe UI",system-ui,-apple-system,sans-serif;color:var(--text);background:var(--bg)}
+button,select,input{font:inherit;color:inherit}
+button,select{cursor:pointer}
+button:disabled{cursor:default;opacity:.4}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+button{border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:8px 12px;transition:background .12s,border-color .12s}
+button:hover:not(:disabled){background:var(--accent-soft);border-color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--panel)}
+button.primary:hover:not(:disabled){background:var(--accent);border-color:var(--accent);filter:brightness(.95)}
+html[data-theme="dark"] button.primary{color:#15213b}
+select{max-width:100%;min-width:0;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:9px 34px 9px 12px}
+a{color:var(--accent);text-underline-offset:3px}
+h1,h2,h3,p{margin:0}
+h1{font-size:20px;font-weight:650;letter-spacing:-.5px}
+h2{font-size:21px;line-height:1.35;font-weight:650;letter-spacing:-.3px}
+h3{font-size:14px;font-weight:650}
+.app{height:100dvh;min-height:650px;display:flex;flex-direction:column}
+.header{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:18px 26px;background:var(--panel);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand-mark{width:36px;height:36px;display:grid;place-items:center;border-radius:10px;background:var(--accent-soft);color:var(--accent);font-size:23px;font-weight:500;flex-shrink:0}
+.eyebrow{color:var(--muted);font-size:10px;letter-spacing:1.7px;font-weight:650;text-transform:uppercase}
+.header-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.status{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px;margin-right:8px}
+.status:before{content:"";width:6px;height:6px;background:var(--pay);border-radius:50%}
+.toolbar{display:flex;align-items:end;gap:18px;padding:14px 26px;border-bottom:1px solid var(--line);background:var(--panel)}
+.field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.field>span{font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.3px}
+.flow-field{width:300px}.node-field{width:280px}.wire-field{width:195px}
+.toolbar-note{margin-left:auto;color:var(--muted);font-size:12px;max-width:230px;padding-bottom:7px}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 390px;flex:1;min-height:0}
+.map-area{display:flex;flex-direction:column;min-width:0;min-height:0}
+.flow-strip{display:flex;align-items:center;gap:14px;padding:13px 22px;background:var(--panel);border-bottom:1px solid var(--line);min-height:82px}
+.step-badge{display:grid;place-items:center;min-width:44px;height:44px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:650;white-space:nowrap}
+.step-copy{min-width:0;flex:1}.step-copy strong{display:block;font-size:14px;font-weight:650}.step-copy p{font-size:12px;color:var(--muted);margin-top:2px;max-width:750px}
+.step-actions{display:flex;gap:5px;flex-shrink:0}.step-actions button{width:35px;height:35px;padding:0;font-size:18px}
+.map-caption{display:flex;flex-wrap:wrap;align-items:center;gap:7px 17px;padding:10px 22px;color:var(--muted);font-size:11px;background:var(--bg);border-bottom:1px solid var(--line)}
+.legend-item{display:flex;align-items:center;gap:6px}.dot{width:7px;height:7px;border-radius:50%;background:var(--group)}
+.canvas{position:relative;flex:1;min-height:300px;overflow:hidden;background-color:var(--canvas);background-image:radial-gradient(var(--grid) 1px,transparent 1px);background-size:20px 20px;touch-action:none;user-select:none;cursor:grab}
+.canvas.dragging{cursor:grabbing}
+.world{position:absolute;left:0;top:0;width:2440px;height:1320px;transform-origin:0 0;will-change:transform}
+.wires{position:absolute;inset:0;width:2440px;height:1320px;overflow:visible;pointer-events:none}
+.edge{fill:none;stroke:var(--wire);stroke-width:1.5;opacity:.62;vector-effect:non-scaling-stroke;pointer-events:visibleStroke}
+.edge.active{stroke:var(--accent);stroke-width:2.1;opacity:.95}
+.edge.money{stroke:var(--pay);stroke-dasharray:6 5;stroke-width:2;opacity:1}
+.node{position:absolute;width:220px;height:116px;border:1px solid var(--line);border-radius:11px;padding:12px 15px;display:flex;flex-direction:column;text-align:left;background:var(--panel);box-shadow:var(--shadow);color:var(--text);cursor:grab;overflow:visible;transition:opacity .12s,box-shadow .12s}
+.node:before{content:"";position:absolute;left:15px;right:15px;top:0;height:3px;background:var(--group);border-radius:0 0 2px 2px;opacity:.8}
+.node:hover{background:var(--panel)!important;border-color:var(--group)!important;z-index:3}
+.node.selected{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent),var(--shadow);z-index:4}
+.node.dim{opacity:.4}.node.dim:hover{opacity:1}
+.node-meta{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:11px;line-height:1.35}
+.node-code{color:var(--group);font-weight:600}.node-name{font-size:17px;line-height:1.3;font-weight:600;margin-top:7px;letter-spacing:-.25px;max-height:45px;overflow:hidden}
+.node-type{font-size:10px;color:var(--muted);margin-top:auto;padding-top:4px}
+.port{position:absolute;width:8px;height:8px;border-radius:50%;border:2px solid var(--panel);background:var(--group);pointer-events:none}
+.port.left{left:-5px;top:calc(50% - 4px)}.port.right{right:-5px;top:calc(50% - 4px)}.port.top{top:-5px;left:calc(50% - 4px)}.port.bottom{bottom:-5px;left:calc(50% - 4px)}
+.view-tools{position:absolute;bottom:44px;left:18px;display:flex;gap:4px;align-items:center;background:var(--panel);padding:5px;border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);z-index:5}
+.view-tools button{padding:6px 9px;border-color:transparent;white-space:nowrap}.view-tools .zoom-text{font-variant-numeric:tabular-nums;min-width:43px;text-align:center;font-size:11px;color:var(--muted)}
+.canvas-help{position:absolute;left:20px;bottom:15px;font-size:11px;color:var(--muted);pointer-events:none;z-index:5}
+.mini-wrap{position:absolute;right:17px;bottom:17px;width:160px;height:106px;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);overflow:hidden;z-index:5;cursor:crosshair}
+.mini-wrap svg{width:100%;height:100%}.mini-node{fill:var(--group);opacity:.35}.mini-view{fill:var(--accent-soft);fill-opacity:.5;stroke:var(--accent);stroke-width:16}
+.map-footer{display:flex;justify-content:space-between;gap:15px;padding:8px 22px;font-size:11px;color:var(--muted);border-top:1px solid var(--line);background:var(--panel)}
+.inspector{display:flex;flex-direction:column;min-height:0;min-width:0;border-left:1px solid var(--line);background:var(--panel)}
+.inspector-top{padding:22px 25px 18px;border-bottom:1px solid var(--line)}
+.inspector-code{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:11px;margin-bottom:11px}.inspector-code .dot{width:8px;height:8px}
+.inspector-top p{font-size:13px;color:var(--muted);margin-top:10px}
+.tabs{display:flex;border-bottom:1px solid var(--line);padding:0 20px;gap:16px}
+.tab{border:0;border-radius:0;background:transparent;padding:13px 3px;font-size:12px;color:var(--muted);border-bottom:2px solid transparent;white-space:nowrap}
+.tab:hover{border-color:transparent!important;background:transparent!important;color:var(--accent)}
+.tab[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)!important}
+.detail-scroll{overflow:auto;padding:22px 25px 35px;flex:1;min-height:0;overscroll-behavior:contain}
+.detail-scroll section+section{margin-top:25px}.detail-scroll h3{margin-bottom:9px}.detail-scroll p,.detail-scroll li{font-size:13px}
+.detail-scroll ul,.detail-scroll ol{padding-left:18px;margin:0}.detail-scroll li{padding-left:3px;margin-bottom:9px;overflow-wrap:anywhere}
+.location{padding-left:12px;border-left:2px solid var(--line);color:var(--muted);font-size:12px!important}
+.steps{list-style:none;counter-reset:step;padding-left:0!important}
+.steps li{counter-increment:step;position:relative;padding-left:31px;margin-bottom:17px}
+.steps li:before{content:counter(step);position:absolute;left:0;top:0;font-size:11px;font-weight:600;display:grid;place-items:center;width:21px;height:21px;border-radius:50%;background:var(--accent-soft);color:var(--accent)}
+.detail-label{font-size:10px;font-weight:650;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.connection{display:block;text-align:left;width:100%;padding:12px;margin:8px 0;border-radius:8px;background:var(--bg);border-color:var(--line)}
+.connection strong{font-size:12px;font-weight:600;display:block}.connection span{display:block;color:var(--muted);font-size:11px;margin-top:4px}.connection small{font-size:10px;letter-spacing:.5px;color:var(--muted)}
+.risk-item{margin:18px 0 22px;padding-left:12px;border-left:2px solid var(--risk)}
+.risk-item h3{font-size:13px;line-height:1.5}.risk-item p{margin-top:7px;color:var(--muted)}
+.sources{list-style:none;padding:0!important}.sources li{margin-bottom:12px}.sources a{font-size:12px}
+.note{color:var(--muted);font-size:12px!important}
+.inspector-bottom{padding:10px 25px;border-top:1px solid var(--line);font-size:10px;color:var(--muted)}
+dialog{color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:0;max-width:850px;width:calc(100% - 36px);max-height:85dvh;box-shadow:0 20px 90px #0003}
+dialog::backdrop{background:#15203488;backdrop-filter:blur(3px)}
+.dialog-header{position:sticky;top:0;background:var(--panel);border-bottom:1px solid var(--line);padding:22px 27px;display:flex;align-items:center;justify-content:space-between;gap:20px;z-index:1}
+.dialog-body{padding:25px 27px 35px}.dialog-body>p{color:var(--muted);margin-bottom:24px;font-size:13px}
+.phase{display:grid;grid-template-columns:32px minmax(0,1fr);gap:15px;padding:18px 0;border-bottom:1px solid var(--line)}
+.phase-index{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;color:var(--accent);background:var(--accent-soft);font-size:12px;font-weight:600}
+.phase h3{font-size:15px;margin-bottom:7px}.phase p{font-size:13px;color:var(--muted);margin:5px 0}.phase strong{color:var(--text);font-weight:600}
+.phase-links{display:flex;gap:5px;flex-wrap:wrap;margin-top:10px}.phase-links button{font-size:11px;padding:4px 7px}
+.decisions{margin-top:30px}.decisions h3{margin-bottom:12px}.decisions li{font-size:13px;color:var(--muted);margin:9px 0}
+.shortcuts{display:grid;grid-template-columns:1fr 1fr;gap:12px 25px;font-size:13px}.shortcuts dt{font-weight:600}.shortcuts dd{margin:3px 0 10px;color:var(--muted)}
+kbd{font:12px "Segoe UI",sans-serif;border:1px solid var(--line);border-radius:4px;padding:1px 5px;background:var(--bg)}
+[hidden]{display:none!important}
+@media(min-width:1600px){.workspace{grid-template-columns:minmax(0,1fr) 430px}.inspector-top{padding:26px 30px}.detail-scroll{padding:25px 30px 40px}}
+@media(max-width:1150px){.workspace{grid-template-columns:minmax(0,1fr) 345px}.toolbar-note{display:none}.toolbar{gap:12px}.flow-field{flex:1}.node-field{flex:1}.wire-field{width:170px}.status{display:none}.inspector-top{padding:20px}.detail-scroll{padding:20px}.flow-strip{padding:12px 16px;gap:10px}}
+@media(max-width:850px){.app{height:auto;min-height:100dvh}.header{padding:15px 18px}.header-actions{gap:5px}.header-actions button{font-size:12px;padding:7px 9px}.toolbar{padding:12px 18px;flex-wrap:wrap;gap:10px}.flow-field{flex:1 1 200px}.node-field{flex:1 1 200px}.wire-field{width:auto;flex:1 1 140px}.workspace{display:flex;flex-direction:column}.map-area{min-height:660px}.canvas{height:460px;flex:auto;min-height:460px}.inspector{border-left:0;border-top:1px solid var(--line)}.detail-scroll{max-height:none;overflow:visible}.inspector-top{padding:22px}.tabs{padding:0 22px}.detail-scroll{padding:22px}.inspector-bottom{padding:12px 22px}.step-copy p{max-height:none}.map-footer{padding:9px 18px}.flow-strip{min-height:90px}.mini-wrap{width:130px;height:85px}.canvas-help{max-width:230px}.detail-scroll section{max-width:700px}.detail-scroll section+section{margin-top:28px}}
+@media(max-width:500px){h1{font-size:17px}.eyebrow{font-size:9px}.brand-mark{display:none}.header{align-items:start;gap:10px}.header-actions{justify-content:end}.header-actions button{font-size:11px;padding:6px}.header-actions #fullscreen{display:none}.toolbar{padding:12px;gap:8px}.flow-field,.node-field{flex:1 1 100%}.wire-field{flex:1 1 100%}.map-caption{padding:9px 12px;gap:6px 12px}.flow-strip{padding:12px;align-items:start;gap:9px}.step-badge{min-width:33px;height:33px;font-size:11px}.step-actions{align-self:center}.step-actions button{width:29px;height:33px}.step-copy strong{font-size:13px}.step-copy p{font-size:11px}.canvas{height:480px}.view-tools{left:10px;bottom:55px;gap:1px;padding:3px}.view-tools button{padding:6px 7px;font-size:11px}.view-tools .zoom-text{min-width:34px}.mini-wrap{width:104px;height:71px;right:10px;bottom:105px}.canvas-help{left:12px;bottom:12px;max-width:280px;font-size:10px}.map-footer{font-size:10px;padding:8px 12px}.map-footer span:last-child{display:none}.shortcuts{grid-template-columns:1fr}.dialog-header{padding:18px}.dialog-body{padding:18px}.dialog-header h2{font-size:18px}.inspector-top h2{font-size:22px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="header">
+    <div class="brand"><div class="brand-mark" aria-hidden="true">⌘</div><div><div class="eyebrow">Bản đồ hệ thống · bản đề xuất</div><h1>Shop Telegram <span style="font-weight:400;color:var(--muted)">/ QR MB</span></h1></div></div>
+    <div class="header-actions"><span class="status">1 file · chạy offline</span><button id="plan-open">Kế hoạch</button><button id="help-open" aria-label="Hướng dẫn sử dụng">Hướng dẫn</button><button id="theme" aria-label="Đổi giao diện sáng tối">Chế độ tối</button><button id="fullscreen">Toàn màn hình</button></div>
+  </header>
+  <div class="toolbar">
+    <label class="field flow-field"><span>ĐANG KHÁM PHÁ LUỒNG</span><select id="flow" aria-label="Chọn luồng hệ thống"></select></label>
+    <label class="field node-field"><span>ĐI ĐẾN NODE</span><select id="node-select" aria-label="Chọn node để xem chi tiết"></select></label>
+    <label class="field wire-field"><span>HIỂN THỊ DÂY</span><select id="wire-mode"><option value="step">Trong bước đang xem</option><option value="node">Nối với node đã chọn</option><option value="flow">Toàn bộ luồng</option></select></label>
+    <div class="toolbar-note">Các node là vai trò và module.<br>Lõi API + worker dùng chung PostgreSQL.</div>
+  </div>
+  <main class="workspace">
+    <section class="map-area" aria-label="Bản đồ tương tác">
+      <div class="flow-strip"><div class="step-badge" id="step-count">1 / 7</div><div class="step-copy" aria-live="polite"><strong id="step-title"></strong><p id="step-description"></p></div><div class="step-actions"><button id="previous" aria-label="Bước trước">←</button><button id="next" class="primary" aria-label="Bước tiếp">→</button></div></div>
+      <div class="map-caption" id="legend"></div>
+      <div class="canvas" id="canvas" aria-label="Kéo nền để di chuyển, lăn chuột để thu phóng, bấm node để xem chi tiết">
+        <div class="world" id="world"><svg class="wires" id="wires" aria-hidden="true"></svg><div id="nodes"></div></div>
+        <div class="view-tools" aria-label="Điều khiển bản đồ"><button id="zoom-out" aria-label="Thu nhỏ">−</button><span class="zoom-text" id="zoom-text">100%</span><button id="zoom-in" aria-label="Phóng to">+</button><button id="fit">Vừa khung</button><button id="center">Về node</button><button id="reset" title="Khôi phục vị trí node trong luồng hiện tại">Sắp lại</button></div>
+        <div class="mini-wrap" id="minimap" aria-label="Bản đồ thu nhỏ, bấm để chuyển vùng"><svg id="mini" aria-hidden="true"></svg></div>
+        <div class="canvas-help">Kéo nền để di chuyển · lăn chuột để zoom · kéo node để sắp xếp</div>
+      </div>
+      <div class="map-footer"><span id="map-status"></span><span>Khách → MB: tiền VND · Các dây khác: dữ liệu/lệnh</span></div>
+    </section>
+    <aside class="inspector" aria-label="Chi tiết node">
+      <div class="inspector-top" aria-live="polite"><div class="inspector-code" id="detail-code"></div><h2 id="detail-title"></h2><p id="detail-purpose"></p></div>
+      <div class="tabs" role="tablist" aria-label="Nội dung node"><button class="tab" id="tab-operation" role="tab" aria-controls="panel-operation" aria-selected="true" data-tab="operation">Hoạt động</button><button class="tab" id="tab-connections" role="tab" aria-controls="panel-connections" aria-selected="false" data-tab="connections">Kết nối</button><button class="tab" id="tab-risks" role="tab" aria-controls="panel-risks" aria-selected="false" data-tab="risks">Rủi ro & nguồn</button></div>
+      <div class="detail-scroll" id="detail-scroll">
+        <div id="panel-operation" role="tabpanel" aria-labelledby="tab-operation"><section><div class="detail-label">Chạy ở đâu</div><p class="location" id="detail-location"></p></section><section><h3>Nhận vào</h3><ul id="detail-inputs"></ul></section><section><h3>Bên trong hoạt động thế nào?</h3><ol class="steps" id="detail-steps"></ol></section><section><h3>Chuyển ra</h3><ul id="detail-outputs"></ul></section><section><h3>Lưu những gì, ở đâu?</h3><ul id="detail-stores"></ul></section></div>
+        <div id="panel-connections" role="tabpanel" aria-labelledby="tab-connections" hidden><p class="note">Bấm một kết nối để đi sang node đó. Mũi tên thể hiện hướng dữ liệu hoặc lệnh.</p><section><h3>Đi vào node</h3><div id="incoming"></div></section><section><h3>Đi ra từ node</h3><div id="outgoing"></div></section></div>
+        <div id="panel-risks" role="tabpanel" aria-labelledby="tab-risks" hidden><div class="detail-label">Rủi ro & cách phòng · đề xuất thiết kế</div><div id="detail-risks"></div><section><h3>Nguồn cơ chế nền tảng</h3><p class="note" style="margin-bottom:14px">Nguồn giải thích cơ chế. Các bước vận hành và cách áp dụng cho shop là đề xuất thiết kế, không mặc nhiên là yêu cầu của nhà cung cấp.</p><ul class="sources" id="detail-sources"></ul></section></div>
+      </div>
+      <div class="inspector-bottom">QR MB / VND đã chốt · SePay đề xuất · Thiết kế ngày 18/10/2026</div>
+    </aside>
+  </main>
+</div>
+<dialog id="plan-dialog" aria-labelledby="plan-title"><div class="dialog-header"><div><div class="eyebrow">Từ thiết kế tới chạy thử</div><h2 id="plan-title">Kế hoạch triển khai</h2></div><button data-close="plan-dialog" aria-label="Đóng kế hoạch">Đóng ×</button></div><div class="dialog-body"><p>Cùng một bộ mã chia module, triển khai API và worker dùng chung PostgreSQL. Lộ trình dưới đây là kế hoạch; hệ thống bán hàng chưa được xây hay chạy thật.</p><div id="roadmap"></div><div class="decisions"><h3>Những phần còn cần chốt</h3><ul><li>Dịch vụ nhận giao dịch: SePay đang là đề xuất. QR MB và VND đã chốt.</li><li>Chuyển thiếu/thừa, thanh toán bằng credit rồi chuyển thêm, tiền vào đúng hạn nhưng thông báo đến sau khi kho đã trả: đưa vào kiểm tra, chưa tự quyết chính sách.</li><li>Cách khắc phục khi hàng lỗi hoặc không thực hiện được dịch vụ.</li><li>Thông tin nick cần lấy, thời gian xử lý và nhắc khách theo từng sản phẩm.</li><li>SKU, giá, bảo hành, người quản trị, hỗ trợ, ngân sách và hạ tầng chạy thật.</li></ul></div></div></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"><div class="dialog-header"><h2 id="help-title">Vọc bản đồ thế nào?</h2><button data-close="help-dialog" aria-label="Đóng hướng dẫn">Đóng ×</button></div><div class="dialog-body"><dl class="shortcuts"><div><dt>Di chuyển & thu phóng</dt><dd>Kéo vùng nền trống để di chuyển. Lăn chuột để zoom quanh con trỏ; hoặc dùng nút + / −.</dd></div><div><dt>Xem từng công đoạn</dt><dd>Chọn luồng, rồi dùng ← / → cạnh phần mô tả bước. Camera tự đưa công đoạn vào tầm nhìn.</dd></div><div><dt>Khám phá một node</dt><dd>Bấm node, hoặc dùng ô “Đi đến node”. Nội dung xuất hiện bên phải; màn hình hẹp sẽ nằm bên dưới.</dd></div><div><dt>Đi theo dây nối</dt><dd>Mở tab “Kết nối”, bấm một node liên quan để chuyển sang. Chế độ “Nối với node đã chọn” chỉ vẽ các dây đó.</dd></div><div><dt>Sắp xếp theo ý mình</dt><dd>Kéo từng node; dây tự bám theo. “Sắp lại” trả vị trí mặc định cho luồng đang xem.</dd></div><div><dt>Đổi góc nhìn</dt><dd>“Vừa khung” hiện các node của bước/luồng; “Về node” phóng về node đang chọn. Bấm bản đồ nhỏ để chuyển vùng.</dd></div><div><dt>Phím tắt</dt><dd><kbd>+</kbd> / <kbd>−</kbd> để zoom, <kbd>0</kbd> để vừa khung, <kbd>F</kbd> về node. Khi chọn node bằng bàn phím, nhấn <kbd>Enter</kbd> để xem.</dd></div><div><dt>Lưu và mang đi</dt><dd>Chỉ cần file HTML này, không cần mạng để xem map. Trình duyệt có thể nhớ bố cục; các link nguồn cần mạng khi mở.</dd></div></dl></div></dialog>
+<script id="system-data" type="application/json">__SYSTEM_DATA__</script>
+<script>
+(()=>{
+  'use strict';
+  const data=JSON.parse(document.getElementById('system-data').textContent);
+  const $=id=>document.getElementById(id);
+  const byId=new Map(data.nodes.map(n=>[n.id,n]));
+  const groupById=new Map(data.groups.map(g=>[g.id,g]));
+  const external=new Set(['customer','telegram','mb-bank','connector','owner','google-sheets']);
+  const positions={customer:[60,340],telegram:[350,340],'bot-inbox':[640,340],'bot-menu':[930,340],catalog:[930,130],orders:[1220,340],inventory:[1220,550],qr:[930,550],'mb-bank':[60,790],connector:[350,790],'payment-inbox':[640,790],matching:[930,790],jobs:[1510,340],delivery:[1800,340],'service-input':[1800,550],'manual-work':[2090,550],owner:[60,130],auth:[350,130],admin:[640,130],exceptions:[1220,1030],'google-sheets':[350,550],'sheets-sync':[640,550],credit:[1220,790],expiry:[1220,130],database:[1510,550],reconciliation:[350,1030],security:[1510,1030],monitoring:[1800,1030],backup:[1800,790],channel:[1800,130]};
+  const storageKey='shop-telegram-explorer-v2';
+  const defaults={flow:'account',selected:'catalog',step:0,wire:'step',tab:'operation',theme:'light',offsets:{}};
+  let state={...defaults},view={x:0,y:0,z:1},drag=null,suppressClick=false,visible=[],nodeElements=new Map(),resizeTimer=0,saveTimer=0,miniBounds=null,initializing=true;
+  try{const saved=JSON.parse(localStorage.getItem(storageKey)||'null');if(saved&&saved.version===2){state={...defaults,...saved.state};if(!data.flows.some(f=>f.id===state.flow))state.flow='account';if(!byId.has(state.selected))state.selected='orders';if(!['step','node','flow'].includes(state.wire))state.wire='step';if(!['operation','connections','risks'].includes(state.tab))state.tab='operation';if(!state.offsets||typeof state.offsets!=='object')state.offsets={};state.theme=state.theme==='dark'?'dark':'light';}}catch{}
+  const canvas=$('canvas'),world=$('world'),wires=$('wires');
+  const make=(tag,cls,text)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el;};
+  const svgEl=(tag,attrs,parent)=>{const el=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v]of Object.entries(attrs))el.setAttribute(k,String(v));if(parent)parent.appendChild(el);return el;};
+  function flow(){return data.flows.find(f=>f.id===state.flow)||data.flows[0];}
+  function step(){const steps=flow().steps||[];state.step=Math.max(0,Math.min(steps.length-1,Number(state.step)||0));return steps[state.step]||null;}
+  function getPosition(id){const base=positions[id]||[60,60],o=state.offsets[state.flow+':'+id];return{x:base[0]+(Number(o?.x)||0),y:base[1]+(Number(o?.y)||0),w:220,h:116};}
+  function currentNodes(){return flow().nodes?data.nodes.filter(n=>flow().nodes.includes(n.id)):data.nodes;}
+  function currentEdges(){const ids=new Set(visible.map(n=>n.id));return data.edges.filter(e=>ids.has(e.from)&&ids.has(e.to)&&(state.flow==='overview'||flow().edges?.includes(e.id)));}
+  function highlight(){if(state.wire==='node'){const es=currentEdges().filter(e=>e.from===state.selected||e.to===state.selected);return{nodes:new Set([state.selected,...es.flatMap(e=>[e.from,e.to])]),edges:new Set(es.map(e=>e.id))};}const s=step();if(state.wire==='step'&&s)return{nodes:new Set(s.nodes),edges:new Set(s.edges)};return{nodes:new Set(visible.map(n=>n.id)),edges:new Set(currentEdges().map(e=>e.id))};}
+  function save(){clearTimeout(saveTimer);saveTimer=setTimeout(()=>{try{localStorage.setItem(storageKey,JSON.stringify({version:2,state}));}catch{}},100);}
+  function applyTheme(){document.documentElement.dataset.theme=state.theme;$('theme').textContent=state.theme==='dark'?'Chế độ sáng':'Chế độ tối';$('theme').setAttribute('aria-pressed',String(state.theme==='dark'));}
+  function updateView(){world.style.transform=`translate(${view.x}px,${view.y}px) scale(${view.z})`;$('zoom-text').textContent=Math.round(view.z*100)+'%';drawMini();}
+  function bounds(ids){const p=[...ids].filter(id=>byId.has(id)).map(getPosition);if(!p.length)return{x:0,y:0,w:220,h:116};const x=Math.min(...p.map(v=>v.x)),y=Math.min(...p.map(v=>v.y));return{x,y,w:Math.max(...p.map(v=>v.x+v.w))-x,h:Math.max(...p.map(v=>v.y+v.h))-y};}
+  function fit(ids){const r=canvas.getBoundingClientRect(),b=bounds(ids||highlight().nodes);const padding=r.width<500?28:65;const z=Math.min(1.15,Math.max(.08,Math.min((r.width-padding*2)/Math.max(b.w,220),(r.height-padding*2)/Math.max(b.h,116))));view={x:r.width/2-(b.x+b.w/2)*z,y:r.height/2-(b.y+b.h/2)*z,z};updateView();}
+  function centerNode(id=state.selected){const p=getPosition(id),r=canvas.getBoundingClientRect();view.z=Math.max(.9,Math.min(1.2,view.z));view.x=r.width/2-(p.x+p.w/2)*view.z;view.y=r.height/2-(p.y+p.h/2)*view.z;updateView();}
+  function zoom(factor,point){const r=canvas.getBoundingClientRect(),p=point||{x:r.width/2,y:r.height/2},next=Math.min(1.8,Math.max(.08,view.z*factor)),ratio=next/view.z;view.x=p.x-(p.x-view.x)*ratio;view.y=p.y-(p.y-view.y)*ratio;view.z=next;updateView();}
+  function route(a,b){const ax=a.x+a.w/2,ay=a.y+a.h/2,bx=b.x+b.w/2,by=b.y+b.h/2,dx=bx-ax,dy=by-ay;if(Math.abs(dx)>Math.abs(dy)*.7){const dir=dx>=0?1:-1,sx=dir>0?a.x+a.w:a.x,tx=dir>0?b.x:b.x+b.w,reach=Math.max(55,Math.abs(tx-sx)*.45);return`M ${sx} ${ay} C ${sx+dir*reach} ${ay},${tx-dir*reach} ${by},${tx} ${by}`;}const dir=dy>=0?1:-1,sy=dir>0?a.y+a.h:a.y,ty=dir>0?b.y:b.y+b.h,reach=Math.max(55,Math.abs(ty-sy)*.45);return`M ${ax} ${sy} C ${ax} ${sy+dir*reach},${bx} ${ty-dir*reach},${bx} ${ty}`;}
+  function drawEdges(){wires.replaceChildren();const defs=svgEl('defs',{},wires);for(const [id,color]of [['normal','var(--wire)'],['active','var(--accent)'],['money','var(--pay)']]){const marker=svgEl('marker',{id:'arrow-'+id,viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse',markerUnits:'userSpaceOnUse'},defs);svgEl('path',{d:'M 0 1 L 9 5 L 0 9 z',fill:color},marker);}const hi=highlight(),es=currentEdges().filter(e=>hi.edges.has(e.id));for(const e of es){const money=e.kind==='money';const path=svgEl('path',{d:route(getPosition(e.from),getPosition(e.to)),class:'edge '+(money?'money':'active'),'marker-end':`url(#arrow-${money?'money':'active'})`,'data-edge':e.id},wires);const title=svgEl('title',{},path);title.textContent=byId.get(e.from).title+' → '+byId.get(e.to).title+': '+e.label;}$('map-status').textContent=`${visible.length} node · ${es.length} kết nối đang hiện`;$('app').dataset.visibleEdges=String(es.length);}
+  function updateNodes(){const hi=highlight();for(const [id,el]of nodeElements){const p=getPosition(id);el.style.left=p.x+'px';el.style.top=p.y+'px';el.classList.toggle('selected',id===state.selected);el.classList.toggle('dim',!hi.nodes.has(id));el.setAttribute('aria-pressed',String(id===state.selected));}drawEdges();drawMini();}
+  function buildGraph(){visible=currentNodes();$('nodes').replaceChildren();nodeElements=new Map();for(const n of visible){const group=groupById.get(n.group),el=make('button','node');el.type='button';el.dataset.node=n.id;el.style.setProperty('--group',`var(--${n.group})`);el.setAttribute('aria-label',n.code+' '+n.title);const meta=make('span','node-meta'),code=make('span','node-code',n.code),name=make('span','',group.short);meta.append(code,make('span','','·'),name);el.append(meta,make('span','node-name',n.mapTitle||n.title),make('span','node-type',external.has(n.id)?'Người dùng / dịch vụ bên ngoài':n.id==='database'?'Dữ liệu dùng chung':'Module nội bộ'));for(const side of ['left','right','top','bottom'])el.appendChild(make('span','port '+side));el.addEventListener('click',()=>{if(suppressClick)return;selectNode(n.id,{center:false});});$('nodes').appendChild(el);nodeElements.set(n.id,el);}updateNodes();$('app').dataset.visibleNodes=String(visible.length);}
+  function drawMini(){if(!visible.length)return;const b=bounds(visible.map(n=>n.id)),margin=80;miniBounds={x:b.x-margin,y:b.y-margin,w:b.w+margin*2,h:b.h+margin*2};const mini=$('mini');mini.replaceChildren();mini.setAttribute('viewBox',`${miniBounds.x} ${miniBounds.y} ${miniBounds.w} ${miniBounds.h}`);for(const n of visible){const p=getPosition(n.id);svgEl('rect',{x:p.x,y:p.y,width:p.w,height:p.h,rx:18,class:'mini-node',style:`--group:var(--${n.group})`},mini);}const r=canvas.getBoundingClientRect();svgEl('rect',{x:-view.x/view.z,y:-view.y/view.z,width:r.width/view.z,height:r.height/view.z,rx:12,class:'mini-view'},mini);}
+  function renderStep(){const s=step();if(s){$('step-count').textContent=(state.step+1)+' / '+flow().steps.length;$('step-title').textContent=s.title;$('step-description').textContent=s.text;}else{$('step-count').textContent='30';$('step-title').textContent='Toàn hệ thống';$('step-description').textContent='Chọn node để xem bộ phận đó nhận gì, xử lý ra sao và nối tới đâu. Dây lưu trữ và vận hành chỉ hiện khi liên quan.';}$('previous').disabled=!s||state.step===0;$('next').disabled=!s||state.step===flow().steps.length-1;$('flow').value=state.flow;$('node-select').value=state.selected;$('wire-mode').value=state.wire;$('wire-mode').querySelector('option[value="step"]').disabled=!s;}
+  function fillList(id,items){const ul=$(id);ul.replaceChildren();for(const text of items||[])ul.appendChild(make('li','',text));}
+  function renderDetails(){const n=byId.get(state.selected),g=groupById.get(n.group);$('detail-code').replaceChildren();const dot=make('span','dot');dot.style.setProperty('--group',`var(--${n.group})`);$('detail-code').append(dot,document.createTextNode(n.code+' · '+g.label));$('detail-title').textContent=n.title;$('detail-purpose').textContent=n.purpose;$('detail-location').textContent=n.deployment;fillList('detail-inputs',n.inputs);fillList('detail-steps',n.steps);fillList('detail-outputs',n.outputs);fillList('detail-stores',n.stores);for(const direction of ['incoming','outgoing']){const target=$(direction);target.replaceChildren();const incoming=direction==='incoming',es=data.edges.filter(e=>incoming?e.to===n.id:e.from===n.id);if(!es.length)target.appendChild(make('p','note','Không có kết nối riêng trong bản đồ này.'));for(const e of es){const other=byId.get(incoming?e.from:e.to),btn=make('button','connection');btn.type='button';btn.dataset.targetNode=other.id;btn.append(make('small','',incoming?'ĐI VÀO ←':'ĐI RA →'),make('strong','',other.code+' · '+other.title),make('span','',e.label));btn.addEventListener('click',()=>selectNode(other.id,{center:true,keepTab:true}));target.appendChild(btn);}}$('detail-risks').replaceChildren();for(const risk of n.risks){const d=make('div','risk-item');d.append(make('h3','',risk.risk),make('p','','Cách phòng: '+risk.control));$('detail-risks').appendChild(d);}$('detail-sources').replaceChildren();for(const source of n.sources){const li=make('li'),a=make('a','',(source.label||source.title)+' ↗');a.href=source.url;a.target='_blank';a.rel='noopener noreferrer';li.appendChild(a);$('detail-sources').appendChild(li);}for(const key of ['operation','connections','risks']){$('panel-'+key).hidden=state.tab!==key;$('tab-'+key).setAttribute('aria-selected',String(state.tab===key));}$('node-select').value=n.id;$('app').dataset.selectedNode=n.id;}
+  function selectNode(id,options={}){if(!byId.has(id))return;const changed=state.selected!==id;state.selected=id;state.wire='node';if(!options.keepTab)state.tab='operation';if(!currentNodes().some(n=>n.id===id)){state.flow='overview';state.step=0;buildGraph();}else updateNodes();renderStep();renderDetails();if(changed)$('detail-scroll').scrollTop=0;if(options.center)centerNode();save();}
+  function setFlow(id){state.flow=id;state.step=0;const s=step();state.selected=s?s.focus:'orders';state.wire=s?'step':'node';state.tab='operation';buildGraph();renderStep();renderDetails();fit();$('detail-scroll').scrollTop=0;save();}
+  function advance(delta){const steps=flow().steps||[];if(!steps.length)return;state.step=Math.max(0,Math.min(steps.length-1,state.step+delta));state.selected=step().focus;state.wire='step';state.tab='operation';renderStep();renderDetails();updateNodes();fit();$('detail-scroll').scrollTop=0;save();}
+  function point(e){const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}
+  canvas.addEventListener('pointerdown',e=>{if(e.button!==0||e.target.closest('.view-tools,.mini-wrap'))return;const n=e.target.closest('[data-node]'),p=point(e),key=n?state.flow+':'+n.dataset.node:null;drag={id:n?.dataset.node||null,start:p,view:{...view},offset:key?{...(state.offsets[key]||{x:0,y:0})}:null,moved:false};canvas.setPointerCapture(e.pointerId);canvas.classList.add('dragging');});
+  canvas.addEventListener('pointermove',e=>{if(!drag)return;const p=point(e),dx=p.x-drag.start.x,dy=p.y-drag.start.y;if(Math.abs(dx)+Math.abs(dy)>5)drag.moved=true;if(!drag.moved)return;if(drag.id){state.offsets[state.flow+':'+drag.id]={x:drag.offset.x+dx/view.z,y:drag.offset.y+dy/view.z};updateNodes();}else{view.x=drag.view.x+dx;view.y=drag.view.y+dy;updateView();}});
+  function release(e){if(!drag)return;const d=drag;drag=null;canvas.classList.remove('dragging');if(canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId);if(d.moved){suppressClick=true;setTimeout(()=>suppressClick=false,0);save();}else if(d.id){suppressClick=true;selectNode(d.id,{center:false});setTimeout(()=>suppressClick=false,0);}}
+  canvas.addEventListener('pointerup',release);canvas.addEventListener('pointercancel',e=>{if(drag){drag=null;canvas.classList.remove('dragging');if(canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId);}});
+  canvas.addEventListener('wheel',e=>{if(e.target.closest('.view-tools'))return;e.preventDefault();zoom(Math.exp(-Math.max(-100,Math.min(100,e.deltaY))*.002),point(e));},{passive:false});
+  $('minimap').addEventListener('pointerdown',e=>e.stopPropagation());
+  $('minimap').addEventListener('click',e=>{if(!miniBounds)return;const r=$('mini').getBoundingClientRect(),b=miniBounds,scale=Math.min(r.width/b.w,r.height/b.h),left=(r.width-b.w*scale)/2,top=(r.height-b.h*scale)/2,x=b.x+(e.clientX-r.left-left)/scale,y=b.y+(e.clientY-r.top-top)/scale,c=canvas.getBoundingClientRect();view.x=c.width/2-x*view.z;view.y=c.height/2-y*view.z;updateView();});
+  $('flow').addEventListener('change',()=>setFlow($('flow').value));$('node-select').addEventListener('change',()=>selectNode($('node-select').value,{center:true}));$('wire-mode').addEventListener('change',()=>{state.wire=$('wire-mode').value;updateNodes();save();});
+  $('previous').addEventListener('click',()=>advance(-1));$('next').addEventListener('click',()=>advance(1));$('zoom-in').addEventListener('click',()=>zoom(1.18));$('zoom-out').addEventListener('click',()=>zoom(1/1.18));$('fit').addEventListener('click',()=>fit());$('center').addEventListener('click',()=>centerNode());$('reset').addEventListener('click',()=>{const prefix=state.flow+':';for(const key of Object.keys(state.offsets))if(key.startsWith(prefix))delete state.offsets[key];updateNodes();fit();save();});
+  for(const btn of document.querySelectorAll('[data-tab]'))btn.addEventListener('click',()=>{state.tab=btn.dataset.tab;renderDetails();$('detail-scroll').scrollTop=0;save();});
+  $('theme').addEventListener('click',()=>{state.theme=state.theme==='dark'?'light':'dark';applyTheme();save();});
+  $('fullscreen').addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch{}});
+  document.addEventListener('fullscreenchange',()=>{$('fullscreen').textContent=document.fullscreenElement?'Thoát toàn màn hình':'Toàn màn hình';setTimeout(()=>fit(),100);});
+  for(const name of ['plan','help'])$(name+'-open').addEventListener('click',()=>$(name+'-dialog').showModal());for(const b of document.querySelectorAll('[data-close]'))b.addEventListener('click',()=>$(b.dataset.close).close());for(const dialog of document.querySelectorAll('dialog'))dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
+  document.addEventListener('keydown',e=>{if(e.target.closest('input,select,textarea')||document.querySelector('dialog[open]'))return;if(e.key==='+'||e.key==='='){e.preventDefault();zoom(1.18);}else if(e.key==='-'){e.preventDefault();zoom(1/1.18);}else if(e.key==='0'){e.preventDefault();fit();}else if(e.key.toLowerCase()==='f'){e.preventDefault();centerNode();}});
+  for(const f of data.flows){const o=make('option','',f.label);o.value=f.id;$('flow').appendChild(o);}for(const g of data.groups){const og=make('optgroup');og.label=g.label;for(const n of data.nodes.filter(n=>n.group===g.id)){const o=make('option','',n.code+' · '+n.title);o.value=n.id;og.appendChild(o);}$('node-select').appendChild(og);const item=make('span','legend-item'),dot=make('span','dot');dot.style.setProperty('--group',`var(--${g.id})`);item.append(dot,document.createTextNode(g.label));$('legend').appendChild(item);}
+  for(const [index,stage]of data.roadmap.entries()){const sec=make('section','phase'),body=make('div'),links=make('div','phase-links');body.append(make('h3','',stage.title.replace(/^\d+\s*·\s*/,'')),make('p','',stage.work));const gate=make('p'),b=make('strong','','Xong khi: ');gate.append(b,document.createTextNode(stage.gate));body.append(gate);for(const id of stage.nodes){const n=byId.get(id),btn=make('button','',n.code+' '+n.mapTitle);btn.type='button';btn.addEventListener('click',()=>{$('plan-dialog').close();selectNode(id,{center:true});});links.appendChild(btn);}body.appendChild(links);sec.append(make('div','phase-index',String(index)),body);$('roadmap').appendChild(sec);}
+  if(!currentNodes().some(n=>n.id===state.selected)){state.flow='overview';state.wire='node';}
+  if(state.flow==='overview'&&state.wire==='step')state.wire='node';
+  applyTheme();buildGraph();renderStep();renderDetails();requestAnimationFrame(()=>{fit();initializing=false;});
+  let previousSize={w:0,h:0};new ResizeObserver(entries=>{const {width,height}=entries[0].contentRect;if(Math.abs(width-previousSize.w)<3&&Math.abs(height-previousSize.h)<3)return;previousSize={w:width,h:height};clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(!initializing)fit();},120);}).observe(canvas);
+  window.shopMapDebug=()=>({flow:state.flow,step:state.step,selected:state.selected,wire:state.wire,tab:state.tab,view:{...view},offsets:JSON.parse(JSON.stringify(state.offsets)),nodes:visible.map(n=>n.id),edges:[...wires.querySelectorAll('[data-edge]')].map(e=>e.dataset.edge)});
+})();
+</script>
+</body>
+</html>

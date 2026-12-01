@@ -1,0 +1,101 @@
+{
+  "contract": {
+    "baseUrl": "https://api.khommo.vn/api/partner/v1",
+    "auth": "Authorization: Bearer YOUR_TOKEN",
+    "endpoints": [
+      {
+        "method": "GET",
+        "path": "/me",
+        "key": "account"
+      },
+      {
+        "method": "GET",
+        "path": "/products",
+        "key": "products"
+      },
+      {
+        "method": "GET",
+        "path": "/products/:id",
+        "key": "product"
+      },
+      {
+        "method": "POST",
+        "path": "/orders",
+        "key": "createOrder"
+      },
+      {
+        "method": "GET",
+        "path": "/orders/:orderNo",
+        "key": "order"
+      },
+      {
+        "method": "GET",
+        "path": "/orders",
+        "key": "orders"
+      }
+    ]
+  },
+  "vi": {
+    "code": "vi",
+    "name": "Tiếng Việt",
+    "badge": "Tài liệu dành cho đối tác",
+    "title": "KhoMMO Partner API",
+    "subtitle": "Kết nối cửa hàng của bạn với hệ thống sản phẩm và đơn hàng của KhoMMO.",
+    "unchangedTitle": "Tương thích với client Việt hiện tại",
+    "unchangedText": "Endpoint, token và request paymentMode=VND giữ nguyên. API thêm lựa chọn USD và các trường quy đổi USD; các trường VND cũ không đổi. Request CREDIT cũ vẫn được nhận nhưng tự chuyển sang VND, không trừ ví credit.",
+    "language": "Language",
+    "toc": "Mục lục",
+    "copy": "Copy",
+    "copied": "Đã copy",
+    "baseUrl": "Base URL",
+    "authTitle": "Xác thực",
+    "authText": "Gửi header Bearer Token trong mọi request. Không đưa token vào URL, mã nguồn frontend công khai hoặc log.",
+    "tokenText": "Lấy token tại Bot Telegram → Kết nối API.",
+    "overviewTitle": "Tổng quan",
+    "overviewText": "Partner API cho phép lấy số dư, đồng bộ sản phẩm, đặt hàng và tra cứu đơn hàng bằng Bearer Token.",
+    "endpointsTitle": "Endpoint",
+    "endpointsText": "Các endpoint dưới đây là đúng theo Partner API đang chạy.",
+    "examplesTitle": "Ví dụ nhanh",
+    "errorsTitle": "Mã lỗi thường gặp",
+    "notesTitle": "Lưu ý",
+    "returns": "Trả về",
+    "request": "Request body",
+    "query": "Query parameters",
+    "account": "Thông tin tài khoản",
+    "products": "Danh sách sản phẩm",
+    "product": "Chi tiết sản phẩm",
+    "createOrder": "Đặt đơn",
+    "order": "Chi tiết đơn hàng",
+    "orders": "Lịch sử đơn hàng",
+    "accountText": "Trả về username, firstName, wallet.credit (trường cũ chỉ để đọc), wallet.vnd và wallet.usd quy đổi tham khảo từ số dư VND theo tỷ giá hiện tại; kèm usdVndRate.",
+    "productsText": "Trả về id, sku, name, description, giá VND và USD, availablePaymentModes, paymentMode, deliveryType, stock và inStock.",
+    "productText": "Trả về thông tin đầy đủ của sản phẩm, gồm giá VND/USD, tỷ giá, các phương thức có thể mua, stock và inStock.",
+    "createOrderText": "Tạo đơn bằng productId, quantity và paymentMode VND hoặc USD. Cả hai đều trừ ví VND; USD là số tiền hiển thị/quy đổi theo tỷ giá lưu lúc mua. Request CREDIT cũ được tự chuyển sang VND. Response trả paymentMode hiệu lực, requestedPaymentMode ban đầu và chargedCurrency=VND.",
+    "orderText": "Chỉ xem được đơn hàng thuộc tài khoản đang xác thực, kèm nội dung giao hàng nếu có và tổng VND/USD quy đổi theo tỷ giá đã lưu lúc tạo đơn.",
+    "ordersText": "Trả về danh sách đơn mới nhất trước cùng pagination. Đơn mới có totalUsd theo tỷ giá snapshot; đơn cũ chưa lưu tỷ giá trả totalUsd null.",
+    "productQuery": "products: page mặc định 1; limit mặc định 20, tối đa 500; search tìm theo tên hoặc SKU. Mỗi sản phẩm có priceUsd, usdVndRate và availablePaymentModes. Sản phẩm cần có giá VND dương; cấu hình paymentMode cũ CREDIT_ONLY không chặn mua bằng VND/USD.",
+    "orderQuery": "orders: page mặc định 1; limit mặc định 20, tối đa 50. Đơn mới lưu tỷ giá lúc mua để totalUsd không đổi; đơn cũ chưa có snapshot trả totalUsd null.",
+    "payment": "paymentMode nhận VND, USD hoặc CREDIT cũ. USD là đơn vị báo giá; API trừ số VND tương đương từ ví VND và trả totalUsd, totalVnd, chargedCurrency. CREDIT tự chuyển thành VND; response ghi paymentMode=VND, requestedPaymentMode=CREDIT. Client đang dùng VND không cần đổi request.",
+    "quantity": "quantity là số nguyên dương, mặc định 1 và không có giới hạn kinh doanh cố định; số lượng thực tế phụ thuộc tồn kho.",
+    "discount": "priceUsd được quy đổi từ priceVnd sau chiết khấu 5%. Các trường giá cũ vẫn được giữ nguyên.",
+    "stock": "availablePaymentModes rỗng nghĩa là sản phẩm chưa có giá VND dương để mua qua API; inStock vẫn là trạng thái tồn kho tại thời điểm kiểm tra.",
+    "errors": [
+      [
+        "401",
+        "Thiếu hoặc sai Bearer Token."
+      ],
+      [
+        "400",
+        "Body, tham số, số dư, phương thức thanh toán hoặc tồn kho không hợp lệ."
+      ],
+      [
+        "404",
+        "Không tìm thấy sản phẩm hoặc đơn hàng thuộc tài khoản."
+      ],
+      [
+        "502",
+        "Nhà cung cấp tạm thời không phản hồi hoặc đặt đơn thất bại; quy trình hoàn tiền hiện tại vẫn áp dụng."
+      ]
+    ]
+  }
+}

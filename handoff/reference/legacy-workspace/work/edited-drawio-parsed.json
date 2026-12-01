@@ -1,0 +1,524 @@
+{
+  "nodes": {
+    "mF1FTraeP2a9nhEmKylx-110": {
+      "id": "mF1FTraeP2a9nhEmKylx-110",
+      "text": "BACKEND XỬ LÝ\nĐồng bộ KhoMMO\nSản phẩm · giá nhập\ntồn tại lúc tra cứu",
+      "style": "rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=14;spacing=10;shadow=0;strokeWidth=1;fillColor=#2098c4;fontColor=#06161b;strokeColor=#b9d6de;",
+      "geometry": {
+        "x": 779.1304347826081,
+        "y": 854.8260869565211,
+        "width": 240.0,
+        "height": 150.0
+      }
+    },
+    "mF1FTraeP2a9nhEmKylx-111": {
+      "id": "mF1FTraeP2a9nhEmKylx-111",
+      "text": "BACKEND XỬ LÝ\nNhập sản phẩm tự làm\nWeb quản trị / Sheets\nAccount hoặc dịch vụ",
+      "style": "rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=14;spacing=10;shadow=0;strokeWidth=1;fillColor=#2098c4;fontColor=#06161b;strokeColor=#b9d6de;",
+      "geometry": {
+        "x": 1089.130434782608,
+        "y": 854.8260869565211,
+        "width": 240.0,
+        "height": 150.0
+      }
+    },
+    "mF1FTraeP2a9nhEmKylx-112": {
+      "id": "mF1FTraeP2a9nhEmKylx-112",
+      "text": "BACKEND XỬ LÝ\nDanh mục trong DB shop\nGiá bán · nguồn hàng\ncách giao · mã sản phẩm",
+      "style": "rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=14;spacing=10;shadow=0;strokeWidth=1;fillColor=#2098c4;fontColor=#06161b;strokeColor=#b9d6de;",
+      "geometry": {
+        "x": 1059.130434782608,
+        "y": 1074.826086956521,
+        "width": 240.0,
+        "height": 150.0
+      }
+    },
+    "mF1FTraeP2a9nhEmKylx-113": {
+      "id": "mF1FTraeP2a9nhEmKylx-113",
+      "text": "BACKEND XỬ LÝ\nTạo đơn của shop\nChốt giá + nguồn + cách giao\nMã duy nhất · chờ 5 phút",
+      "style": "rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=14;spacing=10;shadow=0;strokeWidth=1;fillColor=#2098c4;fontColor=#06161b;strokeColor=#b9d6de;",
+      "geometry": {
+        "x": 1389.130434782608,
+        "y": 1074.826086956521,
+        "width": 250.0,
+        "height": 170.0
+      }
+    },
+    "mF1FTraeP2a9nhEmKylx-114": {
+      "id": "mF1FTraeP2a9nhEmKylx-114",
+      "text": "BACKEND XỬ LÝ\nTạo ảnh QR MB\nSePay: vietqr.app/img\nSTK + số tiền + mã đơn",
+      "style": "rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=14;spacing=10;shadow=0;strokeWidth=1;fillColor=#2098c4;fontColor=#06161b;strokeColor=#b9d6de;",
+      "geometry": {
+        "x": 1739.130434782608,
+        "y": 1074.826086956521,
+        "width": 240.0,
+        "height": 170.0
+      }
+    },
+    "mF1FTraeP2a9nhEmKylx-115": {
+      "id": "mF1FTraeP2a9nhEmKylx-115",
+      "text": "KHÁCH THAO TÁC\nKhách vào shop\nBắt đầu chọn hàng",
+      "style": "rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=14;spacing=10;shadow=0;strokeWidth=1;fillColor=#48b83d;fontColor=#06161b;strokeColor=#b9d6de;",
+      "geometry": {
+        "x": 779.1304347826081,
+        "y": 1464.826086956521,
+        "width": 190.0,
+        "height": 120.0
+      }
+    },
+    "mF1FTraeP2a9nhEmKylx-116": {
+      "id": "mF1FTraeP2a9nhEmKylx-116",
+      "text": "GIAO DIỆN BOT\nMenu shop trên Telegram\nNhóm hàng · gói bán\ngiá · số lượng",
+      "style": "rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=14;spacing=10;shadow=0;strokeWidth=1;fillColor=#111314;fontColor=#eef1f2;strokeColor=#e9edef;",
+      "geometry": {
+        "x": 1059.130434782608,
+        "y": 1434.826086956521,
+        "width": 240.0,
+        "height": 180.0
+      }
+    },
+    "mF1FTraeP2a9nhEmKylx-117": {
+      "id": "mF1FTraeP2a9nhEmKylx-117",
+      "text": "KHÁCH THAO TÁC\nKhách chọn gói\nBấm thanh toán",
+      "style": "rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=14;spacing=10;shadow=0;strokeWidth=1;fillColor=#48b83d;fontColor=#06161b;strokeColor=#b9d6de;",
+      "geometry": {
+        "x": 1389.130434782608,
+        "y": 1464.826086956521,
+        "width": 210.0,
+        "height": 120.0
+      }
+    },
+    "mF1FTraeP2a9nhEmKylx-118": {
+      "id": "mF1FTraeP2a9nhEmKylx-118",
+      "text": "GIAO DIỆN BOT\nThông tin thanh toán\nẢnh QR MB\nsố tiền · mã đơn · thời hạn",
+      "style": "rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=14;spacing=10;shadow=0;strokeWidth=1;fillColor=#111314;fontColor=#eef1f2;strokeColor=#e9edef;",
+      "geometry": {
+        "x": 1739.130434782608,
+        "y": 1434.826086956521,
+        "width": 240.0,
+        "height": 180.0
+      }
+    },
+    "mF1FTraeP2a9nhEmKylx-119": {
+      "id": "mF1FTraeP2a9nhEmKylx-119",
+      "text": "KHÁCH THAO TÁC\nKhách quét QR\nXác nhận chuyển khoản",
+      "style": "rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=14;spacing=10;shadow=0;strokeWidth=1;fillColor=#48b83d;fontColor=#06161b;strokeColor=#b9d6de;",
+      "geometry": {
+        "x": 2069.130434782608,
+        "y": 1464.826086956521,
+        "width": 210.0,
+        "height": 120.0
+      }
+    },
+    "mF1FTraeP2a9nhEmKylx-120": {
+      "id": "mF1FTraeP2a9nhEmKylx-120",
+      "text": "BACKEND XỬ LÝ\nTài khoản MB của shop\nNhận tiền VND thật",
+      "style": "rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=14;spacing=10;shadow=0;strokeWidth=1;fillColor=#2098c4;fontColor=#06161b;strokeColor=#b9d6de;",
+      "geometry": {
+        "x": 2069.130434782608,
+        "y": 1774.826086956521,
+        "width": 210.0,
+        "height": 150.0
+      }
+    },
+    "mF1FTraeP2a9nhEmKylx-121": {
+      "id": "mF1FTraeP2a9nhEmKylx-121",
+      "text": "BACKEND XỬ LÝ\nSePay nhận giao dịch\nThông báo tiền vào\ngửi về backend shop",
+      "style": "rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=14;spacing=10;shadow=0;strokeWidth=1;fillColor=#2098c4;fontColor=#06161b;strokeColor=#b9d6de;",
+      "geometry": {
+        "x": 2399.130434782608,
+        "y": 1774.826086956521,
+        "width": 240.0,
+        "height": 150.0
+      }
+    },
+    "mF1FTraeP2a9nhEmKylx-122": {
+      "id": "mF1FTraeP2a9nhEmKylx-122",
+      "text": "BACKEND XỬ LÝ\nĐối chiếu thanh toán\nĐúng đơn · đúng tiền\nđúng hạn · đúng trạng thái",
+      "style": "rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=14;spacing=10;shadow=0;strokeWidth=1;fillColor=#2098c4;fontColor=#06161b;strokeColor=#b9d6de;",
+      "geometry": {
+        "x": 2399.130434782608,
+        "y": 1434.826086956521,
+        "width": 240.0,
+        "height": 180.0
+      }
+    },
+    "mF1FTraeP2a9nhEmKylx-123": {
+      "id": "mF1FTraeP2a9nhEmKylx-123",
+      "text": "BACKEND XỬ LÝ\nThanh toán cần kiểm tra\nThiếu / thừa / chưa rõ\nngoại lệ chưa có quy tắc",
+      "style": "rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=14;spacing=10;shadow=0;strokeWidth=1;fillColor=#2098c4;fontColor=#06161b;strokeColor=#b9d6de;",
+      "geometry": {
+        "x": 2399.130434782608,
+        "y": 2084.826086956521,
+        "width": 240.0,
+        "height": 160.0
+      }
+    },
+    "mF1FTraeP2a9nhEmKylx-124": {
+      "id": "mF1FTraeP2a9nhEmKylx-124",
+      "text": "BACKEND XỬ LÝ\nĐơn đã PAID\nChọn nguồn hàng\ntheo SKU đã chốt trong đơn",
+      "style": "rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=14;spacing=10;shadow=0;strokeWidth=1;fillColor=#2098c4;fontColor=#06161b;strokeColor=#b9d6de;",
+      "geometry": {
+        "x": 2799.130434782608,
+        "y": 1434.826086956521,
+        "width": 250.0,
+        "height": 180.0
+      }
+    },
+    "mF1FTraeP2a9nhEmKylx-125": {
+      "id": "mF1FTraeP2a9nhEmKylx-125",
+      "text": "BACKEND XỬ LÝ\n~80% · Nguồn KhoMMO\nPOST /orders\nChi từ ví VND của shop",
+      "style": "rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=14;spacing=10;shadow=0;strokeWidth=1;fillColor=#2098c4;fontColor=#06161b;strokeColor=#b9d6de;",
+      "geometry": {
+        "x": 2799.130434782608,
+        "y": 1054.826086956521,
+        "width": 250.0,
+        "height": 180.0
+      }
+    },
+    "mF1FTraeP2a9nhEmKylx-126": {
+      "id": "mF1FTraeP2a9nhEmKylx-126",
+      "text": "BACKEND XỬ LÝ\nTheo dõi đơn nguồn\nLưu orderNo\nlấy nội dung giao khi có",
+      "style": "rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=14;spacing=10;shadow=0;strokeWidth=1;fillColor=#2098c4;fontColor=#06161b;strokeColor=#b9d6de;",
+      "geometry": {
+        "x": 3189.130434782608,
+        "y": 1054.826086956521,
+        "width": 260.0,
+        "height": 180.0
+      }
+    },
+    "mF1FTraeP2a9nhEmKylx-127": {
+      "id": "mF1FTraeP2a9nhEmKylx-127",
+      "text": "BACKEND XỬ LÝ\nKết quả mua chưa rõ\nChờ xác minh\nkhông mua lại ngay",
+      "style": "rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=14;spacing=10;shadow=0;strokeWidth=1;fillColor=#2098c4;fontColor=#06161b;strokeColor=#b9d6de;",
+      "geometry": {
+        "x": 3569.130434782608,
+        "y": 1054.826086956521,
+        "width": 280.0,
+        "height": 180.0
+      }
+    },
+    "mF1FTraeP2a9nhEmKylx-128": {
+      "id": "mF1FTraeP2a9nhEmKylx-128",
+      "text": "BACKEND XỬ LÝ\n~20% · Tự sản xuất\nĐọc cách giao của SKU\nhàng sẵn hoặc dịch vụ",
+      "style": "rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=14;spacing=10;shadow=0;strokeWidth=1;fillColor=#2098c4;fontColor=#06161b;strokeColor=#b9d6de;",
+      "geometry": {
+        "x": 2799.130434782608,
+        "y": 1884.826086956521,
+        "width": 250.0,
+        "height": 160.0
+      }
+    },
+    "mF1FTraeP2a9nhEmKylx-129": {
+      "id": "mF1FTraeP2a9nhEmKylx-129",
+      "text": "BACKEND XỬ LÝ\nAccount / key có sẵn\nLấy đúng hàng đã giữ\ngán cố định cho đơn",
+      "style": "rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=14;spacing=10;shadow=0;strokeWidth=1;fillColor=#2098c4;fontColor=#06161b;strokeColor=#b9d6de;",
+      "geometry": {
+        "x": 3189.130434782608,
+        "y": 1774.826086956521,
+        "width": 260.0,
+        "height": 160.0
+      }
+    },
+    "mF1FTraeP2a9nhEmKylx-130": {
+      "id": "mF1FTraeP2a9nhEmKylx-130",
+      "text": "BACKEND XỬ LÝ\nDịch vụ cần nick khách\nBot hỏi sau thanh toán",
+      "style": "rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=14;spacing=10;shadow=0;strokeWidth=1;fillColor=#2098c4;fontColor=#06161b;strokeColor=#b9d6de;",
+      "geometry": {
+        "x": 3590.000434782608,
+        "y": 1299.9960869565211,
+        "width": 250.0,
+        "height": 150.0
+      }
+    },
+    "mF1FTraeP2a9nhEmKylx-131": {
+      "id": "mF1FTraeP2a9nhEmKylx-131",
+      "text": "KHÁCH THAO TÁC\nKhách gửi thông tin nick\nTheo mẫu của sản phẩm",
+      "style": "rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=14;spacing=10;shadow=0;strokeWidth=1;fillColor=#48b83d;fontColor=#06161b;strokeColor=#b9d6de;",
+      "geometry": {
+        "x": 4040.000434782608,
+        "y": 1299.9960869565211,
+        "width": 240.0,
+        "height": 150.0
+      }
+    },
+    "mF1FTraeP2a9nhEmKylx-132": {
+      "id": "mF1FTraeP2a9nhEmKylx-132",
+      "text": "BACKEND XỬ LÝ\nQuản trị xử lý dịch vụ\nNhận việc · thực hiện\nghi kết quả hoàn tất",
+      "style": "rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=14;spacing=10;shadow=0;strokeWidth=1;fillColor=#2098c4;fontColor=#06161b;strokeColor=#b9d6de;",
+      "geometry": {
+        "x": 4270.000434782608,
+        "y": 2389.996086956521,
+        "width": 280.0,
+        "height": 150.0
+      }
+    },
+    "mF1FTraeP2a9nhEmKylx-133": {
+      "id": "mF1FTraeP2a9nhEmKylx-133",
+      "text": "BACKEND XỬ LÝ\nLưu & giao kết quả\nBot gửi đúng đơn\ncho đúng khách",
+      "style": "rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=14;spacing=10;shadow=0;strokeWidth=1;fillColor=#2098c4;fontColor=#06161b;strokeColor=#b9d6de;",
+      "geometry": {
+        "x": 4040.000434782608,
+        "y": 1629.9960869565211,
+        "width": 240.0,
+        "height": 180.0
+      }
+    },
+    "mF1FTraeP2a9nhEmKylx-134": {
+      "id": "mF1FTraeP2a9nhEmKylx-134",
+      "text": "KHÁCH THAO TÁC\nKhách nhận kết quả\nNhận hàng / hoàn tất\nxem lại đơn",
+      "style": "rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=14;spacing=10;shadow=0;strokeWidth=1;fillColor=#48b83d;fontColor=#06161b;strokeColor=#b9d6de;",
+      "geometry": {
+        "x": 4370.000434782608,
+        "y": 1659.9960869565211,
+        "width": 210.0,
+        "height": 120.0
+      }
+    },
+    "mF1FTraeP2a9nhEmKylx-135": {
+      "id": "mF1FTraeP2a9nhEmKylx-135",
+      "text": "SHOP TELEGRAM · QR MB + NGUỒN KHOMMO",
+      "style": "text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#d9e2e8;fontSize=26;fontFamily=Helvetica;spacing=0;",
+      "geometry": {
+        "x": 779.1304347826081,
+        "y": 729.8260869565211,
+        "width": 2400.0,
+        "height": 40.0
+      }
+    },
+    "mF1FTraeP2a9nhEmKylx-136": {
+      "id": "mF1FTraeP2a9nhEmKylx-136",
+      "text": "■ Khách thao tác ■ Backend xử lý □ Giao diện bot",
+      "style": "text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#d9e2e8;fontSize=15;fontFamily=Helvetica;spacing=0;",
+      "geometry": {
+        "x": 779.1304347826081,
+        "y": 780.8260869565211,
+        "width": 1800.0,
+        "height": 30.0
+      }
+    },
+    "mF1FTraeP2a9nhEmKylx-137": {
+      "id": "mF1FTraeP2a9nhEmKylx-137",
+      "text": "Đề xuất: mua KhoMMO sau PAID · Tiền khách vào MB; mua nguồn chi ví VND đối tác riêng.\nKhoMMO chưa công bố giữ tồn nguồn 5 phút · Các nhánh chọn theo SKU/cách giao, không chạy tất cả.",
+      "style": "text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#d9e2e8;fontSize=14;fontFamily=Helvetica;spacing=0;",
+      "geometry": {
+        "x": 779.1304347826081,
+        "y": 2388.826086956521,
+        "width": 3110.0,
+        "height": 48.0
+      }
+    }
+  },
+  "edges": [
+    {
+      "id": "mF1FTraeP2a9nhEmKylx-81",
+      "text": "",
+      "style": "curved=1;curveGeometry=1;endArrow=classic;endFill=1;html=1;rounded=0;strokeWidth=1.6;fontSize=12;fontColor=#e9edef;labelBackgroundColor=#111314;strokeColor=#68b2d4;exitX=0.5;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;",
+      "source": "mF1FTraeP2a9nhEmKylx-110",
+      "target": "mF1FTraeP2a9nhEmKylx-112"
+    },
+    {
+      "id": "mF1FTraeP2a9nhEmKylx-82",
+      "text": "",
+      "style": "curved=1;curveGeometry=1;endArrow=classic;endFill=1;html=1;rounded=0;strokeWidth=1.6;fontSize=12;fontColor=#e9edef;labelBackgroundColor=#111314;strokeColor=#68b2d4;exitX=0.5;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;",
+      "source": "mF1FTraeP2a9nhEmKylx-111",
+      "target": "mF1FTraeP2a9nhEmKylx-112"
+    },
+    {
+      "id": "mF1FTraeP2a9nhEmKylx-83",
+      "text": "",
+      "style": "curved=1;curveGeometry=1;endArrow=classic;endFill=1;html=1;rounded=0;strokeWidth=1.6;fontSize=12;fontColor=#e9edef;labelBackgroundColor=#111314;strokeColor=#68b2d4;exitX=0.5;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;",
+      "source": "mF1FTraeP2a9nhEmKylx-112",
+      "target": "mF1FTraeP2a9nhEmKylx-116"
+    },
+    {
+      "id": "mF1FTraeP2a9nhEmKylx-84",
+      "text": "",
+      "style": "curved=1;curveGeometry=1;endArrow=classic;endFill=1;html=1;rounded=0;strokeWidth=1.6;fontSize=12;fontColor=#e9edef;labelBackgroundColor=#111314;strokeColor=#68b2d4;exitX=1;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;",
+      "source": "mF1FTraeP2a9nhEmKylx-112",
+      "target": "mF1FTraeP2a9nhEmKylx-113"
+    },
+    {
+      "id": "mF1FTraeP2a9nhEmKylx-85",
+      "text": "",
+      "style": "curved=1;curveGeometry=1;endArrow=classic;endFill=1;html=1;rounded=0;strokeWidth=1.6;fontSize=12;fontColor=#e9edef;labelBackgroundColor=#111314;strokeColor=#80cc75;exitX=1;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;",
+      "source": "mF1FTraeP2a9nhEmKylx-115",
+      "target": "mF1FTraeP2a9nhEmKylx-116"
+    },
+    {
+      "id": "mF1FTraeP2a9nhEmKylx-86",
+      "text": "",
+      "style": "curved=1;curveGeometry=1;endArrow=classic;endFill=1;html=1;rounded=0;strokeWidth=1.6;fontSize=12;fontColor=#e9edef;labelBackgroundColor=#111314;strokeColor=#80cc75;exitX=1;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;",
+      "source": "mF1FTraeP2a9nhEmKylx-116",
+      "target": "mF1FTraeP2a9nhEmKylx-117"
+    },
+    {
+      "id": "mF1FTraeP2a9nhEmKylx-87",
+      "text": "",
+      "style": "curved=1;curveGeometry=1;endArrow=classic;endFill=1;html=1;rounded=0;strokeWidth=1.6;fontSize=12;fontColor=#e9edef;labelBackgroundColor=#111314;strokeColor=#80cc75;exitX=0.5;exitY=0;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;entryPerimeter=0;",
+      "source": "mF1FTraeP2a9nhEmKylx-117",
+      "target": "mF1FTraeP2a9nhEmKylx-113"
+    },
+    {
+      "id": "mF1FTraeP2a9nhEmKylx-88",
+      "text": "",
+      "style": "curved=1;curveGeometry=1;endArrow=classic;endFill=1;html=1;rounded=0;strokeWidth=1.6;fontSize=12;fontColor=#e9edef;labelBackgroundColor=#111314;strokeColor=#80cc75;exitX=1;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;",
+      "source": "mF1FTraeP2a9nhEmKylx-117",
+      "target": "mF1FTraeP2a9nhEmKylx-118"
+    },
+    {
+      "id": "mF1FTraeP2a9nhEmKylx-89",
+      "text": "",
+      "style": "curved=1;curveGeometry=1;endArrow=classic;endFill=1;html=1;rounded=0;strokeWidth=1.6;fontSize=12;fontColor=#e9edef;labelBackgroundColor=#111314;strokeColor=#68b2d4;exitX=1;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;",
+      "source": "mF1FTraeP2a9nhEmKylx-113",
+      "target": "mF1FTraeP2a9nhEmKylx-114"
+    },
+    {
+      "id": "mF1FTraeP2a9nhEmKylx-90",
+      "text": "",
+      "style": "curved=1;curveGeometry=1;endArrow=classic;endFill=1;html=1;rounded=0;strokeWidth=1.6;fontSize=12;fontColor=#e9edef;labelBackgroundColor=#111314;strokeColor=#68b2d4;exitX=0.5;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;",
+      "source": "mF1FTraeP2a9nhEmKylx-114",
+      "target": "mF1FTraeP2a9nhEmKylx-118"
+    },
+    {
+      "id": "mF1FTraeP2a9nhEmKylx-91",
+      "text": "",
+      "style": "curved=1;curveGeometry=1;endArrow=classic;endFill=1;html=1;rounded=0;strokeWidth=1.6;fontSize=12;fontColor=#e9edef;labelBackgroundColor=#111314;strokeColor=#80cc75;exitX=1;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;",
+      "source": "mF1FTraeP2a9nhEmKylx-118",
+      "target": "mF1FTraeP2a9nhEmKylx-119"
+    },
+    {
+      "id": "mF1FTraeP2a9nhEmKylx-92",
+      "text": "",
+      "style": "curved=1;curveGeometry=1;endArrow=classic;endFill=1;html=1;rounded=0;strokeWidth=1.6;fontSize=12;fontColor=#e9edef;labelBackgroundColor=#111314;strokeColor=#80cc75;exitX=0.5;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;",
+      "source": "mF1FTraeP2a9nhEmKylx-119",
+      "target": "mF1FTraeP2a9nhEmKylx-120"
+    },
+    {
+      "id": "mF1FTraeP2a9nhEmKylx-93",
+      "text": "",
+      "style": "curved=1;curveGeometry=1;endArrow=classic;endFill=1;html=1;rounded=0;strokeWidth=1.6;fontSize=12;fontColor=#e9edef;labelBackgroundColor=#111314;strokeColor=#68b2d4;exitX=1;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;",
+      "source": "mF1FTraeP2a9nhEmKylx-120",
+      "target": "mF1FTraeP2a9nhEmKylx-121"
+    },
+    {
+      "id": "mF1FTraeP2a9nhEmKylx-94",
+      "text": "",
+      "style": "curved=1;curveGeometry=1;endArrow=classic;endFill=1;html=1;rounded=0;strokeWidth=1.6;fontSize=12;fontColor=#e9edef;labelBackgroundColor=#111314;strokeColor=#68b2d4;exitX=0.5;exitY=0;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;entryPerimeter=0;",
+      "source": "mF1FTraeP2a9nhEmKylx-121",
+      "target": "mF1FTraeP2a9nhEmKylx-122"
+    },
+    {
+      "id": "mF1FTraeP2a9nhEmKylx-95",
+      "text": "Khớp → PAID",
+      "style": "curved=1;curveGeometry=1;endArrow=classic;endFill=1;html=1;rounded=0;strokeWidth=1.6;fontSize=12;fontColor=#e9edef;labelBackgroundColor=#111314;strokeColor=#68b2d4;exitX=1;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;",
+      "source": "mF1FTraeP2a9nhEmKylx-122",
+      "target": "mF1FTraeP2a9nhEmKylx-124"
+    },
+    {
+      "id": "mF1FTraeP2a9nhEmKylx-96",
+      "text": "",
+      "style": "curved=1;curveGeometry=1;endArrow=classic;endFill=1;html=1;rounded=0;strokeWidth=1.6;fontSize=12;fontColor=#e9edef;labelBackgroundColor=#111314;strokeColor=#68b2d4;exitX=1;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;",
+      "source": "mF1FTraeP2a9nhEmKylx-122",
+      "target": "mF1FTraeP2a9nhEmKylx-123"
+    },
+    {
+      "id": "mF1FTraeP2a9nhEmKylx-97",
+      "text": "Nguồn KhoMMO",
+      "style": "curved=1;curveGeometry=1;endArrow=classic;endFill=1;html=1;rounded=0;strokeWidth=1.6;fontSize=12;fontColor=#e9edef;labelBackgroundColor=#111314;strokeColor=#68b2d4;exitX=0.5;exitY=0;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;entryPerimeter=0;",
+      "source": "mF1FTraeP2a9nhEmKylx-124",
+      "target": "mF1FTraeP2a9nhEmKylx-125"
+    },
+    {
+      "id": "mF1FTraeP2a9nhEmKylx-98",
+      "text": "",
+      "style": "curved=1;curveGeometry=1;endArrow=classic;endFill=1;html=1;rounded=0;strokeWidth=1.6;fontSize=12;fontColor=#e9edef;labelBackgroundColor=#111314;strokeColor=#68b2d4;exitX=1;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;",
+      "source": "mF1FTraeP2a9nhEmKylx-125",
+      "target": "mF1FTraeP2a9nhEmKylx-126"
+    },
+    {
+      "id": "mF1FTraeP2a9nhEmKylx-100",
+      "text": "Chưa rõ / chờ kiểm tra",
+      "style": "curved=1;curveGeometry=1;endArrow=classic;endFill=1;html=1;rounded=0;strokeWidth=1.6;fontSize=12;fontColor=#e9edef;labelBackgroundColor=#111314;strokeColor=#68b2d4;exitX=1;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;",
+      "source": "mF1FTraeP2a9nhEmKylx-126",
+      "target": "mF1FTraeP2a9nhEmKylx-127"
+    },
+    {
+      "id": "mF1FTraeP2a9nhEmKylx-101",
+      "text": "Mất phản hồi",
+      "style": "curved=1;curveGeometry=1;endArrow=classic;endFill=1;html=1;rounded=0;strokeWidth=1.6;fontSize=12;fontColor=#e9edef;labelBackgroundColor=#111314;strokeColor=#68b2d4;exitX=0.5;exitY=0;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;",
+      "source": "mF1FTraeP2a9nhEmKylx-125",
+      "target": "mF1FTraeP2a9nhEmKylx-127"
+    },
+    {
+      "id": "mF1FTraeP2a9nhEmKylx-102",
+      "text": "Nguồn tự làm",
+      "style": "curved=1;curveGeometry=1;endArrow=classic;endFill=1;html=1;rounded=0;strokeWidth=1.6;fontSize=12;fontColor=#e9edef;labelBackgroundColor=#111314;strokeColor=#68b2d4;exitX=0.5;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;",
+      "source": "mF1FTraeP2a9nhEmKylx-124",
+      "target": "mF1FTraeP2a9nhEmKylx-128"
+    },
+    {
+      "id": "mF1FTraeP2a9nhEmKylx-103",
+      "text": "Có hàng sẵn",
+      "style": "curved=1;curveGeometry=1;endArrow=classic;endFill=1;html=1;rounded=0;strokeWidth=1.6;fontSize=12;fontColor=#e9edef;labelBackgroundColor=#111314;strokeColor=#68b2d4;exitX=1;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;",
+      "source": "mF1FTraeP2a9nhEmKylx-128",
+      "target": "mF1FTraeP2a9nhEmKylx-129"
+    },
+    {
+      "id": "mF1FTraeP2a9nhEmKylx-108",
+      "text": "Đã hoàn tất",
+      "style": "curved=1;curveGeometry=1;endArrow=classic;endFill=1;html=1;rounded=0;strokeWidth=1.6;fontSize=12;fontColor=#e9edef;labelBackgroundColor=#111314;strokeColor=#68b2d4;exitX=0.5;exitY=0;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;entryPerimeter=0;",
+      "source": "mF1FTraeP2a9nhEmKylx-132",
+      "target": "mF1FTraeP2a9nhEmKylx-133"
+    },
+    {
+      "id": "mF1FTraeP2a9nhEmKylx-109",
+      "text": "",
+      "style": "curved=1;curveGeometry=1;endArrow=classic;endFill=1;html=1;rounded=0;strokeWidth=1.6;fontSize=12;fontColor=#e9edef;labelBackgroundColor=#111314;strokeColor=#68b2d4;exitX=1;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;",
+      "source": "mF1FTraeP2a9nhEmKylx-133",
+      "target": "mF1FTraeP2a9nhEmKylx-134"
+    },
+    {
+      "id": "mF1FTraeP2a9nhEmKylx-147",
+      "text": "",
+      "style": "endArrow=none;html=1;rounded=0;",
+      "source": null,
+      "target": null
+    },
+    {
+      "id": "mF1FTraeP2a9nhEmKylx-148",
+      "text": "",
+      "style": "endArrow=none;html=1;rounded=0;exitX=0.465;exitY=0.002;exitDx=0;exitDy=0;exitPerimeter=0;",
+      "source": "mF1FTraeP2a9nhEmKylx-129",
+      "target": null
+    },
+    {
+      "id": "mF1FTraeP2a9nhEmKylx-150",
+      "text": "",
+      "style": "endArrow=classic;html=1;rounded=0;fillColor=#1ba1e2;strokeColor=#006EAF;",
+      "source": null,
+      "target": null
+    },
+    {
+      "id": "mF1FTraeP2a9nhEmKylx-151",
+      "text": "",
+      "style": "endArrow=classic;html=1;rounded=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;fillColor=#1ba1e2;strokeColor=#006EAF;",
+      "source": "mF1FTraeP2a9nhEmKylx-130",
+      "target": "mF1FTraeP2a9nhEmKylx-131"
+    },
+    {
+      "id": "mF1FTraeP2a9nhEmKylx-152",
+      "text": "",
+      "style": "endArrow=classic;html=1;rounded=0;exitX=0.462;exitY=0.993;exitDx=0;exitDy=0;exitPerimeter=0;fillColor=#1ba1e2;strokeColor=#006EAF;",
+      "source": "mF1FTraeP2a9nhEmKylx-131",
+      "target": "mF1FTraeP2a9nhEmKylx-133"
+    },
+    {
+      "id": "mF1FTraeP2a9nhEmKylx-153",
+      "text": "",
+      "style": "endArrow=classic;html=1;rounded=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;fillColor=#1ba1e2;strokeColor=#006EAF;",
+      "source": null,
+      "target": "mF1FTraeP2a9nhEmKylx-133"
+    }
+  ]
+}

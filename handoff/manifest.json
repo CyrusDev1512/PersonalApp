@@ -1,0 +1,476 @@
+{
+  "handoffDate": "2026-10-23",
+  "project": "MMO shop",
+  "scope": "Reference copies only; not an application or a verbatim chat archive",
+  "referenceReverifiedLive": false,
+  "entries": [
+    {
+      "status": "copied-and-hash-verified",
+      "kind": "historical-design-artifact",
+      "sourcePath": "C:\\Users\\sepni\\OneDrive\\Desktop\\2026-10-17\\oc\\outputs\\Kien_truc_Shop_Telegram.md",
+      "relativePath": "handoff/reference/legacy-workspace/outputs/Kien_truc_Shop_Telegram.md",
+      "bytes": 63546,
+      "sha256": "6a03d78853284db9116ee60c21f2aa9e633fed83b2c86b08551e737810c22fa8",
+      "sourceLastWriteUtc": "2026-10-18T11:43:50.4503887Z"
+    },
+    {
+      "status": "copied-and-hash-verified",
+      "kind": "historical-design-artifact",
+      "sourcePath": "C:\\Users\\sepni\\OneDrive\\Desktop\\2026-10-17\\oc\\outputs\\Shop_Telegram_Interactive.html",
+      "relativePath": "handoff/reference/legacy-workspace/outputs/Shop_Telegram_Interactive.html",
+      "bytes": 133347,
+      "sha256": "38baf4d43e55c6226fd2d1a6a51e9b7a3ca92105a04339c5963a29f91fdf107b",
+      "sourceLastWriteUtc": "2026-10-18T11:44:26.0562643Z"
+    },
+    {
+      "status": "copied-and-hash-verified",
+      "kind": "historical-design-artifact",
+      "sourcePath": "C:\\Users\\sepni\\OneDrive\\Desktop\\2026-10-17\\oc\\outputs\\So_do_Shop_MB_KhoMMO.drawio",
+      "relativePath": "handoff/reference/legacy-workspace/outputs/So_do_Shop_MB_KhoMMO.drawio",
+      "bytes": 41208,
+      "sha256": "b94162c73492b4528b7e17a7459624e4e86bcc8216ceffc21bc9798dcb63c758",
+      "sourceLastWriteUtc": "2026-10-18T16:21:50.9241797Z"
+    },
+    {
+      "status": "copied-and-hash-verified",
+      "kind": "historical-design-artifact",
+      "sourcePath": "C:\\Users\\sepni\\OneDrive\\Desktop\\2026-10-17\\oc\\outputs\\So_do_Shop_MB_KhoMMO.html",
+      "relativePath": "handoff/reference/legacy-workspace/outputs/So_do_Shop_MB_KhoMMO.html",
+      "bytes": 52623,
+      "sha256": "8f8d34b38144ef0567a4688010ce019cb233e57ed870cb6c23a903c9062796e5",
+      "sourceLastWriteUtc": "2026-10-18T14:15:44.1666703Z"
+    },
+    {
+      "status": "copied-and-hash-verified",
+      "kind": "historical-design-artifact",
+      "sourcePath": "C:\\Users\\sepni\\OneDrive\\Desktop\\2026-10-17\\oc\\outputs\\So_do_Shop_MB_KhoMMO.png",
+      "relativePath": "handoff/reference/legacy-workspace/outputs/So_do_Shop_MB_KhoMMO.png",
+      "bytes": 215639,
+      "sha256": "f8e92c1552734e3b3809f0cb7a3f35c54a203c0ae80ee5ff6bb774116276eeec",
+      "sourceLastWriteUtc": "2026-10-18T14:15:19.6671332Z"
+    },
+    {
+      "status": "copied-and-hash-verified",
+      "kind": "historical-design-artifact",
+      "sourcePath": "C:\\Users\\sepni\\OneDrive\\Desktop\\2026-10-17\\oc\\outputs\\So_do_Shop_MB_KhoMMO.svg",
+      "relativePath": "handoff/reference/legacy-workspace/outputs/So_do_Shop_MB_KhoMMO.svg",
+      "bytes": 25443,
+      "sha256": "5f786a4fb224b02d36fe61b16873e0a606695d7e16fed620a2e138ed6546c263",
+      "sourceLastWriteUtc": "2026-10-18T14:15:18.7359410Z"
+    },
+    {
+      "status": "copied-and-hash-verified",
+      "kind": "historical-design-artifact",
+      "sourcePath": "C:\\Users\\sepni\\OneDrive\\Desktop\\2026-10-17\\oc\\outputs\\Thuyet_minh_so_do_he_thong.md",
+      "relativePath": "handoff/reference/legacy-workspace/outputs/Thuyet_minh_so_do_he_thong.md",
+      "bytes": 91523,
+      "sha256": "66c3a3e6203b6076b110c9e7f175724c0c04d3fa2bfe5e32c34c71109daf017a",
+      "sourceLastWriteUtc": "2026-10-18T11:44:25.4627942Z"
+    },
+    {
+      "status": "copied-and-hash-verified",
+      "kind": "historical-research-snapshot",
+      "sourcePath": "C:\\Users\\sepni\\OneDrive\\Desktop\\2026-10-17\\oc\\work\\architecture-data-research.md",
+      "relativePath": "handoff/reference/legacy-workspace/work/architecture-data-research.md",
+      "bytes": 18712,
+      "sha256": "768f2f1b7ad40f151139cb9526e03ff574b7c2ae3e0b7afa15ca488054ddc88c",
+      "sourceLastWriteUtc": "2026-10-17T09:37:42.9511450Z"
+    },
+    {
+      "status": "copied-and-hash-verified",
+      "kind": "historical-research-snapshot",
+      "sourcePath": "C:\\Users\\sepni\\OneDrive\\Desktop\\2026-10-17\\oc\\work\\architecture-payment-research.md",
+      "relativePath": "handoff/reference/legacy-workspace/work/architecture-payment-research.md",
+      "bytes": 17582,
+      "sha256": "d2c3fdb160889d6f98625c2ffe66183f6af9cca9676581da70d4bc18dc3bf51b",
+      "sourceLastWriteUtc": "2026-10-17T09:37:54.9690058Z"
+    },
+    {
+      "status": "copied-and-hash-verified",
+      "kind": "historical-research-snapshot",
+      "sourcePath": "C:\\Users\\sepni\\OneDrive\\Desktop\\2026-10-17\\oc\\work\\architecture-telegram-admin-research.md",
+      "relativePath": "handoff/reference/legacy-workspace/work/architecture-telegram-admin-research.md",
+      "bytes": 16562,
+      "sha256": "627a1eb406747465b35cd3b259b3d4f436e24283b93ff397c1ed6bf8d932cc5a",
+      "sourceLastWriteUtc": "2026-10-17T09:37:30.0652489Z"
+    },
+    {
+      "status": "copied-and-hash-verified",
+      "kind": "historical-tooling-needs-path-update",
+      "sourcePath": "C:\\Users\\sepni\\OneDrive\\Desktop\\2026-10-17\\oc\\work\\build-shop-explorer.py",
+      "relativePath": "handoff/reference/legacy-workspace/work/build-shop-explorer.py",
+      "bytes": 687,
+      "sha256": "b0d169cb93dbfe9551a61631f5eea8c8743795331b36b245d0c7467f258fbeb5",
+      "sourceLastWriteUtc": "2026-10-18T08:55:28.2403951Z"
+    },
+    {
+      "status": "copied-and-hash-verified",
+      "kind": "historical-tooling-needs-path-update",
+      "sourcePath": "C:\\Users\\sepni\\OneDrive\\Desktop\\2026-10-17\\oc\\work\\build-shop-map.py",
+      "relativePath": "handoff/reference/legacy-workspace/work/build-shop-map.py",
+      "bytes": 29126,
+      "sha256": "0ad4076fe8c0713c396f4a94906f03293bf234f455f7bc64b94be65c3563dcc0",
+      "sourceLastWriteUtc": "2026-10-18T11:44:24.6638223Z"
+    },
+    {
+      "status": "copied-and-hash-verified",
+      "kind": "historical-tooling-needs-path-update",
+      "sourcePath": "C:\\Users\\sepni\\OneDrive\\Desktop\\2026-10-17\\oc\\work\\build-shop-style.py",
+      "relativePath": "handoff/reference/legacy-workspace/work/build-shop-style.py",
+      "bytes": 20863,
+      "sha256": "99cdf469b356afff98283ca54ce6d0a11c056166951c719d685e1fdfcf37c0f1",
+      "sourceLastWriteUtc": "2026-10-18T14:15:43.6797223Z"
+    },
+    {
+      "status": "copied-and-hash-verified",
+      "kind": "historical-tooling-needs-path-update",
+      "sourcePath": "C:\\Users\\sepni\\OneDrive\\Desktop\\2026-10-17\\oc\\work\\check-shop-explorer.cjs",
+      "relativePath": "handoff/reference/legacy-workspace/work/check-shop-explorer.cjs",
+      "bytes": 7063,
+      "sha256": "c8d77bf0f0b493cd0db367ae5757f4431732180daec9023e9dac4e9bbeb36845",
+      "sourceLastWriteUtc": "2026-10-18T08:58:54.3015221Z"
+    },
+    {
+      "status": "copied-and-hash-verified",
+      "kind": "historical-tooling-needs-path-update",
+      "sourcePath": "C:\\Users\\sepni\\OneDrive\\Desktop\\2026-10-17\\oc\\work\\check-shop-map.cjs",
+      "relativePath": "handoff/reference/legacy-workspace/work/check-shop-map.cjs",
+      "bytes": 5101,
+      "sha256": "b10eaa1c027d3d1042599c994af034d66578dbfe72655b9e3be2db64ac722c4a",
+      "sourceLastWriteUtc": "2026-10-18T08:39:36.3611075Z"
+    },
+    {
+      "status": "copied-and-hash-verified",
+      "kind": "historical-tooling-needs-path-update",
+      "sourcePath": "C:\\Users\\sepni\\OneDrive\\Desktop\\2026-10-17\\oc\\work\\check-shop-style.cjs",
+      "relativePath": "handoff/reference/legacy-workspace/work/check-shop-style.cjs",
+      "bytes": 6715,
+      "sha256": "7ec9010042d49c6cf73a189b2746dfd60a59c89a9b9e164b022608d394384a31",
+      "sourceLastWriteUtc": "2026-10-18T14:13:26.4673291Z"
+    },
+    {
+      "status": "copied-and-hash-verified",
+      "kind": "historical-tooling-needs-path-update",
+      "sourcePath": "C:\\Users\\sepni\\OneDrive\\Desktop\\2026-10-17\\oc\\work\\compare-edited-drawio.py",
+      "relativePath": "handoff/reference/legacy-workspace/work/compare-edited-drawio.py",
+      "bytes": 4506,
+      "sha256": "f717ca09d05f94f2629cad583a284ea87e1ea4a638e0f3e9e17a4baed1b70202",
+      "sourceLastWriteUtc": "2026-10-18T16:35:10.1076071Z"
+    },
+    {
+      "status": "copied-and-hash-verified",
+      "kind": "derived-evidence-of-user-edit",
+      "sourcePath": "C:\\Users\\sepni\\OneDrive\\Desktop\\2026-10-17\\oc\\work\\edited-drawio-comparison.json",
+      "relativePath": "handoff/reference/legacy-workspace/work/edited-drawio-comparison.json",
+      "bytes": 13655,
+      "sha256": "7f64eca171c4c8e07d3f7bfeafc64b7d0e7ea6560675b08066a3b94257b9f4f1",
+      "sourceLastWriteUtc": "2026-10-18T16:46:43.0144633Z"
+    },
+    {
+      "status": "copied-and-hash-verified",
+      "kind": "derived-evidence-of-user-edit",
+      "sourcePath": "C:\\Users\\sepni\\OneDrive\\Desktop\\2026-10-17\\oc\\work\\edited-drawio-parsed.json",
+      "relativePath": "handoff/reference/legacy-workspace/work/edited-drawio-parsed.json",
+      "bytes": 27993,
+      "sha256": "b7bc331c11477da8dc8422f2ac97e138950e112ab1b1019302b34424cb26f210",
+      "sourceLastWriteUtc": "2026-10-18T16:46:43.0159673Z"
+    },
+    {
+      "status": "copied-and-hash-verified",
+      "kind": "historical-design-artifact",
+      "sourcePath": "C:\\Users\\sepni\\OneDrive\\Desktop\\2026-10-17\\oc\\work\\explorer-dark.png",
+      "relativePath": "handoff/reference/legacy-workspace/work/explorer-dark.png",
+      "bytes": 164338,
+      "sha256": "61feea69a12841b0c1942ed4c5a962fbf3225f41bc801e25f6e0d0fba2435676",
+      "sourceLastWriteUtc": "2026-10-18T08:59:00.4032119Z"
+    },
+    {
+      "status": "copied-and-hash-verified",
+      "kind": "historical-design-artifact",
+      "sourcePath": "C:\\Users\\sepni\\OneDrive\\Desktop\\2026-10-17\\oc\\work\\explorer-desktop.png",
+      "relativePath": "handoff/reference/legacy-workspace/work/explorer-desktop.png",
+      "bytes": 134940,
+      "sha256": "ebb15ca706673f56613880ebfe55d31dd7aa842eecb1abeab1e8a24de35abb69",
+      "sourceLastWriteUtc": "2026-10-18T08:58:58.7126275Z"
+    },
+    {
+      "status": "copied-and-hash-verified",
+      "kind": "historical-design-artifact",
+      "sourcePath": "C:\\Users\\sepni\\OneDrive\\Desktop\\2026-10-17\\oc\\work\\explorer-mobile.png",
+      "relativePath": "handoff/reference/legacy-workspace/work/explorer-mobile.png",
+      "bytes": 110869,
+      "sha256": "12da01c8355a9e3c9e7674582ae084cf937be12f5411b3a29fe9aedfa25e5a40",
+      "sourceLastWriteUtc": "2026-10-18T08:59:00.8159384Z"
+    },
+    {
+      "status": "copied-and-hash-verified",
+      "kind": "historical-diagram-qa-only",
+      "sourcePath": "C:\\Users\\sepni\\OneDrive\\Desktop\\2026-10-17\\oc\\work\\explorer-qa.json",
+      "relativePath": "handoff/reference/legacy-workspace/work/explorer-qa.json",
+      "bytes": 1581,
+      "sha256": "3dd7810b47759230f7bacc968d6bd5a5e101cec2a7a8c0c390217651610e35b0",
+      "sourceLastWriteUtc": "2026-10-18T08:59:01.1125279Z"
+    },
+    {
+      "status": "copied-and-hash-verified",
+      "kind": "historical-tooling-needs-path-update",
+      "sourcePath": "C:\\Users\\sepni\\OneDrive\\Desktop\\2026-10-17\\oc\\work\\export-shop-drawio.py",
+      "relativePath": "handoff/reference/legacy-workspace/work/export-shop-drawio.py",
+      "bytes": 7836,
+      "sha256": "5bad5dc26d3bea290b49312945e6ef118c1e9c7de5941248a3249632c625b3f5",
+      "sourceLastWriteUtc": "2026-10-18T16:21:50.3575442Z"
+    },
+    {
+      "status": "copied-and-hash-verified",
+      "kind": "historical-tooling-needs-path-update",
+      "sourcePath": "C:\\Users\\sepni\\OneDrive\\Desktop\\2026-10-17\\oc\\work\\inspect-shop-map.cjs",
+      "relativePath": "handoff/reference/legacy-workspace/work/inspect-shop-map.cjs",
+      "bytes": 1758,
+      "sha256": "a4909d3c02c32d4c593dba2f0872f8cf7d954892620c62752b6dd6fecf3c1876",
+      "sourceLastWriteUtc": "2026-10-18T08:37:40.7853985Z"
+    },
+    {
+      "status": "copied-and-hash-verified",
+      "kind": "historical-research-snapshot",
+      "sourcePath": "C:\\Users\\sepni\\OneDrive\\Desktop\\2026-10-17\\oc\\work\\khommo-partner-contract.json",
+      "relativePath": "handoff/reference/legacy-workspace/work/khommo-partner-contract.json",
+      "bytes": 5736,
+      "sha256": "9f500c778e0968b2b9689b9c14afeee05590a6bd5dc442a750f08d2d6d78b362",
+      "sourceLastWriteUtc": "2026-10-18T15:26:49.8727579Z"
+    },
+    {
+      "status": "copied-and-hash-verified",
+      "kind": "historical-research-snapshot",
+      "sourcePath": "C:\\Users\\sepni\\OneDrive\\Desktop\\2026-10-17\\oc\\work\\khommo-partner.html",
+      "relativePath": "handoff/reference/legacy-workspace/work/khommo-partner.html",
+      "bytes": 27272,
+      "sha256": "8eccb2dc29ae1198d74bb700e0c2bcbb0078f3538d321584b71947bff6f5b310",
+      "sourceLastWriteUtc": "2026-10-18T13:00:56.5715529Z"
+    },
+    {
+      "status": "copied-and-hash-verified",
+      "kind": "historical-research-snapshot",
+      "sourcePath": "C:\\Users\\sepni\\OneDrive\\Desktop\\2026-10-17\\oc\\work\\khommo-partner.txt",
+      "relativePath": "handoff/reference/legacy-workspace/work/khommo-partner.txt",
+      "bytes": 64,
+      "sha256": "2d3eeb06027df4d76248e76ee6fdfc723d2584f90374a23efdf13416183c69b3",
+      "sourceLastWriteUtc": "2026-10-18T12:57:29.1605293Z"
+    },
+    {
+      "status": "copied-and-hash-verified",
+      "kind": "historical-design-artifact",
+      "sourcePath": "C:\\Users\\sepni\\OneDrive\\Desktop\\2026-10-17\\oc\\work\\node-data-bot-admin.json",
+      "relativePath": "handoff/reference/legacy-workspace/work/node-data-bot-admin.json",
+      "bytes": 26465,
+      "sha256": "efe1761b00a4b2e46d676136f8e4bc2e8d044baa25da51e076ae853ee4f6500e",
+      "sourceLastWriteUtc": "2026-10-18T08:28:09.3406576Z"
+    },
+    {
+      "status": "copied-and-hash-verified",
+      "kind": "historical-design-artifact",
+      "sourcePath": "C:\\Users\\sepni\\OneDrive\\Desktop\\2026-10-17\\oc\\work\\node-data-inventory.json",
+      "relativePath": "handoff/reference/legacy-workspace/work/node-data-inventory.json",
+      "bytes": 19617,
+      "sha256": "4bcc56409c1764bf647d38008bb4b9d932580273be89ba1aef3161aafbb17ecd",
+      "sourceLastWriteUtc": "2026-10-18T08:27:12.8141665Z"
+    },
+    {
+      "status": "copied-and-hash-verified",
+      "kind": "historical-design-artifact",
+      "sourcePath": "C:\\Users\\sepni\\OneDrive\\Desktop\\2026-10-17\\oc\\work\\node-data-payments.json",
+      "relativePath": "handoff/reference/legacy-workspace/work/node-data-payments.json",
+      "bytes": 20187,
+      "sha256": "97fde793cabebc5f48a5a93f688bde62845fe1c348e6722ec388b0519de3f44f",
+      "sourceLastWriteUtc": "2026-10-18T11:43:50.4443861Z"
+    },
+    {
+      "status": "copied-and-hash-verified",
+      "kind": "historical-design-artifact",
+      "sourcePath": "C:\\Users\\sepni\\OneDrive\\Desktop\\2026-10-17\\oc\\work\\shop-explorer-template.html",
+      "relativePath": "handoff/reference/legacy-workspace/work/shop-explorer-template.html",
+      "bytes": 41768,
+      "sha256": "68e9a4fb6c2c9b43d3fbee80f8632cb7903cd6b3e21c42af0c8b68b126324c1d",
+      "sourceLastWriteUtc": "2026-10-18T08:59:22.3623701Z"
+    },
+    {
+      "status": "copied-and-hash-verified",
+      "kind": "historical-design-artifact",
+      "sourcePath": "C:\\Users\\sepni\\OneDrive\\Desktop\\2026-10-17\\oc\\work\\shop-map-data.json",
+      "relativePath": "handoff/reference/legacy-workspace/work/shop-map-data.json",
+      "bytes": 120603,
+      "sha256": "f451d6837eaf95487bd08d814065135284c0b1eeec21aca8a747f23de74a4d3f",
+      "sourceLastWriteUtc": "2026-10-18T11:44:25.4597778Z"
+    },
+    {
+      "status": "copied-and-hash-verified",
+      "kind": "historical-design-artifact",
+      "sourcePath": "C:\\Users\\sepni\\OneDrive\\Desktop\\2026-10-17\\oc\\work\\shop-map-desktop.png",
+      "relativePath": "handoff/reference/legacy-workspace/work/shop-map-desktop.png",
+      "bytes": 13328,
+      "sha256": "2e7fc6c1d38c23f6fc26d1c2b663f06808e12a160e0ee34a531a7bbabfe7c3dd",
+      "sourceLastWriteUtc": "2026-10-18T08:39:47.7638165Z"
+    },
+    {
+      "status": "copied-and-hash-verified",
+      "kind": "historical-design-artifact",
+      "sourcePath": "C:\\Users\\sepni\\OneDrive\\Desktop\\2026-10-17\\oc\\work\\shop-map-graph.png",
+      "relativePath": "handoff/reference/legacy-workspace/work/shop-map-graph.png",
+      "bytes": 123353,
+      "sha256": "f0d7b132ecf0c67e1660b8b7d8d2fc095f55a29633143848f6d4b30e28a544bb",
+      "sourceLastWriteUtc": "2026-10-18T08:39:46.5249618Z"
+    },
+    {
+      "status": "copied-and-hash-verified",
+      "kind": "historical-design-artifact",
+      "sourcePath": "C:\\Users\\sepni\\OneDrive\\Desktop\\2026-10-17\\oc\\work\\shop-map-mobile-graph.png",
+      "relativePath": "handoff/reference/legacy-workspace/work/shop-map-mobile-graph.png",
+      "bytes": 38038,
+      "sha256": "4c1cd9701a22084ebfdee9cc30b6bc69a74d4bb04b77d8fafb00c2458fd52b3a",
+      "sourceLastWriteUtc": "2026-10-18T08:39:47.2120966Z"
+    },
+    {
+      "status": "copied-and-hash-verified",
+      "kind": "historical-design-artifact",
+      "sourcePath": "C:\\Users\\sepni\\OneDrive\\Desktop\\2026-10-17\\oc\\work\\shop-map-mobile.png",
+      "relativePath": "handoff/reference/legacy-workspace/work/shop-map-mobile.png",
+      "bytes": 69202,
+      "sha256": "d5b5c7e0ed5afe480a1baaef5c9752c23b029b610fed6515fe722ca538568848",
+      "sourceLastWriteUtc": "2026-10-18T08:39:48.2147573Z"
+    },
+    {
+      "status": "copied-and-hash-verified",
+      "kind": "historical-design-artifact",
+      "sourcePath": "C:\\Users\\sepni\\OneDrive\\Desktop\\2026-10-17\\oc\\work\\shop-map-payment-step.png",
+      "relativePath": "handoff/reference/legacy-workspace/work/shop-map-payment-step.png",
+      "bytes": 53373,
+      "sha256": "fd924e8d3ed5970971b94da66cdbc4ede07b099a507c05db09bef4ba1a5dba5d",
+      "sourceLastWriteUtc": "2026-10-18T08:39:47.0902946Z"
+    },
+    {
+      "status": "copied-and-hash-verified",
+      "kind": "historical-diagram-qa-only",
+      "sourcePath": "C:\\Users\\sepni\\OneDrive\\Desktop\\2026-10-17\\oc\\work\\shop-map-qa.json",
+      "relativePath": "handoff/reference/legacy-workspace/work/shop-map-qa.json",
+      "bytes": 1624,
+      "sha256": "71aa4920e58eea28e4a8845b349504cb465c98bac26e372b6dc28dbd90ed14ef",
+      "sourceLastWriteUtc": "2026-10-18T08:39:48.3132844Z"
+    },
+    {
+      "status": "copied-and-hash-verified",
+      "kind": "historical-design-artifact",
+      "sourcePath": "C:\\Users\\sepni\\OneDrive\\Desktop\\2026-10-17\\oc\\work\\shop-map-top.png",
+      "relativePath": "handoff/reference/legacy-workspace/work/shop-map-top.png",
+      "bytes": 121579,
+      "sha256": "654f299b664694427506a14a381ef85c9ad023cfdee68a1b29d861188f2f34c3",
+      "sourceLastWriteUtc": "2026-10-18T08:39:46.3455527Z"
+    },
+    {
+      "status": "copied-and-hash-verified",
+      "kind": "historical-design-artifact",
+      "sourcePath": "C:\\Users\\sepni\\OneDrive\\Desktop\\2026-10-17\\oc\\work\\shop-style-buy.png",
+      "relativePath": "handoff/reference/legacy-workspace/work/shop-style-buy.png",
+      "bytes": 148985,
+      "sha256": "152072512b254524c22b6832bf68383820c76fc0003defa7fd832fefa7e61a0d",
+      "sourceLastWriteUtc": "2026-10-18T14:15:17.9789578Z"
+    },
+    {
+      "status": "copied-and-hash-verified",
+      "kind": "historical-design-artifact",
+      "sourcePath": "C:\\Users\\sepni\\OneDrive\\Desktop\\2026-10-17\\oc\\work\\shop-style-data.json",
+      "relativePath": "handoff/reference/legacy-workspace/work/shop-style-data.json",
+      "bytes": 30870,
+      "sha256": "156ecbe4465d4f763d3f21303c5d5dbb6b87702482e4289577bb2d4e6f6f32cf",
+      "sourceLastWriteUtc": "2026-10-18T14:15:44.1676675Z"
+    },
+    {
+      "status": "copied-and-hash-verified",
+      "kind": "historical-diagram-qa-only",
+      "sourcePath": "C:\\Users\\sepni\\OneDrive\\Desktop\\2026-10-17\\oc\\work\\shop-style-qa.json",
+      "relativePath": "handoff/reference/legacy-workspace/work/shop-style-qa.json",
+      "bytes": 934,
+      "sha256": "ed77c0411dbd0785f12d4cb9f35c30887655b0fb2a97efab7425b3ca606a1f6d",
+      "sourceLastWriteUtc": "2026-10-18T14:15:19.2597810Z"
+    },
+    {
+      "status": "copied-and-hash-verified",
+      "kind": "historical-design-artifact",
+      "sourcePath": "C:\\Users\\sepni\\OneDrive\\Desktop\\2026-10-17\\oc\\work\\shop-style-supply.png",
+      "relativePath": "handoff/reference/legacy-workspace/work/shop-style-supply.png",
+      "bytes": 129981,
+      "sha256": "94849652e1dfb712947322b79de6a87241209d38feeb3a4e96635790175f3540",
+      "sourceLastWriteUtc": "2026-10-18T14:15:18.2503567Z"
+    },
+    {
+      "status": "copied-and-hash-verified",
+      "kind": "historical-design-artifact",
+      "sourcePath": "C:\\Users\\sepni\\OneDrive\\Desktop\\2026-10-17\\oc\\work\\shop-style-template.html",
+      "relativePath": "handoff/reference/legacy-workspace/work/shop-style-template.html",
+      "bytes": 29400,
+      "sha256": "1cf1042efe282f68280ffee1876b83f95c825cd270cdec17ca417149dd4275ed",
+      "sourceLastWriteUtc": "2026-10-18T14:14:43.5992959Z"
+    },
+    {
+      "status": "copied-and-hash-verified",
+      "kind": "historical-design-artifact",
+      "sourcePath": "C:\\Users\\sepni\\OneDrive\\Desktop\\2026-10-17\\oc\\work\\shop-system-map-preview.html",
+      "relativePath": "handoff/reference/legacy-workspace/work/shop-system-map-preview.html",
+      "bytes": 226202,
+      "sha256": "9242b9a2e0f6c87e52674ae8c079687abf7144143860da3d3d57b78b59b2535e",
+      "sourceLastWriteUtc": "2026-10-18T08:39:36.9350907Z"
+    },
+    {
+      "status": "copied-and-hash-verified",
+      "kind": "original-user-brief",
+      "sourcePath": "D:\\Download\\Brief_Shop_Telegram.txt",
+      "relativePath": "handoff/reference/user/Brief_Shop_Telegram.txt",
+      "bytes": 7982,
+      "sha256": "f37edd5a670cf1adee699abdb6eb54b23bbdef9b9efd933020cdd2c108cd4bf8",
+      "sourceLastWriteUtc": "2026-10-17T03:38:53.7148398Z"
+    },
+    {
+      "status": "copied-and-hash-verified",
+      "kind": "original-user-style-sample",
+      "sourcePath": "D:\\Download\\Biểu đồ không có tiêu đề.drawio",
+      "relativePath": "handoff/reference/user/User_style_sample.drawio",
+      "bytes": 9860,
+      "sha256": "bfbbead91ae7312727157991def9517e7a93ad617f27e787c1546de6fc283af8",
+      "sourceLastWriteUtc": "2026-10-18T16:18:21.8473815Z"
+    },
+    {
+      "status": "missing-at-original-path",
+      "kind": "latest-user-edit-missing",
+      "sourcePath": "D:\\Download\\Biểu đồ không có tiêu đề (1).drawio",
+      "relativePath": null,
+      "bytes": null,
+      "sha256": null,
+      "note": "Not included; never substitute an older file as this source."
+    },
+    {
+      "status": "copied-and-hash-verified",
+      "kind": "user-screenshot",
+      "sourcePath": "C:\\Users\\sepni\\AppData\\Local\\Temp\\codex-clipboard-6079c2a1-59ef-4232-8fd6-a6be2cfdf883.png",
+      "relativePath": "handoff/reference/user/QR_node_question.png",
+      "bytes": 107712,
+      "sha256": "c51fca5a0c8b98d9a8e1775b6e9c078ac9b719f4a28d0d49cb6bcef54c2666ea",
+      "sourceLastWriteUtc": "2026-10-18T11:41:05.7566154Z"
+    },
+    {
+      "status": "copied-and-hash-verified",
+      "kind": "user-screenshot",
+      "sourcePath": "C:\\Users\\sepni\\AppData\\Local\\Temp\\codex-clipboard-7deb996d-e1a0-4eaf-bab0-5235cc12eb65.png",
+      "relativePath": "handoff/reference/user/Original_customer_backend_map.png",
+      "bytes": 104535,
+      "sha256": "c6fee5fd7a2d9b91a7ff2b012c1ccbe0f8049b763f6acfe9c91b3c388b0e7f8d",
+      "sourceLastWriteUtc": "2026-10-18T12:21:19.8330403Z"
+    },
+    {
+      "status": "copied-and-hash-verified",
+      "kind": "user-screenshot",
+      "sourcePath": "C:\\Users\\sepni\\AppData\\Local\\Temp\\codex-clipboard-87ed249c-704d-4303-9b8a-b07eda56ee74.png",
+      "relativePath": "handoff/reference/user/Fulfillment_nodes_question.png",
+      "bytes": 140585,
+      "sha256": "e6ac0c469f1ea5a1bc81696eb8861607671b10f645387710d05ec1fc99a73a57",
+      "sourceLastWriteUtc": "2026-10-18T15:24:45.4204466Z"
+    }
+  ]
+}

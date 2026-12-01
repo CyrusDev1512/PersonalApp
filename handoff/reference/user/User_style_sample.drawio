@@ -1,0 +1,111 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Trang-1" id="ojiLE0crMI9nOWaUqHzc">
+    <mxGraphModel dx="1712" dy="948" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1654" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="mF1FTraeP2a9nhEmKylx-1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Menu shop ở trong menu chính trên tele&lt;br&gt;(t kh biết tele có cái kiểu mini web kh, nma nếu kh có thì mình sẽ phải cho bot xác nhận khách muốn mua hàng gì qua kiểu bot gợi ý các gói -&amp;gt; cho khách chọn)" vertex="1">
+          <mxGeometry height="140" width="240" x="280" y="560" as="geometry" />
+        </mxCell>
+        <mxCell id="mF1FTraeP2a9nhEmKylx-2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1ba1e2;fontColor=#ffffff;strokeColor=#006EAF;" value="lấy thông tin về sản phẩm ở db, như 1 trang web bth bán sản phẩm" vertex="1">
+          <mxGeometry height="60" width="120" x="340" y="400" as="geometry" />
+        </mxCell>
+        <mxCell id="mF1FTraeP2a9nhEmKylx-3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#008a00;fontColor=#ffffff;strokeColor=#005700;" value="khách vào menu shop chọn hàng&amp;nbsp;" vertex="1">
+          <mxGeometry height="50" width="130" x="70" y="730" as="geometry" />
+        </mxCell>
+        <mxCell id="mF1FTraeP2a9nhEmKylx-5" edge="1" parent="1" source="mF1FTraeP2a9nhEmKylx-3" style="curved=1;curveGeometry=1;endArrow=classic;html=1;rounded=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;fillColor=#008a00;strokeColor=#005700;" target="mF1FTraeP2a9nhEmKylx-1" value="">
+          <mxGeometry height="50" relative="1" width="50" x="-0.4186" as="geometry">
+            <Array as="points">
+              <mxPoint x="250" y="760" />
+              <mxPoint x="200" y="710" />
+            </Array>
+            <mxPoint x="200" y="760" as="sourcePoint" />
+            <mxPoint x="250" y="710" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="mF1FTraeP2a9nhEmKylx-6" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#008a00;fontColor=#ffffff;strokeColor=#005700;" value="khách đã chọn đc hàng và bấm thanh toán" vertex="1">
+          <mxGeometry height="60" width="120" x="620" y="610" as="geometry" />
+        </mxCell>
+        <mxCell id="mF1FTraeP2a9nhEmKylx-8" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#008a00;fontColor=#ffffff;strokeColor=#005700;" value="cửa sổ thanh toán" vertex="1">
+          <mxGeometry height="60" width="120" x="840" y="620" as="geometry" />
+        </mxCell>
+        <mxCell id="mF1FTraeP2a9nhEmKylx-9" edge="1" parent="1" source="mF1FTraeP2a9nhEmKylx-1" style="curved=1;curveGeometry=1;endArrow=classic;html=1;rounded=0;exitX=1.007;exitY=0.579;exitDx=0;exitDy=0;exitPerimeter=0;fillColor=#008a00;strokeColor=#005700;" target="mF1FTraeP2a9nhEmKylx-6" value="">
+          <mxGeometry height="50" relative="1" width="50" x="-0.0579" as="geometry">
+            <Array as="points">
+              <mxPoint x="590" y="640" />
+              <mxPoint x="540" y="640" />
+            </Array>
+            <mxPoint x="540" y="690" as="sourcePoint" />
+            <mxPoint x="590" y="640" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="mF1FTraeP2a9nhEmKylx-10" edge="1" parent="1" source="mF1FTraeP2a9nhEmKylx-6" style="curved=1;curveGeometry=1;endArrow=classic;html=1;rounded=0;entryX=0.016;entryY=0.428;entryDx=0;entryDy=0;entryPerimeter=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;fillColor=#008a00;strokeColor=#005700;" target="mF1FTraeP2a9nhEmKylx-8" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <Array as="points">
+              <mxPoint x="790" y="650" />
+            </Array>
+            <mxPoint x="600" y="880" as="sourcePoint" />
+            <mxPoint x="410" y="640" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="mF1FTraeP2a9nhEmKylx-11" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1ba1e2;fontColor=#ffffff;strokeColor=#006EAF;" value="mã QR đc generate dựa trên số tiền sản phẩm + mã đơn hàng" vertex="1">
+          <mxGeometry height="60" width="120" x="700" y="420" as="geometry" />
+        </mxCell>
+        <mxCell id="mF1FTraeP2a9nhEmKylx-12" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1ba1e2;fontColor=#ffffff;strokeColor=#006EAF;" value="mã đơn hàng đc generate dựa trên mã hàng + số thứ tự đơn hàng&lt;br&gt;VD: GPT2091&lt;br&gt;Và ở đây phải có 1 cơ chế cross double check và mã đơn hàng chỉ tồn tại trong 5p để mình phải tính tới trường hợp khách hàng cố tình đổi ND chuyển khoản để brute force vào hệ thống nhằm trục lợi (t chưa nghĩ ra đc khách hàng sẽ làm thế nào nma t nghĩ là nếu kh quản lí tốt thì sẽ có cách để khách hàng làm vậy" vertex="1">
+          <mxGeometry height="150" width="310" x="540" y="210" as="geometry" />
+        </mxCell>
+        <mxCell id="mF1FTraeP2a9nhEmKylx-14" edge="1" parent="1" source="mF1FTraeP2a9nhEmKylx-2" style="endArrow=classic;html=1;rounded=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;fillColor=#1ba1e2;strokeColor=#006EAF;" target="mF1FTraeP2a9nhEmKylx-1" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="810" y="580" as="sourcePoint" />
+            <mxPoint x="860" y="530" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="mF1FTraeP2a9nhEmKylx-15" edge="1" parent="1" source="mF1FTraeP2a9nhEmKylx-2" style="endArrow=classic;html=1;rounded=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;fillColor=#1ba1e2;strokeColor=#006EAF;" target="mF1FTraeP2a9nhEmKylx-12" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="810" y="580" as="sourcePoint" />
+            <mxPoint x="860" y="530" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="mF1FTraeP2a9nhEmKylx-16" edge="1" parent="1" source="mF1FTraeP2a9nhEmKylx-12" style="endArrow=classic;html=1;rounded=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;fillColor=#1ba1e2;strokeColor=#006EAF;" target="mF1FTraeP2a9nhEmKylx-11" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="810" y="580" as="sourcePoint" />
+            <mxPoint x="860" y="530" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="mF1FTraeP2a9nhEmKylx-17" edge="1" parent="1" source="mF1FTraeP2a9nhEmKylx-11" style="endArrow=classic;html=1;rounded=0;exitX=0.75;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;fillColor=#1ba1e2;strokeColor=#006EAF;" target="mF1FTraeP2a9nhEmKylx-8" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="810" y="580" as="sourcePoint" />
+            <mxPoint x="860" y="530" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="mF1FTraeP2a9nhEmKylx-18" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#008a00;fontColor=#ffffff;strokeColor=#005700;" value="khách hàng thanh toán" vertex="1">
+          <mxGeometry height="60" width="120" x="1070" y="620" as="geometry" />
+        </mxCell>
+        <mxCell id="mF1FTraeP2a9nhEmKylx-19" edge="1" parent="1" source="mF1FTraeP2a9nhEmKylx-8" style="endArrow=classic;html=1;rounded=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;fillColor=#008a00;strokeColor=#005700;" target="mF1FTraeP2a9nhEmKylx-18" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="810" y="580" as="sourcePoint" />
+            <mxPoint x="860" y="530" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="mF1FTraeP2a9nhEmKylx-20" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1ba1e2;fontColor=#ffffff;strokeColor=#006EAF;" value="hệ thống check xem đã thanh toán thành công chưa" vertex="1">
+          <mxGeometry height="60" width="120" x="1270" y="620" as="geometry" />
+        </mxCell>
+        <mxCell id="mF1FTraeP2a9nhEmKylx-21" edge="1" parent="1" source="mF1FTraeP2a9nhEmKylx-18" style="endArrow=classic;html=1;rounded=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;fillColor=#1ba1e2;strokeColor=#006EAF;" target="mF1FTraeP2a9nhEmKylx-20" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="810" y="580" as="sourcePoint" />
+            <mxPoint x="860" y="530" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="mF1FTraeP2a9nhEmKylx-22" edge="1" parent="1" source="mF1FTraeP2a9nhEmKylx-20" style="endArrow=classic;html=1;rounded=0;fillColor=#1ba1e2;strokeColor=#006EAF;" target="mF1FTraeP2a9nhEmKylx-23" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="980" y="580" as="sourcePoint" />
+            <mxPoint x="1560" y="630" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="mF1FTraeP2a9nhEmKylx-23" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="tự động chuyển sang trang thông tin sản phẩm nếu khách hàng đã thanh toán thành công" vertex="1">
+          <mxGeometry height="100" width="120" x="1500" y="600" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

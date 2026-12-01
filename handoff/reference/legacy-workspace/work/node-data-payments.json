@@ -1,0 +1,360 @@
+{
+  "nodes": [
+    {
+      "id": "mb-bank",
+      "title": "Tài khoản MB của shop",
+      "purpose": "Nhận tiền khách chuyển vào tài khoản MB và là nơi phát sinh giao dịch ngân hàng thực tế.",
+      "inputs": [
+        "Khách xác nhận chuyển khoản trong app ngân hàng.",
+        "Thông tin nhận tiền: tài khoản MB, số tiền VND và nội dung là mã đơn."
+      ],
+      "steps": [
+        "Khách quét QR rồi kiểm tra người nhận, số tiền và nội dung trước khi xác nhận.",
+        "Ngân hàng thực hiện chuyển tiền; shop chỉ coi là đã nhận khi có chứng từ giao dịch hợp lệ.",
+        "Thông tin tiền vào được chuyển qua dịch vụ kết nối để hệ thống shop đối chiếu."
+      ],
+      "outputs": [
+        "Khoản tiền thực nhận trong tài khoản MB của shop.",
+        "Dữ liệu giao dịch gồm tài khoản nhận, số tiền, nội dung và thời điểm ngân hàng."
+      ],
+      "stores": [
+        "Ngân hàng MB lưu lịch sử giao dịch và số dư ngân hàng.",
+        "Hệ thống shop lưu bản ghi/bằng chứng nhận được để đối soát; không giữ mật khẩu app MB hoặc OTP."
+      ],
+      "risks": [
+        {
+          "risk": "Khách nói đã chuyển hoặc gửi ảnh nhưng tiền chưa được xác nhận.",
+          "control": "Dùng dữ liệu giao dịch đã xác thực; chưa giao hàng chỉ từ nút bấm hay ảnh chụp."
+        },
+        {
+          "risk": "Tiền đã vào MB nhưng thông tin về shop đến chậm.",
+          "control": "Lưu giờ ngân hàng riêng với giờ nhận thông báo; đối soát và đưa tình huống chưa chốt vào REVIEW."
+        }
+      ],
+      "sources": [
+        {
+          "title": "SePay: kết nối tài khoản MB cá nhân và doanh nghiệp",
+          "url": "https://docs.sepay.vn/ket-noi-mb-api.html"
+        },
+        {
+          "title": "SePay: lịch sử trạng thái đồng bộ ngân hàng",
+          "url": "https://sepay.vn/status"
+        }
+      ]
+    },
+    {
+      "id": "connector",
+      "title": "Kết nối nhận giao dịch",
+      "purpose": "Chuyển thông tin giao dịch MB về shop tự động, với SePay là dịch vụ đang được đề xuất và chưa chốt.",
+      "inputs": [
+        "Tài khoản MB do chủ shop tự liên kết trên cổng dịch vụ chính thức.",
+        "Giao dịch ngân hàng mới và cấu hình địa chỉ nhận thông báo của shop."
+      ],
+      "steps": [
+        "Chủ tài khoản hoàn tất bước liên kết; hệ thống shop giữ cấu hình và khóa tích hợp cần thiết.",
+        "Dịch vụ nhận dữ liệu giao dịch từ MB.",
+        "Dịch vụ gửi thông báo có xác thực tới máy chủ shop; tiền vẫn nằm trong MB.",
+        "Nếu bật gửi lại và chưa nhận phản hồi thành công, dịch vụ thử gửi lại theo cơ chế của nó."
+      ],
+      "outputs": [
+        "Thông báo giao dịch gửi tới payment-inbox.",
+        "Dữ liệu giao dịch có thể tra cứu lại phục vụ đối soát."
+      ],
+      "stores": [
+        "Cấu hình và khóa kết nối giữ riêng phía máy chủ.",
+        "Lịch sử giao dịch/lịch sử gửi thông báo trên dịch vụ kết nối."
+      ],
+      "risks": [
+        {
+          "risk": "Thông báo đến nhiều lần hoặc hết lượt gửi lại mà shop vẫn chưa nhận.",
+          "control": "Shop chống ghi nhận trùng và có tác vụ đối soát độc lập."
+        },
+        {
+          "risk": "Sai tài khoản liên kết hoặc cấu hình lọc làm giao dịch không đến shop.",
+          "control": "Kiểm cấu hình và thử trên MB thực tế trước mở bán; đối soát cả khoản không có mã đơn."
+        }
+      ],
+      "sources": [
+        {
+          "title": "SePay: kết nối MB",
+          "url": "https://docs.sepay.vn/ket-noi-mb-api.html"
+        },
+        {
+          "title": "SePay: gửi lại và xử lý lỗi webhook",
+          "url": "https://developer.sepay.vn/vi/sepay-webhooks/xu-ly-loi"
+        }
+      ]
+    },
+    {
+      "id": "payment-inbox",
+      "title": "Nơi nhận thông báo thanh toán",
+      "purpose": "Kiểm tra và lưu thông báo giao dịch chắc chắn trước khi báo lại cho dịch vụ rằng shop đã nhận được.",
+      "inputs": [
+        "Thông báo giao dịch từ dịch vụ kết nối.",
+        "Chữ ký, thời gian ký và khóa xác thực phía máy chủ."
+      ],
+      "steps": [
+        "Kiểm chữ ký trên dữ liệu gốc, thời gian ký và cấu trúc thông báo.",
+        "Lưu thông báo vào cơ sở dữ liệu và đánh dấu việc cần xử lý; nhận diện thông báo đã từng nhận.",
+        "Chỉ khi lưu thành công mới tự trả kết quả nhận thành công cho dịch vụ; đây không phải thông báo đã giao hàng.",
+        "Tác vụ nền đọc bản ghi để xử lý tiếp; nếu tác vụ lỗi thì thử lại mà không tạo thêm tiền."
+      ],
+      "outputs": [
+        "Bản ghi thông báo bền vững, có trạng thái xử lý.",
+        "Công việc đối chiếu khoản tiền với đơn hàng."
+      ],
+      "stores": [
+        "payment_inbox: nội dung gốc được bảo vệ, ID nguồn, môi trường và thời điểm nhận.",
+        "Trạng thái chờ/đang xử lý/đã xử lý/lỗi và số lần thử."
+      ],
+      "risks": [
+        {
+          "risk": "Thông báo giả mạo làm shop tưởng có tiền.",
+          "control": "HTTPS, kiểm HMAC trên bytes gốc và thời gian ký; khóa bí mật chỉ ở máy chủ."
+        },
+        {
+          "risk": "Báo đã nhận trước khi lưu, hoặc nhầm đã nhận thành đã xử lý xong.",
+          "control": "Lưu bền trước phản hồi; giữ trạng thái công việc riêng và tiếp tục xử lý sau khi khởi động lại."
+        }
+      ],
+      "sources": [
+        {
+          "title": "SePay: hợp đồng webhook và chống thông báo trùng",
+          "url": "https://developer.sepay.vn/vi/sepay-webhooks/tich-hop-webhook"
+        },
+        {
+          "title": "SePay: xác thực chữ ký và dữ liệu gốc",
+          "url": "https://developer.sepay.vn/vi/sepay-webhooks/xac-thuc"
+        }
+      ]
+    },
+    {
+      "id": "matching",
+      "title": "Đối chiếu tiền với đơn",
+      "purpose": "Xác định khoản tiền thuộc đơn nào rồi quyết định xác nhận đơn, cộng credit theo quy tắc đã chốt hoặc chuyển REVIEW.",
+      "inputs": [
+        "Khoản tiền đã được xác thực và nhận diện là một giao dịch thật duy nhất.",
+        "Đơn hàng: chủ đơn, tài khoản nhận, tổng tiền VND, mã đơn, trạng thái và hạn 5 phút."
+      ],
+      "steps": [
+        "Dùng mã đơn trong nội dung chuyển khoản để tìm đơn; dùng ID giao dịch để phân biệt các lần chuyển tiền.",
+        "Kiểm đúng tài khoản nhận, tiền vào, số tiền, trạng thái đơn và thời điểm ngân hàng.",
+        "Khóa khoản tiền và đơn; nếu đúng đủ điều kiện thì ghi đã thanh toán, chốt hàng/suất và tạo việc giao trong cùng lần lưu.",
+        "Nếu tiền thực sự vào sau hủy/hết hạn và biết đúng khách: cộng thực nhận vào credit, không giao đơn cũ.",
+        "Thiếu/thừa, thông báo trễ sau giải phóng kho hoặc khoản trả thêm: ghi tiền và chuyển REVIEW vì chính sách chưa chốt."
+      ],
+      "outputs": [
+        "Đơn PAID và công việc giao hàng hoặc thu thông tin nick.",
+        "Yêu cầu cộng credit đúng khách cho tình huống đã chốt.",
+        "Hồ sơ REVIEW cho tình huống chưa đủ điều kiện hoặc chưa có quy tắc được duyệt."
+      ],
+      "stores": [
+        "orders, bank_transactions, payment_allocations.",
+        "Liên kết hàng/suất đã chốt và công việc giao; lý do REVIEW."
+      ],
+      "risks": [
+        {
+          "risk": "Cùng khoản tiền vừa trả đơn vừa được cộng nguyên khoản vào credit.",
+          "control": "Khóa khoản tiền khi phân bổ; tổng đã phân bổ không vượt thực nhận."
+        },
+        {
+          "risk": "Thanh toán cạnh tranh với hủy/hết hạn hoặc REVIEW vô tình giữ kho lâu hơn.",
+          "control": "Các đường xử lý khóa cùng đơn; reservation tối đa 5 phút, REVIEW không tự gia hạn."
+        }
+      ],
+      "sources": [
+        {
+          "title": "SePay: trường số tiền, mã đơn và ID giao dịch",
+          "url": "https://developer.sepay.vn/vi/sepay-webhooks/tich-hop-webhook"
+        },
+        {
+          "title": "PostgreSQL: transaction và tính toàn vẹn khi lưu",
+          "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html"
+        }
+      ]
+    },
+    {
+      "id": "credit",
+      "title": "Số dư credit VND",
+      "purpose": "Giữ số dư của từng khách cùng lịch sử cộng trừ để dùng trả trọn một đơn mới khi đủ tiền.",
+      "inputs": [
+        "Khoản tiền vào sau hủy/hết hạn đã xác nhận thuộc đúng khách.",
+        "Yêu cầu dùng credit trả đơn mới hoặc điều chỉnh có quyền và lý do."
+      ],
+      "steps": [
+        "Mỗi lần cộng/trừ phải gắn với nguồn cụ thể để cùng nguồn không bị ghi lặp.",
+        "Tiền chuyển sau hủy/hết hạn được cộng theo số thực nhận; đơn cũ không giao lại.",
+        "Khi mua đơn mới, khóa số dư và chỉ trừ nếu đủ thanh toán toàn đơn; thiếu thì không trừ một phần.",
+        "Lưu bút toán, số dư và kết quả trả đơn cùng nhau; phần dư giữ cho lần sau."
+      ],
+      "outputs": [
+        "Số dư VND mới và lịch sử cộng/trừ có thể đối chiếu.",
+        "Đơn mới được trả đủ bằng credit hoặc kết quả không đủ số dư.",
+        "Credit không hết hạn, không rút về ngân hàng và không ghép chuyển khoản bù phần thiếu."
+      ],
+      "stores": [
+        "credit_wallets: số dư theo khách.",
+        "credit_entries: lịch sử chỉ thêm bút toán; sửa sai bằng bút toán đảo có lý do.",
+        "payment_allocations và liên kết tới đơn/khoản tiền nguồn."
+      ],
+      "risks": [
+        {
+          "risk": "Hai yêu cầu cùng chi một số dư hoặc lần gửi lại trừ tiền thêm.",
+          "control": "Khóa ví, kiểm đủ tiền trong cùng lần lưu và khóa duy nhất cho nguồn bút toán."
+        },
+        {
+          "risk": "Sửa số dư trực tiếp khiến tiền mất nguồn hoặc không khớp lịch sử.",
+          "control": "Mọi thay đổi đi qua sổ cộng/trừ có audit; đối chiếu tổng bút toán với số dư."
+        }
+      ],
+      "sources": [
+        {
+          "title": "PostgreSQL: kiểu số nguyên cho giá và số dư",
+          "url": "https://www.postgresql.org/docs/current/datatype-numeric.html"
+        },
+        {
+          "title": "PostgreSQL: khóa khi nhiều yêu cầu chạy đồng thời",
+          "url": "https://www.postgresql.org/docs/current/explicit-locking.html"
+        }
+      ]
+    },
+    {
+      "id": "reconciliation",
+      "title": "Đối soát và bổ sung giao dịch",
+      "purpose": "So lịch sử từ dịch vụ với dữ liệu shop để tìm khoản bị thiếu và nhận ra cùng một khoản qua nhiều nguồn.",
+      "inputs": [
+        "Danh sách giao dịch từ API dịch vụ kết nối.",
+        "Khoản tiền shop đã lưu, các ID nguồn và mốc lần đối soát trước."
+      ],
+      "steps": [
+        "Lấy đủ các trang trong cửa sổ thời gian có chồng lấn để hạn chế bỏ sót khoản đến muộn.",
+        "Ánh xạ ID số webhook và UUID API v2 về cùng khoản tiền khi tài khoản, mã tham chiếu và thông tin kiểm tra khớp chắc.",
+        "Nếu ID khác nhưng chưa chứng minh được cùng hay khác khoản tiền: chuyển REVIEW, chưa cộng thêm số dư.",
+        "Giao dịch thiếu sau khi nhận diện chắc đi lại đường đối chiếu chung; không có đường cộng tiền riêng.",
+        "Lưu kết quả và mốc đối soát sau khi dữ liệu đã ghi thành công."
+      ],
+      "outputs": [
+        "Khoản thiếu được bổ sung để đối chiếu với đơn.",
+        "Các ID nguồn liên kết đúng một khoản tiền thật.",
+        "Báo cáo chênh lệch và hồ sơ REVIEW nếu ánh xạ chưa rõ."
+      ],
+      "stores": [
+        "bank_transactions và transaction_aliases.",
+        "reconciliation_runs/checkpoints: lần chạy, kết quả và mốc đã lưu."
+      ],
+      "risks": [
+        {
+          "risk": "Coi numeric ID và UUID khác nhau là hai khoản rồi cộng tiền hai lần.",
+          "control": "Dùng khoản tiền nội bộ làm chuẩn; chỉ gộp khi đủ bằng chứng, thiếu/mâu thuẫn thì REVIEW."
+        },
+        {
+          "risk": "Bỏ trang hoặc cập nhật mốc quá sớm làm giao dịch không được kiểm lại.",
+          "control": "Duyệt đủ trang, quét chồng lấn, lưu bền trước checkpoint và thử lại có giới hạn tốc độ."
+        }
+      ],
+      "sources": [
+        {
+          "title": "SePay: đối soát giao dịch bị lỡ",
+          "url": "https://developer.sepay.vn/vi/sepay-webhooks/doi-soat-giao-dich"
+        },
+        {
+          "title": "SePay: ID số v1 khác UUID v2",
+          "url": "https://developer.sepay.vn/vi/sepay-api/v2/nang-cap-tu-v1"
+        }
+      ]
+    },
+    {
+      "id": "qr",
+      "title": "QR MB riêng cho đơn",
+      "purpose": "Đề xuất v1: máy chủ gọi dịch vụ tạo ảnh QR của SePay bằng tài khoản MB, tổng tiền đã chốt và mã đơn, rồi bot gửi ảnh đó cho khách quét.",
+      "inputs": [
+        "Đơn đã tạo thành công với giá và số lượng được chốt lúc tạo.",
+        "Tài khoản MB nhận tiền, tổng VND, mã đơn duy nhất và thời điểm hết hạn."
+      ],
+      "steps": [
+        "Đọc STK MB, tổng tiền và mã đơn từ đơn đã lưu. Khách chỉ chọn sản phẩm và số lượng; hệ thống tự tính số tiền phải trả, không có bước khách khai giá mua.",
+        "Tạo URL gọi dịch vụ SePay tại https://vietqr.app/img với acc = STK shop, bank = MB, amount = tổng VND của đơn, des = mã đơn. Đây là phương án đề xuất cụ thể, chưa thử giao dịch thật.",
+        "Máy chủ gửi yêu cầu HTTP GET tới URL đó để lấy ảnh QR do dịch vụ tạo; kiểm tra phản hồi là ảnh trước khi gửi. Chưa khẳng định định dạng PNG vì tài liệu endpoint không cam kết định dạng cụ thể.",
+        "Bot tải ảnh nhận được lên Telegram và gửi riêng cùng mã đơn, số tiền và hạn thanh toán cho đúng khách.",
+        "Khách quét trong app ngân hàng rồi kiểm tra và xác nhận chuyển khoản."
+      ],
+      "outputs": [
+        "Ảnh QR riêng từng đơn có đúng tài khoản, số tiền và nội dung.",
+        "Thông tin chuyển khoản để khách kiểm tra; QR không phải bằng chứng đã thanh toán."
+      ],
+      "stores": [
+        "Thông tin thanh toán được chụp lại cùng đơn.",
+        "Ảnh/cache riêng theo ngân hàng, tài khoản, số tiền và mã đơn."
+      ],
+      "risks": [
+        {
+          "risk": "Ảnh cache của đơn khác hoặc mã bị cắt khiến chuyển sai nội dung.",
+          "control": "Không dùng chung tên ảnh giữa đơn; kiểm encode/decode và quét thử app ngân hàng."
+        },
+        {
+          "risk": "Dịch vụ tạo ảnh chậm, không truy cập được hoặc trả dữ liệu không phải ảnh.",
+          "control": "Đặt thời gian chờ, thử lại có giới hạn, kiểm định dạng và kích thước phản hồi; báo chưa tải được QR. Đơn vẫn giữ hạn ban đầu, không báo đã thanh toán vì có ảnh QR. Đây là biện pháp thiết kế đề xuất."
+        },
+        {
+          "risk": "Khách chuyển bằng QR cũ sau khi đơn đã hết hạn 5 phút.",
+          "control": "Xử lý thời hạn ở đơn; xóa ảnh không chặn được chuyển khoản. Trước khi mở bán phải quét thử QR trên app ngân hàng và kiểm đủ tài khoản, số tiền, mã đơn."
+        }
+      ],
+      "sources": [
+        {
+          "title": "SePay: nội dung QR và cách điền sẵn chuyển khoản",
+          "url": "https://developer.sepay.vn/vi/tien-ich-khac/tao-qr-code"
+        },
+        {
+          "title": "Danh sách ngân hàng của dịch vụ: MB / MBBank / BIN 970422",
+          "url": "https://vietqr.app/banks.json"
+        }
+      ]
+    },
+    {
+      "id": "exceptions",
+      "title": "Các trường hợp cần kiểm tra",
+      "purpose": "Giữ đầy đủ chứng từ và lý do REVIEW để quản trị xử lý các khoản chưa khớp hoặc có chính sách chưa chốt.",
+      "inputs": [
+        "Khoản không rõ khách, sai/mất mã đơn hoặc chưa ánh xạ chắc ID giao dịch.",
+        "Chuyển thiếu/thừa, trả thêm sau credit, hai khoản thật cho một đơn.",
+        "Tiền vào đúng hạn nhưng thông báo tới sau khi đơn đã hết hạn và trả kho."
+      ],
+      "steps": [
+        "Lập hồ sơ REVIEW gắn khoản tiền, đơn nếu tìm được và lý do cụ thể.",
+        "Hiển thị chứng từ, lịch sử và ba mốc: giờ ngân hàng, giờ nhận thông báo, giờ xử lý.",
+        "Quản trị xác minh khách/khoản tiền; tình huống chưa chốt chính sách tiếp tục chờ quyết định, không tự đặt cách bù/hoàn.",
+        "Khi có quyết định, thực hiện qua cùng bộ xử lý tiền/kho với kiểm quyền, chống lặp và nhật ký."
+      ],
+      "outputs": [
+        "Danh sách cần kiểm tra trên web quản trị.",
+        "Quyết định có người thực hiện, lý do và bằng chứng.",
+        "Kết quả xử lý hoặc trạng thái vẫn đang chờ; không làm mất dấu tiền."
+      ],
+      "stores": [
+        "exception_cases: loại vấn đề, trạng thái, người xử lý và liên kết chứng từ.",
+        "audit_events và lịch sử phân bổ tiền/liên kết đơn."
+      ],
+      "risks": [
+        {
+          "risk": "Quản trị cộng tay rồi webhook hoặc đối soát lại cộng thêm.",
+          "control": "Mọi quyết định dùng chung khoản tiền và khóa chống lặp; không sửa trực tiếp số dư."
+        },
+        {
+          "risk": "REVIEW bị hiểu là gia hạn giữ hàng hoặc tự lấy hàng đang thuộc đơn khác.",
+          "control": "Hồ sơ ngoại lệ tách reservation; giữ tối đa 5 phút, không lấy allocation của đơn khác."
+        }
+      ],
+      "sources": [
+        {
+          "title": "SePay: đối soát khoản thiếu và lịch sử giao dịch",
+          "url": "https://developer.sepay.vn/vi/sepay-webhooks/doi-soat-giao-dich"
+        },
+        {
+          "title": "PostgreSQL: transaction bảo vệ thay đổi nghiệp vụ",
+          "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html"
+        }
+      ]
+    }
+  ]
+}

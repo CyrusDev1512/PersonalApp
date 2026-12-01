@@ -1,0 +1,506 @@
+{
+  "counts": {
+    "old_nodes": 28,
+    "new_nodes": 28,
+    "old_edges": 29,
+    "new_edges": 30
+  },
+  "text_changes": [],
+  "added_nodes": [],
+  "removed_nodes": [],
+  "edges_added": [
+    {
+      "source": null,
+      "target": null,
+      "count": 2
+    },
+    {
+      "source": "BACKEND XỬ LÝ\nAccount / key có sẵn\nLấy đúng hàng đã giữ\ngán cố định cho đơn",
+      "target": null,
+      "count": 1
+    },
+    {
+      "source": "KHÁCH THAO TÁC\nKhách gửi thông tin nick\nTheo mẫu của sản phẩm",
+      "target": "BACKEND XỬ LÝ\nLưu & giao kết quả\nBot gửi đúng đơn\ncho đúng khách",
+      "count": 1
+    },
+    {
+      "source": null,
+      "target": "BACKEND XỬ LÝ\nLưu & giao kết quả\nBot gửi đúng đơn\ncho đúng khách",
+      "count": 1
+    }
+  ],
+  "edges_removed": [
+    {
+      "source": "BACKEND XỬ LÝ\nTheo dõi đơn nguồn\nLưu orderNo\nlấy nội dung giao khi có",
+      "target": "BACKEND XỬ LÝ\nLưu & giao kết quả\nBot gửi đúng đơn\ncho đúng khách",
+      "count": 1
+    },
+    {
+      "source": "BACKEND XỬ LÝ\nAccount / key có sẵn\nLấy đúng hàng đã giữ\ngán cố định cho đơn",
+      "target": "BACKEND XỬ LÝ\nLưu & giao kết quả\nBot gửi đúng đơn\ncho đúng khách",
+      "count": 1
+    },
+    {
+      "source": "BACKEND XỬ LÝ\n~20% · Tự sản xuất\nĐọc cách giao của SKU\nhàng sẵn hoặc dịch vụ",
+      "target": "BACKEND XỬ LÝ\nDịch vụ cần nick khách\nBot hỏi sau thanh toán",
+      "count": 1
+    },
+    {
+      "source": "KHÁCH THAO TÁC\nKhách gửi thông tin nick\nTheo mẫu của sản phẩm",
+      "target": "BACKEND XỬ LÝ\nQuản trị xử lý dịch vụ\nNhận việc · thực hiện\nghi kết quả hoàn tất",
+      "count": 1
+    }
+  ],
+  "edge_label_changes": [],
+  "geometry_changes": [
+    {
+      "id": "n-sync",
+      "text": "BACKEND XỬ LÝ\nĐồng bộ KhoMMO\nSản phẩm · giá nhập\ntồn tại lúc tra cứu",
+      "before": {
+        "x": 70.0,
+        "y": 150.0,
+        "width": 240.0,
+        "height": 150.0
+      },
+      "after": {
+        "x": 779.1304347826081,
+        "y": 854.8260869565211,
+        "width": 240.0,
+        "height": 150.0
+      }
+    },
+    {
+      "id": "n-self-product",
+      "text": "BACKEND XỬ LÝ\nNhập sản phẩm tự làm\nWeb quản trị / Sheets\nAccount hoặc dịch vụ",
+      "before": {
+        "x": 380.0,
+        "y": 150.0,
+        "width": 240.0,
+        "height": 150.0
+      },
+      "after": {
+        "x": 1089.130434782608,
+        "y": 854.8260869565211,
+        "width": 240.0,
+        "height": 150.0
+      }
+    },
+    {
+      "id": "n-catalog",
+      "text": "BACKEND XỬ LÝ\nDanh mục trong DB shop\nGiá bán · nguồn hàng\ncách giao · mã sản phẩm",
+      "before": {
+        "x": 350.0,
+        "y": 370.0,
+        "width": 240.0,
+        "height": 150.0
+      },
+      "after": {
+        "x": 1059.130434782608,
+        "y": 1074.826086956521,
+        "width": 240.0,
+        "height": 150.0
+      }
+    },
+    {
+      "id": "n-order",
+      "text": "BACKEND XỬ LÝ\nTạo đơn của shop\nChốt giá + nguồn + cách giao\nMã duy nhất · chờ 5 phút",
+      "before": {
+        "x": 680.0,
+        "y": 370.0,
+        "width": 250.0,
+        "height": 170.0
+      },
+      "after": {
+        "x": 1389.130434782608,
+        "y": 1074.826086956521,
+        "width": 250.0,
+        "height": 170.0
+      }
+    },
+    {
+      "id": "n-qr",
+      "text": "BACKEND XỬ LÝ\nTạo ảnh QR MB\nSePay: vietqr.app/img\nSTK + số tiền + mã đơn",
+      "before": {
+        "x": 1030.0,
+        "y": 370.0,
+        "width": 240.0,
+        "height": 170.0
+      },
+      "after": {
+        "x": 1739.130434782608,
+        "y": 1074.826086956521,
+        "width": 240.0,
+        "height": 170.0
+      }
+    },
+    {
+      "id": "n-enter",
+      "text": "KHÁCH THAO TÁC\nKhách vào shop\nBắt đầu chọn hàng",
+      "before": {
+        "x": 70.0,
+        "y": 760.0,
+        "width": 190.0,
+        "height": 120.0
+      },
+      "after": {
+        "x": 779.1304347826081,
+        "y": 1464.826086956521,
+        "width": 190.0,
+        "height": 120.0
+      }
+    },
+    {
+      "id": "n-menu",
+      "text": "GIAO DIỆN BOT\nMenu shop trên Telegram\nNhóm hàng · gói bán\ngiá · số lượng",
+      "before": {
+        "x": 350.0,
+        "y": 730.0,
+        "width": 240.0,
+        "height": 180.0
+      },
+      "after": {
+        "x": 1059.130434782608,
+        "y": 1434.826086956521,
+        "width": 240.0,
+        "height": 180.0
+      }
+    },
+    {
+      "id": "n-choose",
+      "text": "KHÁCH THAO TÁC\nKhách chọn gói\nBấm thanh toán",
+      "before": {
+        "x": 680.0,
+        "y": 760.0,
+        "width": 210.0,
+        "height": 120.0
+      },
+      "after": {
+        "x": 1389.130434782608,
+        "y": 1464.826086956521,
+        "width": 210.0,
+        "height": 120.0
+      }
+    },
+    {
+      "id": "n-payment-ui",
+      "text": "GIAO DIỆN BOT\nThông tin thanh toán\nẢnh QR MB\nsố tiền · mã đơn · thời hạn",
+      "before": {
+        "x": 1030.0,
+        "y": 730.0,
+        "width": 240.0,
+        "height": 180.0
+      },
+      "after": {
+        "x": 1739.130434782608,
+        "y": 1434.826086956521,
+        "width": 240.0,
+        "height": 180.0
+      }
+    },
+    {
+      "id": "n-transfer",
+      "text": "KHÁCH THAO TÁC\nKhách quét QR\nXác nhận chuyển khoản",
+      "before": {
+        "x": 1360.0,
+        "y": 760.0,
+        "width": 210.0,
+        "height": 120.0
+      },
+      "after": {
+        "x": 2069.130434782608,
+        "y": 1464.826086956521,
+        "width": 210.0,
+        "height": 120.0
+      }
+    },
+    {
+      "id": "n-mb",
+      "text": "BACKEND XỬ LÝ\nTài khoản MB của shop\nNhận tiền VND thật",
+      "before": {
+        "x": 1360.0,
+        "y": 1070.0,
+        "width": 210.0,
+        "height": 150.0
+      },
+      "after": {
+        "x": 2069.130434782608,
+        "y": 1774.826086956521,
+        "width": 210.0,
+        "height": 150.0
+      }
+    },
+    {
+      "id": "n-payment-event",
+      "text": "BACKEND XỬ LÝ\nSePay nhận giao dịch\nThông báo tiền vào\ngửi về backend shop",
+      "before": {
+        "x": 1690.0,
+        "y": 1070.0,
+        "width": 240.0,
+        "height": 150.0
+      },
+      "after": {
+        "x": 2399.130434782608,
+        "y": 1774.826086956521,
+        "width": 240.0,
+        "height": 150.0
+      }
+    },
+    {
+      "id": "n-matching",
+      "text": "BACKEND XỬ LÝ\nĐối chiếu thanh toán\nĐúng đơn · đúng tiền\nđúng hạn · đúng trạng thái",
+      "before": {
+        "x": 1690.0,
+        "y": 730.0,
+        "width": 240.0,
+        "height": 180.0
+      },
+      "after": {
+        "x": 2399.130434782608,
+        "y": 1434.826086956521,
+        "width": 240.0,
+        "height": 180.0
+      }
+    },
+    {
+      "id": "n-payment-review",
+      "text": "BACKEND XỬ LÝ\nThanh toán cần kiểm tra\nThiếu / thừa / chưa rõ\nngoại lệ chưa có quy tắc",
+      "before": {
+        "x": 1690.0,
+        "y": 1380.0,
+        "width": 240.0,
+        "height": 160.0
+      },
+      "after": {
+        "x": 2399.130434782608,
+        "y": 2084.826086956521,
+        "width": 240.0,
+        "height": 160.0
+      }
+    },
+    {
+      "id": "n-router",
+      "text": "BACKEND XỬ LÝ\nĐơn đã PAID\nChọn nguồn hàng\ntheo SKU đã chốt trong đơn",
+      "before": {
+        "x": 2090.0,
+        "y": 730.0,
+        "width": 250.0,
+        "height": 180.0
+      },
+      "after": {
+        "x": 2799.130434782608,
+        "y": 1434.826086956521,
+        "width": 250.0,
+        "height": 180.0
+      }
+    },
+    {
+      "id": "n-kho-buy",
+      "text": "BACKEND XỬ LÝ\n~80% · Nguồn KhoMMO\nPOST /orders\nChi từ ví VND của shop",
+      "before": {
+        "x": 2090.0,
+        "y": 350.0,
+        "width": 250.0,
+        "height": 180.0
+      },
+      "after": {
+        "x": 2799.130434782608,
+        "y": 1054.826086956521,
+        "width": 250.0,
+        "height": 180.0
+      }
+    },
+    {
+      "id": "n-kho-track",
+      "text": "BACKEND XỬ LÝ\nTheo dõi đơn nguồn\nLưu orderNo\nlấy nội dung giao khi có",
+      "before": {
+        "x": 2480.0,
+        "y": 350.0,
+        "width": 260.0,
+        "height": 180.0
+      },
+      "after": {
+        "x": 3189.130434782608,
+        "y": 1054.826086956521,
+        "width": 260.0,
+        "height": 180.0
+      }
+    },
+    {
+      "id": "n-kho-review",
+      "text": "BACKEND XỬ LÝ\nKết quả mua chưa rõ\nChờ xác minh\nkhông mua lại ngay",
+      "before": {
+        "x": 2860.0,
+        "y": 350.0,
+        "width": 280.0,
+        "height": 180.0
+      },
+      "after": {
+        "x": 3569.130434782608,
+        "y": 1054.826086956521,
+        "width": 280.0,
+        "height": 180.0
+      }
+    },
+    {
+      "id": "n-self-route",
+      "text": "BACKEND XỬ LÝ\n~20% · Tự sản xuất\nĐọc cách giao của SKU\nhàng sẵn hoặc dịch vụ",
+      "before": {
+        "x": 2090.0,
+        "y": 1180.0,
+        "width": 250.0,
+        "height": 160.0
+      },
+      "after": {
+        "x": 2799.130434782608,
+        "y": 1884.826086956521,
+        "width": 250.0,
+        "height": 160.0
+      }
+    },
+    {
+      "id": "n-self-stock",
+      "text": "BACKEND XỬ LÝ\nAccount / key có sẵn\nLấy đúng hàng đã giữ\ngán cố định cho đơn",
+      "before": {
+        "x": 2480.0,
+        "y": 1070.0,
+        "width": 260.0,
+        "height": 160.0
+      },
+      "after": {
+        "x": 3189.130434782608,
+        "y": 1774.826086956521,
+        "width": 260.0,
+        "height": 160.0
+      }
+    },
+    {
+      "id": "n-ask-input",
+      "text": "BACKEND XỬ LÝ\nDịch vụ cần nick khách\nBot hỏi sau thanh toán",
+      "before": {
+        "x": 2090.0,
+        "y": 1490.0,
+        "width": 250.0,
+        "height": 150.0
+      },
+      "after": {
+        "x": 3590.000434782608,
+        "y": 1299.9960869565211,
+        "width": 250.0,
+        "height": 150.0
+      }
+    },
+    {
+      "id": "n-customer-input",
+      "text": "KHÁCH THAO TÁC\nKhách gửi thông tin nick\nTheo mẫu của sản phẩm",
+      "before": {
+        "x": 2480.0,
+        "y": 1490.0,
+        "width": 240.0,
+        "height": 150.0
+      },
+      "after": {
+        "x": 4040.000434782608,
+        "y": 1299.9960869565211,
+        "width": 240.0,
+        "height": 150.0
+      }
+    },
+    {
+      "id": "n-manual",
+      "text": "BACKEND XỬ LÝ\nQuản trị xử lý dịch vụ\nNhận việc · thực hiện\nghi kết quả hoàn tất",
+      "before": {
+        "x": 2860.0,
+        "y": 1490.0,
+        "width": 280.0,
+        "height": 150.0
+      },
+      "after": {
+        "x": 4270.000434782608,
+        "y": 2389.996086956521,
+        "width": 280.0,
+        "height": 150.0
+      }
+    },
+    {
+      "id": "n-deliver",
+      "text": "BACKEND XỬ LÝ\nLưu & giao kết quả\nBot gửi đúng đơn\ncho đúng khách",
+      "before": {
+        "x": 2630.0,
+        "y": 730.0,
+        "width": 240.0,
+        "height": 180.0
+      },
+      "after": {
+        "x": 4040.000434782608,
+        "y": 1629.9960869565211,
+        "width": 240.0,
+        "height": 180.0
+      }
+    },
+    {
+      "id": "n-receive",
+      "text": "KHÁCH THAO TÁC\nKhách nhận kết quả\nNhận hàng / hoàn tất\nxem lại đơn",
+      "before": {
+        "x": 2960.0,
+        "y": 760.0,
+        "width": 210.0,
+        "height": 120.0
+      },
+      "after": {
+        "x": 4370.000434782608,
+        "y": 1659.9960869565211,
+        "width": 210.0,
+        "height": 120.0
+      }
+    },
+    {
+      "id": "annotation-title",
+      "text": "SHOP TELEGRAM · QR MB + NGUỒN KHOMMO",
+      "before": {
+        "x": 70.0,
+        "y": 25.0,
+        "width": 2400.0,
+        "height": 40.0
+      },
+      "after": {
+        "x": 779.1304347826081,
+        "y": 729.8260869565211,
+        "width": 2400.0,
+        "height": 40.0
+      }
+    },
+    {
+      "id": "annotation-legend",
+      "text": "■ Khách thao tác ■ Backend xử lý □ Giao diện bot",
+      "before": {
+        "x": 70.0,
+        "y": 76.0,
+        "width": 1800.0,
+        "height": 30.0
+      },
+      "after": {
+        "x": 779.1304347826081,
+        "y": 780.8260869565211,
+        "width": 1800.0,
+        "height": 30.0
+      }
+    },
+    {
+      "id": "annotation-notes",
+      "text": "Đề xuất: mua KhoMMO sau PAID · Tiền khách vào MB; mua nguồn chi ví VND đối tác riêng.\nKhoMMO chưa công bố giữ tồn nguồn 5 phút · Các nhánh chọn theo SKU/cách giao, không chạy tất cả.",
+      "before": {
+        "x": 70.0,
+        "y": 1684.0,
+        "width": 3110.0,
+        "height": 48.0
+      },
+      "after": {
+        "x": 779.1304347826081,
+        "y": 2388.826086956521,
+        "width": 3110.0,
+        "height": 48.0
+      }
+    }
+  ]
+}
