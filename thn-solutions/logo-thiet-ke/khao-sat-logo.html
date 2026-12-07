@@ -1,0 +1,309 @@
+<title>Logo THN – Ba người cùng chọn</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
+<style>
+/* Bố cục: một cột đọc như phiếu hỏi, mỗi phần là một tờ; cuối trang là bảng so ba người */
+:root{
+  --bg:#EEF1F7; --paper:#FFFFFF; --ink:#0E1638; --muted:#5B6584; --line:#D9DEEA;
+  --accent:#2F6BFF; --accent-soft:#E3EBFF; --t:#14A9C7; --h:#2F6BFF; --n:#6A45F0; --ok:#0F8A6A;
+  --font:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#070B1F; --paper:#0F1633; --ink:#EAF0FF; --muted:#9AA6CB; --line:#24305E;
+  --accent:#6E97FF; --accent-soft:#1A2754; --t:#3FD6F0; --h:#6E97FF; --n:#A58BFF; --ok:#3FE0B5; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#070B1F; --paper:#0F1633; --ink:#EAF0FF; --muted:#9AA6CB; --line:#24305E;
+  --accent:#6E97FF; --accent-soft:#1A2754; --t:#3FD6F0; --h:#6E97FF; --n:#A58BFF; --ok:#3FE0B5; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.55}
+.wrap{max-width:760px;margin:0 auto;padding-block:40px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:22px}
+header h1{font-size:clamp(28px,5vw,40px);line-height:1.15;margin:0 0 10px;font-weight:800;text-wrap:balance;letter-spacing:-.01em}
+header p{margin:0;color:var(--muted);max-width:62ch}
+.who{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.who b{font-size:15px}
+.people{display:flex;flex-wrap:wrap;gap:10px}
+.person{border:1.5px solid var(--line);background:transparent;color:var(--ink);font:600 16px var(--font);padding:10px 18px;border-radius:999px;cursor:pointer;display:flex;align-items:center;gap:8px}
+.person i{width:10px;height:10px;border-radius:50%;display:block}
+.person[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.person:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#otherName{font:16px var(--font);padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);max-width:260px}
+.part{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:26px 22px;display:flex;flex-direction:column;gap:26px}
+.part h2{margin:0;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.q{display:flex;flex-direction:column;gap:10px}
+.q label.qt,.q .qt{font-weight:600;font-size:17px;text-wrap:pretty}
+.q .hint{font-size:14px;color:var(--muted);margin-top:-6px}
+textarea{font:16px/1.5 var(--font);padding:12px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);min-height:84px;resize:vertical;width:100%;box-sizing:border-box}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;cursor:pointer}
+.opt:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.opt input{margin-top:4px;accent-color:var(--accent)}
+.scale{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center}
+.scale .pole{font-size:14.5px;color:var(--muted)}
+.scale .pole.r{text-align:right}
+.dots{display:flex;gap:6px}
+.dots label{width:34px;height:34px;border:1.5px solid var(--line);border-radius:50%;display:grid;place-items:center;cursor:pointer;font-size:13px;color:var(--muted)}
+.dots input{position:absolute;opacity:0;pointer-events:none}
+.dots label:has(input:checked){background:var(--accent);border-color:var(--accent);color:#fff}
+.dots label:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:560px){.scale{grid-template-columns:1fr 1fr}.scale .dots{grid-column:1/-1;grid-row:2;justify-content:center}}
+.bar{position:sticky;bottom:0;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(14,22,56,.12);margin-bottom:env(safe-area-inset-bottom,0px)}
+.bar .st{flex:1;min-width:180px;font-size:14px;color:var(--muted)}
+.btn{font:600 15px var(--font);padding:11px 18px;border-radius:10px;border:1.5px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.cmp{display:flex;flex-direction:column;gap:20px}
+.cmp h2{font-size:24px;margin:0;font-weight:800}
+.cmp .lead{color:var(--muted);margin:0}
+.row{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:10px}
+.row .qt{font-weight:600}
+.ans{display:grid;grid-template-columns:90px 1fr;gap:6px 14px;font-size:15px}
+.ans .nm{font-weight:700}
+.ans .v{min-width:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.ans .v.none{color:var(--muted);font-style:italic}
+.track{position:relative;height:40px;margin:4px 0}
+.track .ln{position:absolute;left:0;right:0;top:19px;height:2px;background:var(--line)}
+.track .mk{position:absolute;top:6px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff;transform:translateX(-50%);border:2px solid var(--paper)}
+.poles{display:flex;justify-content:space-between;gap:16px;font-size:13px;color:var(--muted)}
+.empty{color:var(--muted);background:var(--paper);border:1px dashed var(--line);border-radius:14px;padding:20px}
+@media (prefers-reduced-motion:no-preference){.person,.opt,.dots label{transition:background .15s,border-color .15s}}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Logo THN: ba người cùng chọn</h1>
+    <p>Mỗi người trả lời riêng, không cần bàn trước. Không có câu đúng sai. Câu nào chưa nghĩ ra thì bỏ trống. Khoảng 10 phút. Cuối trang có bảng đặt câu trả lời của ba người cạnh nhau để thấy chỗ nào đã đồng ý, chỗ nào còn lệch.</p>
+  </header>
+
+  <section class="who" aria-labelledby="whoT">
+    <b id="whoT">Bạn là ai?</b>
+    <div class="people" id="people"></div>
+    <input id="otherName" placeholder="Tên của bạn" hidden>
+  </section>
+
+  <form id="form" class="cmp" autocomplete="off"></form>
+
+  <div class="bar">
+    <span class="st" id="status">Chọn tên ở trên rồi bắt đầu trả lời.</span>
+    <button class="btn ghost" type="button" id="copyBtn">Sao chép để gửi Zalo</button>
+    <button class="btn" type="button" id="saveBtn" disabled>Lưu câu trả lời</button>
+  </div>
+
+  <section class="cmp" aria-labelledby="cmpT">
+    <h2 id="cmpT">Ba người trả lời</h2>
+    <p class="lead">Cập nhật ngay khi ai đó bấm lưu.</p>
+    <div id="compare"><div class="empty" id="cmpEmpty">Chưa ai lưu câu trả lời. Khi có người lưu, câu trả lời sẽ hiện ở đây theo từng câu hỏi.</div></div>
+  </section>
+</div>
+
+<script>
+const PEOPLE=[{id:"tan",name:"Tân",c:"var(--t)"},{id:"hung",name:"Hưng",c:"var(--h)"},{id:"ninh",name:"Ninh",c:"var(--n)"},{id:"other",name:"Người khác",c:"var(--muted)"}];
+const PARTS=[
+ {title:"Người nhìn thấy logo",qs:[
+  {id:"q1",type:"choice",other:true,t:"Một chủ doanh nghiệp bán mỹ phẩm, ngoài 40 tuổi, lần đầu cầm báo giá của THN. Trong ba giây đầu, bạn muốn họ nghĩ gì?",
+   o:["Công ty đàng hoàng, ký hợp đồng lớn được","Mấy người này giỏi công nghệ, đi trước","Người này hiểu chuyện buôn bán của mình","Công ty trẻ, dễ nói chuyện, không cứng nhắc"]},
+  {id:"q2",type:"multi",max:3,t:"Trong 12 tháng tới, logo sẽ nằm ở đâu nhiều nhất?",h:"Chọn tối đa 3.",
+   o:["Đầu hợp đồng, báo giá PDF","Danh thiếp","Website","Ảnh đại diện Zalo, Facebook, Fanpage","Slide chào hàng","Góc video quảng cáo làm cho khách","Áo, sticker, quà tặng","Màn hình đăng nhập phần mềm giao cho khách"]},
+  {id:"q3",type:"text",t:"Kể một lần khách (kể cả KN) nói hoặc làm gì đó khiến bạn thấy: đúng rồi, đây là lý do mình làm THN.",h:"Chuyện thật, càng cụ thể càng tốt."}
+ ]},
+ {title:"Đánh đổi",qs:[
+  {id:"s1",type:"scale",t:"Logo nên nghiêng về bên nào?",l:"Chắc chắn, đáng tin như một công ty kiểm toán",r:"Táo bạo, khác người như một startup"},
+  {id:"s2",type:"scale",t:"",l:"Nhìn là biết công ty Việt",r:"Không thấy gốc, trông như công ty quốc tế"},
+  {id:"s3",type:"scale",t:"",l:"Dân công nghệ nhìn là gật gù",r:"Chủ shop không rành máy tính vẫn thấy gần"},
+  {id:"s4",type:"scale",t:"",l:"Thấy rõ có ba người đứng sau",r:"Chỉ thấy một công ty, không cần biết mấy người"},
+  {id:"s5",type:"scale",t:"",l:"Chữ THN phải đọc được ngay trong hình",r:"Chỉ cần biểu tượng, chữ đặt bên cạnh"}
+ ]},
+ {title:"Hình ảnh",qs:[
+  {id:"q4",type:"multi",t:"Người ngoài không được nhìn nhầm THN thành:",
+   o:["Công ty game","Ngân hàng, bảo hiểm","Công ty du lịch Hạ Long, Quảng Ninh","Công ty xây dựng, vật liệu","Dự án tiền ảo","Một app AI nước ngoài","Công ty in ấn, quảng cáo"]},
+  {id:"q5",type:"choice",t:"Trong ba hướng đã vẽ, hướng nào gần nhất với THN?",
+   o:["Cube nhấc góc","Bóng đèn ba nhân","Vịnh ba dải (Hạ Long)","Chưa hướng nào"]},
+  {id:"q5b",type:"text",t:"Hướng đó gần ở điểm nào, hoặc còn thiếu gì?"},
+  {id:"q6",type:"text",t:"Kể 1 đến 3 thương hiệu bất kỳ, không cần ngành công nghệ, mà bạn muốn THN có chút giống họ. Bạn thích điểm gì ở họ?",h:"Ví dụ một hãng xe, quán cà phê, ngân hàng, app bạn dùng mỗi ngày."},
+  {id:"q7",type:"text",t:"Một logo bạn thấy dở, và vì sao."}
+ ]},
+ {title:"Câu chốt",qs:[
+  {id:"q8",type:"choice",other:true,t:"Nếu logo chỉ được nói một điều, đó là:",
+   o:["Ba anh em cùng làm","AI chạy thật trong việc buôn bán hằng ngày","Người Việt làm cho doanh nghiệp Việt","Xây từ những khối dùng lại được","Giúp khách bớt tốn người, bớt tốn tiền"]},
+  {id:"q9",type:"text",t:"Năm 2031, một khách cũ giới thiệu THN cho bạn của họ. Bạn muốn họ nói câu gì?"},
+  {id:"q10",type:"choice",t:"Nếu ba người chọn khác nhau, ai chốt?",o:["Anh Tân (CEO) chốt","Hai trên ba là chốt","Phải cả ba cùng đồng ý"]}
+ ]}
+];
+const ALLQ=PARTS.flatMap(p=>p.qs);
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let me=null, db=null, canWrite=true, allDocs=[];
+
+function slug(s){return s.normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/đ/gi,"d").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40)}
+function docId(){if(!me)return null;if(me!=="other")return me;const n=$("#otherName").value.trim();return n?"k-"+slug(n):null}
+function myName(){if(me==="other")return $("#otherName").value.trim();return PEOPLE.find(p=>p.id===me)?.name||""}
+
+// --- Vẽ phiếu
+function renderForm(){
+  let h="";
+  for(const p of PARTS){
+    h+=`<section class="part"><h2>${esc(p.title)}</h2>`;
+    for(const q of p.qs){
+      const tid=`t_${q.id}`;
+      if(q.type==="text"){
+        h+=`<div class="q"><label class="qt" for="${q.id}">${esc(q.t)}</label>${q.h?`<div class="hint">${esc(q.h)}</div>`:""}<textarea id="${q.id}" name="${q.id}"></textarea></div>`;
+      }else if(q.type==="choice"||q.type==="multi"){
+        const ty=q.type==="choice"?"radio":"checkbox";
+        h+=`<fieldset class="q" style="border:0;padding:0;margin:0"><legend class="qt" id="${tid}" style="padding:0;margin-bottom:10px">${esc(q.t)}</legend>${q.h?`<div class="hint">${esc(q.h)}</div>`:""}<div class="opts">`;
+        q.o.forEach((o,i)=>{h+=`<label class="opt"><input type="${ty}" name="${q.id}" id="${q.id}_${i}" value="${esc(o)}"><span>${esc(o)}</span></label>`});
+        if(q.other)h+=`<label class="opt"><input type="${ty}" name="${q.id}" id="${q.id}_o" value="__other"><span style="flex:1">Ý khác: <input id="${q.id}_ot" style="font:inherit;border:0;border-bottom:1px solid var(--line);background:transparent;color:inherit;width:70%"></span></label>`;
+        h+=`</div></fieldset>`;
+      }else{
+        h+=`<div class="q">${q.t?`<div class="qt">${esc(q.t)}</div>`:""}<div class="scale" role="radiogroup" aria-label="${esc(q.l)} đến ${esc(q.r)}"><span class="pole">${esc(q.l)}</span><span class="dots">`;
+        for(let v=1;v<=5;v++)h+=`<label><input type="radio" name="${q.id}" id="${q.id}_${v}" value="${v}">${v}</label>`;
+        h+=`</span><span class="pole r">${esc(q.r)}</span></div></div>`;
+      }
+    }
+    h+=`</section>`;
+  }
+  $("#form").innerHTML=h;
+}
+
+function collect(){
+  const a={};
+  for(const q of ALLQ){
+    if(q.type==="text"){const v=$("#"+q.id).value.trim();if(v)a[q.id]=v}
+    else if(q.type==="scale"){const c=document.querySelector(`input[name="${q.id}"]:checked`);if(c)a[q.id]=+c.value}
+    else{
+      const vals=[...document.querySelectorAll(`input[name="${q.id}"]:checked`)].map(i=>i.value==="__other"?("Ý khác: "+($("#"+q.id+"_ot").value.trim()||"…")):i.value);
+      if(vals.length)a[q.id]=q.type==="choice"?vals[0]:vals;
+    }
+  }
+  return a;
+}
+function fill(a){
+  $("#form").reset();
+  if(!a)return;
+  for(const q of ALLQ){
+    const v=a[q.id];if(v==null)continue;
+    if(q.type==="text")$("#"+q.id).value=v;
+    else if(q.type==="scale"){const el=$(`#${q.id}_${v}`);if(el)el.checked=true}
+    else{
+      for(const x of [].concat(v)){
+        const i=q.o.indexOf(x);
+        if(i>=0)$(`#${q.id}_${i}`).checked=true;
+        else if(q.other&&String(x).startsWith("Ý khác: ")){$(`#${q.id}_o`).checked=true;$(`#${q.id}_ot`).value=String(x).slice(8)}
+      }
+    }
+  }
+}
+
+// --- Nháp trong máy
+function draftKey(){return "thn-logo-draft-"+(docId()||"none")}
+function saveDraft(){try{if(docId())localStorage.setItem(draftKey(),JSON.stringify(collect()))}catch(e){}}
+function loadDraft(){try{const s=localStorage.getItem(draftKey());return s?JSON.parse(s):null}catch(e){return null}}
+
+// --- Chọn người
+function renderPeople(){
+  $("#people").innerHTML=PEOPLE.map(p=>`<button type="button" class="person" id="p_${p.id}" data-id="${p.id}" aria-pressed="${me===p.id}"><i style="background:${p.c}"></i>${esc(p.name)}</button>`).join("");
+  $("#people").querySelectorAll(".person").forEach(b=>b.onclick=()=>pick(b.dataset.id));
+}
+function pick(id){
+  me=id;renderPeople();
+  $("#otherName").hidden=id!=="other";
+  if(id==="other")$("#otherName").focus();
+  loadMine();
+}
+function loadMine(){
+  const id=docId();
+  $("#saveBtn").disabled=!id||!db||!canWrite;
+  if(!id){$("#status").textContent="Nhập tên của bạn để bắt đầu.";fill(null);return}
+  const saved=allDocs.find(d=>d.id===id)?.data()?.answers;
+  fill(loadDraft()||saved||null);
+  setStatus();
+}
+function setStatus(){
+  const id=docId();if(!id)return;
+  const d=allDocs.find(x=>x.id===id)?.data();
+  if(!db)$("#status").textContent="Trang này chưa lưu được cho bạn. Bấm “Sao chép để gửi Zalo” để gửi câu trả lời.";
+  else if(!canWrite)$("#status").textContent="Bạn chỉ có quyền xem. Bấm “Sao chép để gửi Zalo” để gửi câu trả lời.";
+  else if(d?.savedAt)$("#status").textContent="Đã lưu lúc "+new Date(d.savedAt).toLocaleString("vi-VN")+". Sửa xong nhớ bấm lưu lại.";
+  else $("#status").textContent="Chưa lưu. Câu trả lời đang được giữ tạm trên máy này.";
+}
+
+// --- Sao chép
+function asText(name,a){
+  let s=`Logo THN – trả lời của ${name||"(chưa ghi tên)"}\n`;
+  for(const p of PARTS){
+    s+=`\n== ${p.title} ==\n`;
+    for(const q of p.qs){
+      const v=a[q.id];
+      const label=q.type==="scale"?`${q.l} (1) ↔ ${q.r} (5)`:q.t;
+      s+=`- ${label}\n  → ${v==null?"(bỏ trống)":[].concat(v).join("; ")}\n`;
+    }
+  }
+  return s;
+}
+$("#copyBtn").onclick=async()=>{
+  const txt=asText(myName(),collect());
+  try{await navigator.clipboard.writeText(txt);$("#status").textContent="Đã sao chép. Dán vào Zalo hoặc gửi lại cho Claude."}
+  catch(e){
+    const ta=document.createElement("textarea");ta.value=txt;ta.style.minHeight="240px";
+    $("#status").textContent="Máy không cho sao chép tự động. Hãy bôi đen đoạn bên dưới rồi sao chép.";
+    $(".bar").after(ta);ta.select();
+  }
+};
+
+// --- Lưu
+$("#saveBtn").onclick=async()=>{
+  const id=docId();if(!id||!db)return;
+  $("#saveBtn").disabled=true;$("#status").textContent="Đang lưu…";
+  try{
+    await db.doc("answers/"+id).set({name:myName(),answers:collect(),savedAt:new Date().toISOString()});
+    try{localStorage.removeItem(draftKey())}catch(e){}
+    $("#status").textContent="Đã lưu. Hai người kia sẽ thấy ngay ở bảng bên dưới.";
+  }catch(e){
+    if(e&&e.code==="invalid_argument"){canWrite=false;$("#status").textContent="Bạn chỉ có quyền xem trang này. Bấm “Sao chép để gửi Zalo” để gửi câu trả lời."}
+    else if(e&&e.code==="quota_exceeded"){$("#status").textContent="Bộ nhớ của trang đã đầy. Hãy sao chép câu trả lời và gửi qua Zalo."}
+    else $("#status").textContent="Chưa lưu được, mạng có thể đang chập chờn. Thử bấm lại sau vài giây.";
+  }finally{$("#saveBtn").disabled=!docId()||!canWrite}
+};
+
+$("#form").addEventListener("input",()=>{saveDraft();if(docId())$("#status").textContent=canWrite&&db?"Có thay đổi chưa lưu.":$("#status").textContent});
+$("#otherName").addEventListener("input",()=>{$("#saveBtn").disabled=!docId()||!db||!canWrite;if(docId())setStatus()});
+
+// --- Bảng so sánh
+function colorOf(id){return (PEOPLE.find(p=>p.id===id)||PEOPLE[3]).c}
+function renderCompare(){
+  const docs=allDocs.filter(d=>d.exists);
+  const box=$("#compare");
+  if(!docs.length){box.innerHTML=`<div class="empty">Chưa ai lưu câu trả lời. Khi có người lưu, câu trả lời sẽ hiện ở đây theo từng câu hỏi.</div>`;return}
+  const order=d=>{const i=PEOPLE.findIndex(p=>p.id===d.id);return i<0?9:i};
+  docs.sort((a,b)=>order(a)-order(b));
+  let h="";
+  for(const q of ALLQ){
+    if(q.type==="scale"){
+      h+=`<div class="row"><div class="poles"><span>${esc(q.l)}</span><span style="text-align:right">${esc(q.r)}</span></div><div class="track"><div class="ln"></div>`;
+      const seen={};
+      docs.forEach(d=>{const v=d.data().answers?.[q.id];if(v==null)return;seen[v]=(seen[v]||0)+1;
+        const off=(seen[v]-1)*14;const nm=d.data().name||d.id;
+        h+=`<span class="mk" title="${esc(nm)}: ${v}" style="left:calc(${(v-1)*25}% + ${off}px - ${(v-1)*6}px);background:${colorOf(d.id)}">${esc(nm.slice(0,1).toUpperCase())}</span>`});
+      h+=`</div></div>`;
+    }else{
+      h+=`<div class="row"><div class="qt">${esc(q.t)}</div><div class="ans">`;
+      docs.forEach(d=>{const v=d.data().answers?.[q.id];const nm=d.data().name||d.id;
+        h+=`<span class="nm" style="color:${colorOf(d.id)}">${esc(nm)}</span><span class="v${v==null?" none":""}">${v==null?"bỏ trống":esc([].concat(v).join(" · "))}</span>`});
+      h+=`</div></div>`;
+    }
+  }
+  box.innerHTML=h;
+}
+
+// --- Kết nối kho dữ liệu chung
+renderForm();renderPeople();
+(async()=>{
+  try{db=await window.claude?.use?.("db")}catch(e){db=null}
+  if(!db){$("#compare").innerHTML=`<div class="empty">Trang đang mở ở nơi không có kho lưu chung, nên không thấy câu trả lời của người khác. Bạn vẫn trả lời và bấm “Sao chép để gửi Zalo” được.</div>`;if(docId())setStatus();return}
+  try{const user=await window.claude.use("user");const w=await user?.can?.("data.write");if(w===false)canWrite=false}catch(e){}
+  let timer=setTimeout(()=>{if(!allDocs.length)$("#compare").innerHTML=`<div class="empty">Chưa tải được câu trả lời của mọi người. Kiểm tra mạng, trang sẽ tự cập nhật khi kết nối lại.</div>`},10000);
+  db.collection("answers").onSnapshot(snap=>{
+    if(!snap.metadata.fromCache)clearTimeout(timer);
+    allDocs=snap.docs;renderCompare();
+    if(docId()&&!$("#form").querySelector("input:checked")&&![...document.querySelectorAll("textarea")].some(t=>t.value))loadMine();else if(docId())setStatus();
+  },err=>{clearTimeout(timer);$("#compare").innerHTML=`<div class="empty">Không đọc được câu trả lời chung lúc này. Bạn vẫn có thể sao chép và gửi qua Zalo.</div>`});
+  $("#saveBtn").disabled=!docId()||!canWrite;
+})();
+</script>
