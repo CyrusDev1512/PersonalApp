@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>THN · Một ngày ở cửa hàng</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/bold/style.css">
+<style>
+:root{--ink:#111214;--ink2:#4A4D55;--ink3:#7A7E87;--line:#DCDDE0;--paper:#FFFFFF;--ground:#F3F4F5;--or:#FF5A1F;--or2:#FFE6DC;--ok:#1F7A4D}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:var(--ground);color:var(--ink);font-family:'Be Vietnam Pro',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.abs{position:absolute}
+#stage{position:absolute;inset:0}
+/* header */
+#brand{left:120px;top:52px;font-weight:800;font-size:30px;letter-spacing:-.02em}
+#brand span{font-weight:500;color:var(--ink3);margin-left:14px;font-size:24px;letter-spacing:0}
+#saved{right:120px;top:36px;text-align:right}
+#saved .n{font-size:64px;font-weight:800;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+#saved .n em{font-style:normal;color:var(--or)}
+#saved .l{font-size:20px;color:var(--ink2);margin-top:6px}
+/* channels */
+#chans{left:120px;top:118px;display:flex;gap:12px}
+.ch{display:flex;align-items:center;gap:10px;height:48px;padding:0 20px;border-radius:12px;background:var(--paper);border:1px solid var(--line);font-size:20px;font-weight:600;color:var(--ink2)}
+.ch i{font-size:24px}
+.ch.on{background:var(--or);border-color:var(--or);color:#fff}
+/* caption */
+.cap{left:120px;top:200px;width:1680px}
+.cap .t{font-size:26px;font-weight:700;color:var(--or);font-variant-numeric:tabular-nums}
+.cap .s{font-size:46px;font-weight:700;letter-spacing:-.025em;line-height:1.15;margin-top:6px}
+/* timeline */
+#tl{left:120px;top:960px;width:1680px;height:80px}
+#clock{left:0;top:4px;font-size:58px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;width:200px}
+#track{left:230px;top:34px;width:1450px;height:4px;background:var(--line);border-radius:2px}
+#fill{left:0;top:0;height:4px;background:var(--ink);border-radius:2px;width:0}
+.tick{top:14px;font-size:16px;color:var(--ink3);transform:translateX(-50%);font-variant-numeric:tabular-nums}
+.mk{top:-8px;width:20px;height:20px;border-radius:50%;background:var(--paper);border:3px solid var(--ink3);transform:translateX(-50%)}
+.mk.done{background:var(--or);border-color:var(--or)}
+#head{top:-14px;width:4px;height:32px;background:var(--ink);border-radius:2px;transform:translateX(-50%)}
+#note{right:0;top:-34px;font-size:15px;color:var(--ink3)}
+/* scene shell */
+.scene{left:120px;top:330px;width:1680px;height:590px}
+.card{background:var(--paper);border-radius:16px;box-shadow:0 10px 30px rgba(17,18,20,.08)}
+.chat{width:560px;height:560px;overflow:hidden;display:flex;flex-direction:column}
+.chat .hd{height:68px;display:flex;align-items:center;gap:14px;padding:0 22px;border-bottom:1px solid var(--line);font-size:20px;font-weight:600}
+.chat .hd i{font-size:26px;color:var(--ink2)}
+.chat .hd small{font-weight:500;color:var(--ink3);font-size:16px;margin-left:auto}
+.av{width:38px;height:38px;border-radius:50%;background:#E4E5E8;display:grid;place-items:center;font-size:16px;font-weight:700;color:var(--ink2)}
+.msgs{flex:1;padding:22px;display:flex;flex-direction:column;gap:12px;justify-content:flex-end}
+.b{max-width:78%;padding:12px 16px;border-radius:16px;font-size:20px;line-height:1.4}
+.b.in{background:#EEEFF1;align-self:flex-start;border-bottom-left-radius:4px}
+.b.out{background:var(--ink);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.b.out .by{display:block;font-size:14px;color:#FFB79C;margin-bottom:4px;font-weight:600}
+.typing{font-size:15px;color:var(--ink3);padding-left:4px}
+/* document paper */
+.doc{background:#fff;border-radius:6px;box-shadow:0 14px 34px rgba(17,18,20,.14);padding:22px 24px;font-size:15px;color:#2B2D33}
+.doc h4{font-size:17px;font-weight:800;text-align:center;letter-spacing:.01em;margin-bottom:4px}
+.doc .sub{text-align:center;color:var(--ink3);font-size:13px;margin-bottom:12px}
+.doc table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.doc td,.doc th{border:1px solid #C9CBD0;padding:6px 8px;text-align:left}
+.doc th{background:#F2F3F5;font-weight:700;font-size:13px}
+.hl{position:absolute;border:3px solid var(--or);border-radius:6px;background:rgba(255,90,31,.08)}
+.scan{position:absolute;left:0;right:0;height:3px;background:var(--or);box-shadow:0 0 0 6px rgba(255,90,31,.12)}
+/* AI read panel */
+.read{width:420px;padding:24px 26px}
+.read .h{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:700;color:var(--or)}
+.read .h i{font-size:24px}
+.kv{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid #EDEEF0;font-size:19px}
+.kv:last-child{border-bottom:0}
+.kv b{font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+.kv span{color:var(--ink2)}
+/* sheet */
+.sheet{width:600px;overflow:hidden}
+.sheet .hd{height:60px;display:flex;align-items:center;gap:12px;padding:0 22px;border-bottom:1px solid var(--line);font-size:19px;font-weight:700}
+.sheet .hd i{font-size:24px;color:var(--ink2)}
+.row{display:grid;grid-template-columns:1.6fr .8fr 1fr;align-items:center;height:54px;padding:0 22px;border-bottom:1px solid #EDEEF0;font-size:19px;font-variant-numeric:tabular-nums}
+.row.th{height:42px;font-size:14px;color:var(--ink3);font-weight:600}
+.row .r{text-align:right}
+.row.lit{background:var(--or2)}
+.pill{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;font-size:15px;font-weight:700;justify-self:end}
+.pill.w{background:#EEEFF1;color:var(--ink2)}
+.pill.g{background:#DDF1E6;color:var(--ok)}
+.pill.o{background:var(--or);color:#fff}
+/* metric */
+.met{right:0;bottom:0;text-align:right}
+.met .a{font-size:22px;color:var(--ink3);text-decoration:line-through;text-decoration-thickness:2px}
+.met .z{font-size:56px;font-weight:800;letter-spacing:-.03em;line-height:1.05}
+.met .z em{font-style:normal;color:var(--or)}
+.met .x{font-size:19px;color:var(--ink2);margin-top:4px}
+/* intro / outro */
+#intro{inset:0;background:var(--ink);color:#fff;display:flex;flex-direction:column;justify-content:center;padding:0 160px}
+#intro .k{position:absolute;left:160px;bottom:90px;font-size:30px;font-weight:800;letter-spacing:-.02em}
+#intro .h{font-size:104px;font-weight:800;letter-spacing:-.035em;line-height:1.08}
+#intro .p{font-size:30px;color:#C9CBD0;margin-top:30px;max-width:1100px;line-height:1.45}
+#outro{inset:0;background:var(--ink);color:#fff;padding:120px 160px;display:flex;flex-direction:column;justify-content:center}
+#outro .big{font-size:200px;font-weight:800;letter-spacing:-.04em;line-height:.95;font-variant-numeric:tabular-nums}
+#outro .big em{font-style:normal;color:var(--or)}
+#outro .u{font-size:40px;font-weight:700;margin-top:56px;letter-spacing:-.02em}
+#outro .list{display:flex;gap:48px;margin-top:44px;font-size:22px;color:#C9CBD0;font-variant-numeric:tabular-nums}
+#outro .list b{display:block;color:#fff;font-size:34px;font-weight:800}
+#outro .foot{position:absolute;left:160px;right:160px;bottom:90px;display:flex;justify-content:space-between;align-items:flex-end}
+#outro .foot .nm{font-size:36px;font-weight:800;letter-spacing:-.02em}
+#outro .foot .sl{font-size:22px;color:#C9CBD0;margin-top:8px}
+#outro .cta{display:inline-flex;align-items:center;gap:12px;height:72px;padding:0 34px;border-radius:12px;background:var(--or);color:#fff;font-size:26px;font-weight:700}
+#outro .mail{font-size:22px;color:#C9CBD0;margin-top:12px;text-align:right}
+.illus{font-size:15px;color:#8E929B}
+</style>
+</head>
+<body>
+<!--
+THESIS: Một ngày làm việc của cửa hàng chạy qua 100 giây; mỗi mốc giờ một việc lặp lại tự xong. Từ chối kiểu video "tính năng" liệt kê màn hình phần mềm.
+OWN-WORLD: nền xám lạnh #F3F4F5, mực #111214, một màu cam tín hiệu #FF5A1F chỉ cho thứ AI vừa làm; thẻ trắng bo 16px, chữ Be Vietnam Pro, biểu tượng Phosphor.
+STORY: chủ shop thấy 4 việc quen (hàng về, bill, hóa đơn, nhắc khách) tự chạy trên Zalo, Messenger, email, Excel họ đang dùng; con số phút cộng dồn cho thấy nhanh hơn rõ ràng; cuối video đặt lịch tư vấn.
+FIRST VIEWPORT: nền mực toàn khung, câu "Một ngày, bốn việc tự xong." cỡ lớn căn trái; sau đó dải giờ 8:00-18:00 ở đáy, đồng hồ to bên trái dải, bộ đếm phút góc phải trên, hàng 4 kênh dưới tên thương hiệu.
+FORM: Một ngày ở cửa hàng, vị trí 3 trong danh sách 7, seed 16fc19b7.
+FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
+-->
+<div id="stage">
+  <div id="brand" class="abs">THN Solutions<span>Một ngày ở cửa hàng</span></div>
+  <div id="saved" class="abs"><div class="n"><em id="savedN">0</em> phút</div><div class="l">việc lặp lại đã tự chạy hôm nay</div></div>
+  <div id="chans" class="abs">
+    <div class="ch" data-ch="zalo"><i class="ph ph-chat-circle-dots"></i>Zalo</div>
+    <div class="ch" data-ch="mess"><i class="ph ph-messenger-logo"></i>Messenger</div>
+    <div class="ch" data-ch="mail"><i class="ph ph-envelope-simple"></i>Email</div>
+    <div class="ch" data-ch="xls"><i class="ph ph-table"></i>Excel / sổ kho</div>
+  </div>
+
+  <!-- ============ SCENE A: hàng về kho ============ -->
+  <div id="capA" class="abs cap"><div class="t">8:40</div><div class="s">Hàng về kho. Thủ kho chỉ việc chụp phiếu giao, gửi vào Zalo.</div></div>
+  <div id="sA" class="abs scene">
+    <div id="aChat" class="abs card chat" style="left:0;top:0">
+      <div class="hd"><div class="av">K</div>Nhóm Zalo kho<small>8:40</small></div>
+      <div class="msgs">
+        <div class="b in" id="aM1">Hàng NCC Hoa Sen về rồi nhé</div>
+        <div id="aDocWrap" style="align-self:flex-start;position:relative;width:340px;height:300px">
+          <div id="aDoc" class="doc abs" style="left:0;top:0;width:340px;transform:rotate(-2deg)">
+            <h4>PHIẾU GIAO HÀNG</h4><div class="sub">Số 1187 · 07/12</div>
+            <table><tr><th>Mặt hàng</th><th>SL</th></tr>
+            <tr><td>Serum B5 30ml</td><td>48</td></tr>
+            <tr><td>Kem chống nắng SPF50</td><td>60</td></tr>
+            <tr><td>Sữa rửa mặt 150ml</td><td>36</td></tr></table>
+            <div id="aScan" class="scan" style="top:20px"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="aRead" class="abs card read" style="left:600px;top:0">
+      <div class="h"><i class="ph-bold ph-scan"></i>AI đọc phiếu</div>
+      <div class="kv" id="aK1"><span>Serum B5 30ml</span><b>+48</b></div>
+      <div class="kv" id="aK2"><span>Kem chống nắng SPF50</span><b>+60</b></div>
+      <div class="kv" id="aK3"><span>Sữa rửa mặt 150ml</span><b>+36</b></div>
+      <div class="kv" id="aK4"><span>Khớp đơn đặt NCC</span><b style="color:var(--ok)">Đủ số</b></div>
+    </div>
+    <div id="aSheet" class="abs card sheet" style="left:1080px;top:0">
+      <div class="hd"><i class="ph ph-package"></i>Tồn kho</div>
+      <div class="row th"><div>Mặt hàng</div><div class="r">Tồn</div><div class="r">Đơn chờ hàng</div></div>
+      <div class="row" id="aR1"><div>Serum B5</div><div class="r" id="aN1">3</div><div class="r"><span class="pill w" id="aP1">7 đơn chờ</span></div></div>
+      <div class="row" id="aR2"><div>Kem chống nắng</div><div class="r" id="aN2">0</div><div class="r"><span class="pill w" id="aP2">5 đơn chờ</span></div></div>
+      <div class="row" id="aR3"><div>Sữa rửa mặt</div><div class="r" id="aN3">14</div><div class="r"></div></div>
+      <div class="row" id="aR4" style="border-bottom:0;height:70px"><div style="grid-column:1/4;font-size:18px;color:var(--ink2)" id="aOut">12 khách đang chờ hàng</div></div>
+    </div>
+    <div class="abs met" id="aMet"><div class="a">Làm tay: nhập kho, dò đơn chờ, báo khách 25 phút</div><div class="z">Tự động <em>11 giây</em></div></div>
+  </div>
+
+  <!-- ============ SCENE B: bill chuyển khoản ============ -->
+  <div id="capB" class="abs cap"><div class="t">10:15</div><div class="s">Khách chuyển khoản, gửi ảnh bill vào Messenger.</div></div>
+  <div id="sB" class="abs scene">
+    <div id="bChat" class="abs card chat" style="left:0;top:0">
+      <div class="hd"><div class="av">L</div>Nguyễn Thị Lan<small>Messenger</small></div>
+      <div class="msgs">
+        <div class="b in" id="bM1">Mình chuyển khoản rồi nha shop</div>
+        <div id="bBill" class="doc" style="align-self:flex-start;width:300px;position:relative;padding:18px 20px">
+          <div style="display:flex;align-items:center;gap:8px;font-weight:700;color:var(--ok);font-size:15px"><i class="ph-bold ph-check-circle" style="font-size:20px"></i>Chuyển khoản thành công</div>
+          <div style="font-size:30px;font-weight:800;margin:10px 0 8px;font-variant-numeric:tabular-nums" id="bAmt">485.000 VND</div>
+          <div style="font-size:14px;color:var(--ink2);line-height:1.6">Nội dung: <b id="bNd">DH1047 LAN</b><br>Lúc 10:14:32 · 07/12</div>
+          <div id="bScan" class="scan" style="top:10px"></div>
+        </div>
+        <div class="typing" id="bTyping">Trợ lý đang trả lời...</div>
+        <div class="b out" id="bM2"><span class="by">Trợ lý AI của shop</span>Shop đã nhận 485.000đ cho đơn DH1047. Hàng gửi đi chiều nay, mã vận đơn shop nhắn sau ạ.</div>
+      </div>
+    </div>
+    <div id="bRead" class="abs card read" style="left:600px;top:0">
+      <div class="h"><i class="ph-bold ph-scan"></i>AI đọc bill</div>
+      <div class="kv" id="bK1"><span>Số tiền</span><b>485.000đ</b></div>
+      <div class="kv" id="bK2"><span>Nội dung</span><b>DH1047</b></div>
+      <div class="kv" id="bK3"><span>Đơn DH1047</span><b>485.000đ</b></div>
+      <div class="kv" id="bK4"><span>Khớp tiền và mã đơn</span><b style="color:var(--ok)">Khớp</b></div>
+    </div>
+    <div id="bSheet" class="abs card sheet" style="left:1080px;top:0">
+      <div class="hd"><i class="ph ph-receipt"></i>Đơn hàng hôm nay</div>
+      <div class="row th"><div>Đơn</div><div class="r">Tiền</div><div class="r">Trạng thái</div></div>
+      <div class="row"><div>DH1045 · Vy</div><div class="r">320.000</div><div class="r"><span class="pill g">Đã trả</span></div></div>
+      <div class="row"><div>DH1046 · Đức</div><div class="r">245.000</div><div class="r"><span class="pill g">Đã trả</span></div></div>
+      <div class="row" id="bR"><div>DH1047 · Lan</div><div class="r">485.000</div><div class="r"><span class="pill w" id="bP">Chờ tiền</span></div></div>
+      <div class="row" style="border-bottom:0;height:70px"><div style="grid-column:1/4;font-size:18px;color:var(--ink2)" id="bOut">Kho: chưa có đơn cần đóng gói</div></div>
+    </div>
+    <div class="abs met" id="bMet"><div class="a">Làm tay: mở app ngân hàng, dò đơn, nhắn khách 6 phút</div><div class="z">Tự động <em>8 giây</em></div><div class="x">Hôm nay: 38 bill</div></div>
+  </div>
+
+  <!-- ============ SCENE C: hóa đơn email ============ -->
+  <div id="capC" class="abs cap"><div class="t">14:30</div><div class="s">Hóa đơn nhà cung cấp về email. Không ai phải gõ lại.</div></div>
+  <div id="sC" class="abs scene">
+    <div id="cMail" class="abs card chat" style="left:0;top:0">
+      <div class="hd"><i class="ph ph-envelope-simple"></i>Hộp thư kế toán<small>14:30</small></div>
+      <div style="padding:22px;display:flex;flex-direction:column;gap:14px">
+        <div style="font-size:15px;color:var(--ink3)">Từ: Bao Bì Minh An</div>
+        <div style="font-size:22px;font-weight:700;line-height:1.3">Hóa đơn GTGT số 0004821 tháng 12</div>
+        <div id="cPdf" class="doc" style="position:relative;padding:18px 20px">
+          <h4>HÓA ĐƠN GIÁ TRỊ GIA TĂNG</h4><div class="sub">Số 0004821 · MST 0316 482 915</div>
+          <table>
+            <tr><td>Hộp quà Tết in 4 màu</td><td style="text-align:right">12.400.000</td></tr>
+            <tr><td>Thuế GTGT 8%</td><td style="text-align:right">992.000</td></tr>
+            <tr><th>Tổng thanh toán</th><th style="text-align:right">13.392.000</th></tr>
+          </table>
+          <div id="cScan" class="scan" style="top:14px"></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;font-size:15px;color:var(--ink2)"><i class="ph ph-file-pdf" style="font-size:22px"></i>HD_0004821.pdf · HD_0004821.xml</div>
+      </div>
+    </div>
+    <div id="cRead" class="abs card read" style="left:600px;top:0">
+      <div class="h"><i class="ph-bold ph-scan"></i>AI đọc hóa đơn</div>
+      <div class="kv" id="cK1"><span>Nhà cung cấp</span><b>Bao Bì Minh An</b></div>
+      <div class="kv" id="cK2"><span>Tiền hàng</span><b>12.400.000</b></div>
+      <div class="kv" id="cK3"><span>VAT 8%</span><b>992.000</b></div>
+      <div class="kv" id="cK4"><span>Hạn thanh toán</span><b>21/12</b></div>
+    </div>
+    <div id="cSheet" class="abs card sheet" style="left:1080px;top:0">
+      <div class="hd"><i class="ph ph-table"></i>Sổ mua hàng tháng 12.xlsx</div>
+      <div class="row th"><div>Nhà cung cấp</div><div class="r">Số HĐ</div><div class="r">Tổng</div></div>
+      <div class="row"><div>Vận tải Bắc Nam</div><div class="r">0011903</div><div class="r">4.860.000</div></div>
+      <div class="row"><div>VPP Hồng Hà</div><div class="r">0002277</div><div class="r">2.350.000</div></div>
+      <div class="row" id="cR"><div>Bao Bì Minh An</div><div class="r">0004821</div><div class="r">13.392.000</div></div>
+      <div class="row" style="border-bottom:0;height:70px"><div style="grid-column:1/4;font-size:18px;color:var(--ink2);display:flex;gap:10px;align-items:center" id="cOut"><i class="ph ph-chat-circle-dots" style="font-size:22px"></i>Đã báo Zalo kế toán: HĐ 0004821, hạn trả 21/12</div></div>
+    </div>
+    <div class="abs met" id="cMet"><div class="a">Làm tay: mở file, gõ vào sổ, báo kế toán 5 phút</div><div class="z">Tự động <em>9 giây</em></div><div class="x">Hôm nay: 14 hóa đơn</div></div>
+  </div>
+
+  <!-- ============ SCENE D: nhắc tái khám ============ -->
+  <div id="capD" class="abs cap"><div class="t">17:00</div><div class="s">Spa, phòng khám: tự nhắc tái khám riêng từng khách.</div></div>
+  <div id="sD" class="abs scene">
+    <div id="dList" class="abs card sheet" style="left:0;top:0;width:560px">
+      <div class="hd"><i class="ph ph-calendar-check"></i>Đến hạn tái khám ngày mai</div>
+      <div class="row th" style="grid-template-columns:1.3fr 1.2fr"><div>Khách</div><div class="r">Liệu trình</div></div>
+      <div class="row" style="grid-template-columns:1.3fr 1.2fr"><div>Chị Hạnh</div><div class="r">Trị nám, buổi 4</div></div>
+      <div class="row" style="grid-template-columns:1.3fr 1.2fr"><div>Anh Quang</div><div class="r">Nha chu, tái khám</div></div>
+      <div class="row" style="grid-template-columns:1.3fr 1.2fr"><div>Chị My</div><div class="r">Peel da, buổi 2</div></div>
+      <div class="row" style="grid-template-columns:1.3fr 1.2fr;border-bottom:0;color:var(--ink3)"><div>và 19 khách khác</div><div class="r"></div></div>
+    </div>
+    <div id="dChat" class="abs card chat" style="left:600px;top:0;width:500px">
+      <div class="hd"><div class="av">H</div>Chị Hạnh<small>Zalo</small></div>
+      <div class="msgs">
+        <div class="b out" id="dM1"><span class="by">Trợ lý AI của spa</span>Chị Hạnh ơi, mai là tròn 4 tuần từ buổi trị nám trước. Chị qua lúc 9h hay 15h tiện hơn ạ?</div>
+        <div class="b in" id="dM2">9h nhé em</div>
+        <div class="b out" id="dM3"><span class="by">Trợ lý AI của spa</span>Dạ em giữ 9h mai cho chị, kỹ thuật viên Trang ạ.</div>
+      </div>
+    </div>
+    <div id="dCal" class="abs card sheet" style="left:1140px;top:0;width:540px">
+      <div class="hd"><i class="ph ph-calendar-blank"></i>Lịch ngày mai</div>
+      <div class="row" style="grid-template-columns:.6fr 1.6fr"><div>8:00</div><div>Anh Quang</div></div>
+      <div class="row" id="dR" style="grid-template-columns:.6fr 1.6fr"><div>9:00</div><div id="dSlot" style="color:var(--ink3)">Trống</div></div>
+      <div class="row" style="grid-template-columns:.6fr 1.6fr"><div>10:30</div><div>Chị My</div></div>
+      <div class="row" style="grid-template-columns:.6fr 1.6fr;border-bottom:0"><div>15:00</div><div style="color:var(--ink3)">Trống</div></div>
+    </div>
+    <div class="abs met" id="dMet"><div class="a">Làm tay: lọc sổ, nhắn từng khách, xếp lịch 3 phút</div><div class="z">Tự động <em>6 giây</em></div><div class="x">Hôm nay: 22 khách</div></div>
+  </div>
+
+  <!-- timeline -->
+  <div id="tl" class="abs">
+    <div id="clock" class="abs">8:00</div>
+    <div id="track" class="abs"><div id="fill" class="abs"></div><div id="ticks"></div><div id="head" class="abs"></div></div>
+    <div id="note" class="abs">Số liệu minh họa</div>
+  </div>
+
+  <div id="intro" class="abs">
+    <div class="h">Một ngày,<br>bốn việc tự xong.</div>
+    <div class="p">Hàng về kho, bill chuyển khoản, hóa đơn nhà cung cấp, nhắc khách tái khám. Chạy trên Zalo, Messenger, email và Excel bạn đang dùng.</div>
+    <div class="k">THN Solutions</div>
+  </div>
+
+  <div id="outro" class="abs">
+    <div class="big"><em id="oN">389</em> phút</div>
+    <div class="u">việc lặp lại không ai phải làm tay trong một ngày.</div>
+    <div class="list">
+      <div><b>25 phút</b>nhập kho</div>
+      <div><b>228 phút</b>38 bill</div>
+      <div><b>70 phút</b>14 hóa đơn</div>
+      <div><b>66 phút</b>22 khách tái khám</div>
+    </div>
+    <div class="foot">
+      <div><div class="nm">THN Solutions</div><div class="sl">Giải pháp AI cho vận hành doanh nghiệp</div><div class="illus" style="margin-top:14px">Số liệu minh họa cho một cửa hàng mẫu.</div></div>
+      <div><div class="cta"><i class="ph-bold ph-calendar-plus" style="font-size:30px"></i>Đặt lịch tư vấn</div><div class="mail">nguyenhuytan@thnsolutions.net</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const ease=p=>1-Math.pow(1-p,4);                 // ease-out quart
+const prog=(t,a,d)=>ease(clamp((t-a)/d));
+const mix=(a,b,p)=>a+(b-a)*p;
+// show element from t0 (fade+rise) and hide at t1 (fade)
+function vis(el,t,t0,t1,{y=24,dur=.6,out=.35,x=0,scale=0}={}){
+  const pi=prog(t,t0,dur), po=t1==null?0:clamp((t-t1)/out);
+  const o=pi*(1-po);
+  el.style.opacity=o;
+  const s=scale?mix(1-scale,1,pi):1;
+  el.style.transform=`translate(${mix(x,0,pi)}px,${mix(y,0,pi)}px) scale(${s})`+(el.dataset.rot?` rotate(${el.dataset.rot})`:'');
+  el.style.visibility=o<=0.001?'hidden':'visible';
+}
+const fmt=n=>Math.round(n).toLocaleString('vi-VN');
+
+// ---------- timeline model ----------
+// day clock: real seconds -> minutes since 8:00
+const DAY=[[0,0],[5.5,0],[7,40],[25.5,40],[27.5,135],[46.5,135],[48.5,390],[66.5,390],[68.5,540],[86,540],[89,600]];
+function dayMin(t){for(let i=1;i<DAY.length;i++){const[a,ma]=DAY[i-1],[b,mb]=DAY[i];if(t<=b){return mix(ma,mb,ease(clamp((t-a)/(b-a))))}}return 600}
+const EVENTS=[40,135,390,540];
+// ticks
+const tk=$('ticks');
+for(let h=8;h<=18;h+=2){const d=document.createElement('div');d.className='tick abs';d.style.left=((h-8)/10*1450)+'px';d.textContent=h+':00';tk.appendChild(d)}
+const mks=EVENTS.map(m=>{const d=document.createElement('div');d.className='mk abs';d.style.left=(m/600*1450)+'px';$('track').appendChild(d);return d});
+// saved counter keyframes [time, value]
+const SAV=[[0,0],[22,0],[23.2,25],[43,25],[44.2,253],[63,253],[64.2,323],[83,323],[84.2,389]];
+function saved(t){let v=0;for(let i=1;i<SAV.length;i++){const[a,va]=SAV[i-1],[b,vb]=SAV[i];if(t>=a){v=t>=b?vb:mix(va,vb,ease((t-a)/(b-a)))}}return v}
+const chanAt=t=>t>=8&&t<26?(t<12?'zalo':'xls'):t>=28&&t<47?(t<36?'mess':(t<40?'xls':'mess')):t>=49&&t<67?(t<57?'mail':(t<61.5?'xls':'zalo')):t>=69&&t<87?(t<73?'xls':'zalo'):null;
+
+function typeText(el,t,t0,full,cps=40){const n=Math.floor(clamp((t-t0)*cps,0,full.length));el.textContent=full.slice(0,n)}
+
+function render(t){
+  // header & timeline
+  const m=dayMin(t), hh=8+Math.floor(m/60), mm=Math.floor(m%60);
+  $('clock').textContent=hh+':'+String(mm).padStart(2,'0');
+  $('fill').style.width=(m/600*1450)+'px';
+  $('head').style.left=(m/600*1450)+'px';
+  mks.forEach((d,i)=>d.classList.toggle('done',m>=EVENTS[i]&&t>[22,43,63,83][i]));
+  $('savedN').textContent=fmt(saved(t));
+  const c=chanAt(t);document.querySelectorAll('.ch').forEach(e=>e.classList.toggle('on',e.dataset.ch===c));
+
+  // intro
+  const io=1-clamp((t-4.6)/.6); $('intro').style.opacity=io; $('intro').style.visibility=io<=0?'hidden':'visible';
+  $('intro').querySelector('.h').style.transform=`translateY(${mix(30,0,prog(t,.2,1))}px)`;
+  $('intro').querySelector('.h').style.opacity=prog(t,.2,1);
+  $('intro').querySelector('.p').style.opacity=prog(t,1.2,1);
+
+  // ---- Scene A 7..26 ----
+  vis($('capA'),t,7,25.6,{y:16});vis($('sA'),t,7.2,25.6,{y:0});
+  vis($('aChat'),t,7.3,null,{x:-30,y:0});
+  vis($('aM1'),t,8.0,null,{y:10});
+  $('aDoc').dataset.rot='-2deg';vis($('aDoc'),t,9.0,null,{y:30});
+  const sa=clamp((t-11)/2.4);$('aScan').style.top=mix(20,240,sa)+'px';$('aScan').style.opacity=t>11&&t<13.6?1:0;
+  vis($('aRead'),t,11.2,null,{x:30,y:0});
+  ['aK1','aK2','aK3','aK4'].forEach((k,i)=>vis($(k),t,11.9+i*.55,null,{y:8,dur:.4}));
+  vis($('aSheet'),t,14.4,null,{x:30,y:0});
+  const pa=prog(t,15.6,1.2);
+  $('aN1').textContent=fmt(mix(3,51,pa));$('aN2').textContent=fmt(mix(0,60,pa));$('aN3').textContent=fmt(mix(14,50,pa));
+  [$('aR1'),$('aR2'),$('aR3')].forEach(r=>r.classList.toggle('lit',t>15.6&&t<18.5));
+  const aDone=t>=17.2;
+  $('aP1').className='pill '+(aDone?'g':'w');$('aP1').textContent=aDone?'Đã mở bán':'7 đơn chờ';
+  $('aP2').className='pill '+(aDone?'g':'w');$('aP2').textContent=aDone?'Đã mở bán':'5 đơn chờ';
+  $('aOut').innerHTML=t>=18.2?'<span style="color:var(--ink);font-weight:700">Đã nhắn 12 khách:</span> hàng về rồi, đơn giao trong hôm nay':'12 khách đang chờ hàng';
+  vis($('aMet'),t,20.2,null,{y:14});
+
+  // ---- Scene B 28..47 ----
+  vis($('capB'),t,28,46.6,{y:16});vis($('sB'),t,28.2,46.6,{y:0});
+  vis($('bChat'),t,28.3,null,{x:-30,y:0});
+  vis($('bM1'),t,29.0,null,{y:10});
+  vis($('bBill'),t,29.8,null,{y:30});
+  const sb=clamp((t-31.5)/2);$('bScan').style.top=mix(10,150,sb)+'px';$('bScan').style.opacity=t>31.5&&t<33.5?1:0;
+  vis($('bRead'),t,31.7,null,{x:30,y:0});
+  ['bK1','bK2','bK3','bK4'].forEach((k,i)=>vis($(k),t,32.3+i*.55,null,{y:8,dur:.4}));
+  vis($('bSheet'),t,34.6,null,{x:30,y:0});
+  const bPaid=t>=36.4;$('bR').classList.toggle('lit',t>36.4&&t<39.5);
+  $('bP').className='pill '+(bPaid?'g':'w');$('bP').textContent=bPaid?'Đã trả':'Chờ tiền';
+  $('bOut').innerHTML=t>=37.6?'<span style="color:var(--ink);font-weight:700">Kho:</span> đóng gói DH1047, gửi chiều nay':'Kho: chưa có đơn cần đóng gói';
+  const tyB=t>=38.4&&t<39.6;$('bTyping').style.display=tyB?'block':'none';
+  $('bM2').style.display=t>=39.6?'block':'none';vis($('bM2'),t,39.6,null,{y:12});
+  vis($('bMet'),t,41.2,null,{y:14});
+
+  // ---- Scene C 49..67 ----
+  vis($('capC'),t,49,66.6,{y:16});vis($('sC'),t,49.2,66.6,{y:0});
+  vis($('cMail'),t,49.3,null,{x:-30,y:0});
+  vis($('cPdf'),t,50.4,null,{y:24});
+  const sc=clamp((t-52)/2.2);$('cScan').style.top=mix(14,190,sc)+'px';$('cScan').style.opacity=t>52&&t<54.2?1:0;
+  vis($('cRead'),t,52.2,null,{x:30,y:0});
+  ['cK1','cK2','cK3','cK4'].forEach((k,i)=>vis($(k),t,52.8+i*.55,null,{y:8,dur:.4}));
+  vis($('cSheet'),t,55.2,null,{x:30,y:0});
+  vis($('cR'),t,57,null,{x:-20,y:0,dur:.5});$('cR').classList.toggle('lit',t>57&&t<60.5);
+  vis($('cOut'),t,58.6,null,{y:8});
+  vis($('cMet'),t,60.8,null,{y:14});
+
+  // ---- Scene D 69..87 ----
+  vis($('capD'),t,69,86.4,{y:16});vis($('sD'),t,69.2,86.4,{y:0});
+  vis($('dList'),t,69.3,null,{x:-30,y:0});
+  vis($('dChat'),t,71.2,null,{x:30,y:0});
+  vis($('dM1'),t,72.0,null,{y:12});vis($('dM2'),t,75.0,null,{y:12});vis($('dM3'),t,76.6,null,{y:12});
+  vis($('dCal'),t,73.6,null,{x:30,y:0});
+  const booked=t>=77.4;$('dR').classList.toggle('lit',t>77.4&&t<80.5);
+  $('dSlot').textContent=booked?'Chị Hạnh · trị nám buổi 4':'Trống';$('dSlot').style.color=booked?'var(--ink)':'var(--ink3)';$('dSlot').style.fontWeight=booked?700:400;
+  vis($('dMet'),t,80.6,null,{y:14});
+
+  // outro
+  const oo=prog(t,89,.8);$('outro').style.opacity=oo;$('outro').style.visibility=oo<=0?'hidden':'visible';
+  $('oN').textContent=fmt(mix(0,389,prog(t,89.6,2.2)));
+  $('outro').querySelector('.u').style.opacity=prog(t,90.6,.8);
+  $('outro').querySelector('.list').style.opacity=prog(t,91.6,.8);
+  $('outro').querySelector('.foot').style.opacity=prog(t,93,.8);
+}
+window.DURATION=100;
+window.render=render;
+render(0);
+// preview mode: ?play
+if(location.search.includes('play')){const s=performance.now();(function f(){render((performance.now()-s)/1000%window.DURATION);requestAnimationFrame(f)})()}
+if(location.search.match(/t=([\d.]+)/))render(parseFloat(RegExp.$1));
+</script>
+</body>
+</html>
