@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>THN Demo tự động hóa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE  công cụ trình diễn nghiêm túc, cùng họ với hồ sơ năng lực THN
+   IDEA   bảng điều phối vận hành: một tuyến trạm, mỗi việc chạy qua từng trạm và để lại nhật ký
+   PICTURE tuyến trạm của quy trình đang chọn, trạm sáng lên khi việc đi qua, bên dưới là dữ liệu thay đổi thật
+   COLOUR trắng, mực #111214, cam #FF5A1F đánh dấu bước đang chạy và việc cần người
+   TYPE   Be Vietnam Pro
+   LAYOUT laptop: thẻ chọn quy trình, tuyến trạm ngang, rồi hai cột thao tác và dữ liệu; điện thoại: một cột */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0f11);--ink:light-dark(#111214,#f2f2f0);--mute:light-dark(#5b5f66,#a3a7ad);--rule:light-dark(#dcdde0,#2a2c31);--soft:light-dark(#f4f4f2,#16181b);--acc:#FF5A1F;--ok:light-dark(#1f7a4d,#5fd39a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(5vw,16px)}
+h1,h2,h3{margin:0;font-weight:700;letter-spacing:-.02em;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(30px,3.6vw,44px)}
+h3{font-size:17px;line-height:1.3}
+p{margin:0}
+.top{border-bottom:1px solid var(--rule)}
+.top .wrap{display:flex;align-items:center;gap:16px;min-height:64px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;text-decoration:none;color:inherit}
+.brand svg{width:36px;height:36px}
+.top .note{margin-left:auto;font-size:14px;color:var(--mute)}
+.head{padding-block:32px 20px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px;align-items:end}
+.head p{color:var(--mute);font-size:17px}
+.tabs{display:flex;gap:0;border-bottom:2px solid var(--ink);flex-wrap:wrap}
+.tabs button{font:600 15px/1.2 inherit;font-family:inherit;background:none;border:0;padding:14px 18px;color:var(--mute);cursor:pointer;min-height:48px;border-bottom:3px solid transparent;margin-bottom:-2px}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+.tabs button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.route{display:grid;gap:0;margin:24px 0;padding:20px;background:var(--soft);border:1px solid var(--rule);border-radius:6px}
+.route ol{list-style:none;margin:0;padding:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px}
+.route li{position:relative;padding:12px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);font-size:14px;line-height:1.35;transition:border-color .25s,box-shadow .25s}
+.route li b{display:block;font-size:14px}
+.route li span{color:var(--mute)}
+.route li.done{border-color:var(--ink)}
+.route li.done b::after{content:" ✓";color:var(--ok)}
+.route li.run{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent)}
+.route li.wait{border-color:var(--acc);border-style:dashed}
+.route .who{display:inline-block;margin-top:6px;font-size:12px;font-weight:600;padding:2px 8px;border-radius:3px;background:var(--soft);color:var(--mute)}
+.route .who.hu{background:var(--acc);color:#111214}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:24px;padding-bottom:48px}
+.panel{border:1px solid var(--rule);border-radius:6px;padding:20px}
+.panel h3{margin-bottom:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:4px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font:600 15px/1 inherit;font-family:inherit;cursor:pointer}
+.btn:hover{background:var(--acc);border-color:var(--acc);color:#111214}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.ghost:hover{background:var(--soft)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+label{display:block;font-size:14px;font-weight:500;margin:12px 0 6px}
+input,select{width:100%;font:16px inherit;font-family:inherit;padding:10px 12px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink);min-height:44px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:0;border-top:2px solid var(--ink);margin-bottom:16px}
+.kpis div{padding:12px 12px 10px 0;border-bottom:1px solid var(--rule)}
+.kpis b{display:block;font-size:24px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+.kpis span{font-size:13px;color:var(--mute)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;padding:8px 10px 8px 0;border-bottom:1px solid var(--ink);white-space:nowrap}
+td{padding:9px 10px 9px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:3px;border:1px solid var(--rule);white-space:nowrap}
+.pill.ok{border-color:var(--ok);color:var(--ok)}
+.pill.hot{background:var(--acc);border-color:var(--acc);color:#111214}
+.pill.wait{border-color:var(--acc);color:var(--acc)}
+.log{margin-top:16px;max-height:220px;overflow:auto;border-top:1px solid var(--rule);font-size:14px}
+.log div{padding:7px 0;border-bottom:1px solid var(--rule);display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px}
+.log time{color:var(--mute);font-variant-numeric:tabular-nums}
+.chat{height:300px;overflow:auto;border:1px solid var(--rule);border-radius:4px;padding:12px;background:var(--soft);display:flex;flex-direction:column;gap:8px}
+.msg{max-width:82%;padding:9px 12px;border-radius:10px;font-size:15px;line-height:1.45}
+.msg.ai{background:var(--bg);border:1px solid var(--rule);align-self:flex-start}
+.msg.me{background:var(--ink);color:var(--bg);align-self:flex-end}
+.msg.sys{align-self:center;font-size:13px;color:var(--mute);background:none;padding:2px}
+.sample{font-size:13px;color:var(--mute);margin-top:12px}
+.hide{display:none}
+@media(max-width:900px){.head,.grid{grid-template-columns:minmax(0,1fr)}.route ol{grid-auto-flow:row}}
+@media (prefers-reduced-motion:reduce){.route li{transition:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+ <a class="brand" href="{{PORTFOLIO}}">{{LOGO}}<span>THN SOLUTIONS</span></a>
+ <span class="note">Bản trình diễn · dữ liệu mẫu</span>
+</div></header>
+
+<main class="wrap">
+ <div class="head">
+  <h1>Ba quy trình tự động hóa, chạy thử ngay trên trang.</h1>
+  <p>Chọn một quy trình, bấm chạy và xem từng bước được hệ thống xử lý. Bước nào cần người duyệt sẽ dừng lại chờ bạn.</p>
+ </div>
+
+ <div class="tabs" role="tablist" aria-label="Chọn quy trình">
+  <button role="tab" id="t-don" aria-controls="p-don" aria-selected="true">Đơn hàng online</button>
+  <button role="tab" id="t-ai" aria-controls="p-ai" aria-selected="false">Trợ lý AI chăm khách</button>
+  <button role="tab" id="t-chi" aria-controls="p-chi" aria-selected="false">Duyệt chi và hóa đơn</button>
+ </div>
+
+ <!-- ĐƠN HÀNG -->
+ <section id="p-don" role="tabpanel" aria-labelledby="t-don">
+  <div class="route"><ol id="r-don"></ol></div>
+  <div class="grid">
+   <div class="panel">
+    <h3>Đơn mới vào</h3>
+    <p class="sample" style="margin:0 0 12px">Đơn đến từ nhiều kênh cùng lúc. Đơn thiếu số điện thoại hoặc địa chỉ sẽ dừng ở bước xác nhận chờ nhân viên.</p>
+    <div class="row"><button class="btn" id="don-new">Nhận một đơn mới</button><button class="btn ghost" id="don-bad">Nhận đơn thiếu thông tin</button></div>
+    <div id="don-hold" class="hide" style="margin-top:14px"><p style="font-size:15px;margin-bottom:10px"><b>Cần nhân viên:</b> <span id="don-holdtxt"></span></p><div class="row"><button class="btn" id="don-fix">Gọi khách và bổ sung</button><button class="btn ghost" id="don-cancel">Hủy đơn</button></div></div>
+    <div class="log" id="don-log" aria-live="polite"></div>
+   </div>
+   <div class="panel">
+    <div class="kpis"><div><b id="k-don">0</b><span>đơn hôm nay</span></div><div><b id="k-dt">0 ₫</b><span>doanh thu</span></div><div><b id="k-vd">0</b><span>vận đơn đã tạo</span></div><div><b id="k-low">0</b><span>mã sắp hết hàng</span></div></div>
+    <h3>Tồn kho</h3>
+    <div class="scroll"><table><thead><tr><th>Sản phẩm</th><th class="n">Giá</th><th class="n">Tồn</th><th>Trạng thái</th></tr></thead><tbody id="don-kho"></tbody></table></div>
+    <h3 style="margin-top:18px">Đơn gần nhất</h3>
+    <div class="scroll"><table><thead><tr><th>Mã</th><th>Kênh</th><th>Sản phẩm</th><th class="n">Tiền</th><th>Trạng thái</th></tr></thead><tbody id="don-list"></tbody></table></div>
+   </div>
+  </div>
+ </section>
+
+ <!-- TRỢ LÝ AI -->
+ <section id="p-ai" role="tabpanel" aria-labelledby="t-ai" class="hide">
+  <div class="route"><ol id="r-ai"></ol></div>
+  <div class="grid">
+   <div class="panel">
+    <h3>Khách nhắn tin vào trang</h3>
+    <div class="chat" id="chat" aria-live="polite"></div>
+    <div class="row" style="margin-top:10px">
+     <button class="btn ghost" data-q="Kem chống nắng giá bao nhiêu vậy shop?">Hỏi giá</button>
+     <button class="btn ghost" data-q="Giao về Đà Nẵng mất mấy ngày?">Hỏi giao hàng</button>
+     <button class="btn ghost" data-q="Mình lấy 2 hộp serum nhé, số 0901 234 567">Đặt 2 hộp</button>
+     <button class="btn ghost" data-q="Hàng mình nhận bị móp, muốn đổi trả">Khiếu nại</button>
+    </div>
+    <form id="chatf" class="row" style="margin-top:10px"><label for="chatin" class="hide">Tin nhắn</label><input id="chatin" placeholder="Nhập tin nhắn như một khách hàng" autocomplete="off" style="flex:1 1 200px"><button class="btn">Gửi</button></form>
+    <p class="sample">Mô phỏng bằng luật để trình diễn. Bản thật dùng mô hình AI tinh chỉnh trên dữ liệu của doanh nghiệp.</p>
+   </div>
+   <div class="panel">
+    <div class="kpis"><div><b id="k-hoi">0</b><span>hội thoại</span></div><div><b id="k-nong">0</b><span>khách nóng</span></div><div><b id="k-chuyen">0</b><span>chuyển nhân viên</span></div></div>
+    <h3>Khách tiềm năng</h3>
+    <div class="scroll"><table><thead><tr><th>Khách</th><th>Nhu cầu</th><th>Mức độ</th><th>Việc tiếp theo</th></tr></thead><tbody id="ai-lead"></tbody></table></div>
+    <h3 style="margin-top:18px">Lịch nhắc theo dõi</h3>
+    <div class="scroll"><table><thead><tr><th>Thời điểm</th><th>Khách</th><th>Nội dung nhắc</th></tr></thead><tbody id="ai-nhac"></tbody></table></div>
+   </div>
+  </div>
+ </section>
+
+ <!-- DUYỆT CHI -->
+ <section id="p-chi" role="tabpanel" aria-labelledby="t-chi" class="hide">
+  <div class="route"><ol id="r-chi"></ol></div>
+  <div class="grid">
+   <div class="panel">
+    <h3>Tạo đề nghị chi</h3>
+    <form id="chif">
+     <label for="chi-nd">Nội dung</label><input id="chi-nd" value="Mua bao bì hộp quà Tết">
+     <label for="chi-tien">Số tiền (đồng)</label><input id="chi-tien" inputmode="numeric" value="18500000">
+     <label for="chi-ncc">Nhà cung cấp</label><select id="chi-ncc"><option>Công ty In Bao Bì Minh An</option><option>Công ty Vận tải Bắc Nam</option><option>Cửa hàng Văn phòng phẩm Hồng Hà</option></select>
+     <p class="sample">Hạn mức mẫu: dưới 5 triệu trưởng phòng duyệt; từ 5 đến 50 triệu thêm kế toán trưởng; trên 50 triệu thêm giám đốc.</p>
+     <div class="row" style="margin-top:12px"><button class="btn">Gửi đề nghị</button></div>
+    </form>
+    <div id="chi-act" class="hide" style="margin-top:16px"><p style="font-size:15px;margin-bottom:10px">Đến lượt <b id="chi-role"></b> duyệt.</p><div class="row"><button class="btn" id="chi-ok">Duyệt</button><button class="btn ghost" id="chi-no">Từ chối</button></div></div>
+    <div class="log" id="chi-log" aria-live="polite"></div>
+   </div>
+   <div class="panel">
+    <div class="kpis"><div><b id="k-cho">0</b><span>đang chờ duyệt</span></div><div><b id="k-hd">0</b><span>hóa đơn đã xuất</span></div><div><b id="k-khop">0</b><span>đã khớp sao kê</span></div></div>
+    <h3>Sổ đề nghị chi</h3>
+    <div class="scroll"><table><thead><tr><th>Mã</th><th>Nội dung</th><th class="n">Số tiền</th><th>Duyệt</th><th>Hóa đơn</th><th>Đối soát</th></tr></thead><tbody id="chi-list"></tbody></table></div>
+   </div>
+  </div>
+ </section>
+</main>
+
+<footer class="wrap" style="border-top:1px solid var(--rule);padding-block:20px;font-size:14px;color:var(--mute);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><span>THN Solutions · Bản trình diễn với dữ liệu mẫu, không kết nối hệ thống thật</span><a href="{{PORTFOLIO}}" style="color:inherit">Về hồ sơ năng lực</a></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const vnd=n=>n.toLocaleString('vi-VN')+' ₫';
+const clock=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+':'+String(d.getSeconds()).padStart(2,'0')};
+const wait=ms=>new Promise(r=>setTimeout(r,matchMedia('(prefers-reduced-motion: reduce)').matches?60:ms));
+const log=(el,t)=>{$(el).insertAdjacentHTML('afterbegin',`<div><time>${clock()}</time><span>${esc(t)}</span></div>`)};
+function route(id,steps){$(id).innerHTML=steps.map((s,i)=>`<li data-i="${i}"><b>${s[0]}</b><span>${s[1]}</span><br><i class="who ${s[2]==='Người'?'hu':''}" style="font-style:normal">${s[2]}</i></li>`).join('')}
+function mark(id,i,cls){const lis=$(id).querySelectorAll('li');lis.forEach((li,k)=>{li.classList.remove('run','wait');if(i<0)li.classList.remove('done');else if(k<i)li.classList.add('done');else li.classList.remove('done')});if(i>=0&&lis[i])lis[i].classList.add(cls||'run')}
+function doneAll(id){$(id).querySelectorAll('li').forEach(li=>{li.classList.remove('run','wait');li.classList.add('done')})}
+
+/* Tabs */
+const tabs=[...document.querySelectorAll('[role=tab]')];
+tabs.forEach(t=>t.addEventListener('click',()=>{tabs.forEach(x=>{const on=x===t;x.setAttribute('aria-selected',on);$(x.getAttribute('aria-controls')).classList.toggle('hide',!on)});try{localStorage.setItem('thn-tab',t.id)}catch(e){}}));
+try{const s=localStorage.getItem('thn-tab');if(s&&$(s))$(s).click()}catch(e){}
+
+/* ===== Đơn hàng ===== */
+route('r-don',[['Tiếp nhận','Gom đơn từ mọi kênh','Hệ thống'],['Xác nhận','Kiểm số điện thoại, địa chỉ','Hệ thống'],['Trừ kho','Giữ hàng cho đơn','Hệ thống'],['Tạo vận đơn','Đẩy sang đơn vị giao','Hệ thống'],['Báo cáo','Cập nhật doanh thu, tồn kho','Hệ thống']]);
+const kho=[{t:'Serum dưỡng ẩm 30ml',g:320000,c:14},{t:'Kem chống nắng SPF50',g:245000,c:6},{t:'Sữa rửa mặt dịu nhẹ',g:180000,c:22},{t:'Viên uống collagen',g:450000,c:4}];
+const kenh=['Facebook','Zalo','Shopee','TikTok Shop'];
+const ten=['Chị Lan','Anh Minh','Chị Hà','Anh Quân','Chị Thảo','Anh Tùng','Chị Ngọc'];
+let dons=[],sdon=1040,busy=false,hold=null,dt=0,vd=0;
+function renderKho(){$('don-kho').innerHTML=kho.map(p=>`<tr><td>${p.t}</td><td class="n">${vnd(p.g)}</td><td class="n">${p.c}</td><td>${p.c===0?'<span class="pill hot">Hết hàng</span>':p.c<=5?'<span class="pill wait">Sắp hết</span>':'<span class="pill ok">Đủ</span>'}</td></tr>`).join('');$('k-low').textContent=kho.filter(p=>p.c<=5).length}
+function renderDon(){$('don-list').innerHTML=dons.slice(0,6).map(d=>`<tr><td>${d.ma}</td><td>${d.k}</td><td>${d.sl}× ${d.p.t}</td><td class="n">${vnd(d.sl*d.p.g)}</td><td><span class="pill ${d.st==='Đã giao vận'?'ok':d.st==='Chờ nhân viên'?'wait':''}">${d.st}</span></td></tr>`).join('');$('k-don').textContent=dons.filter(d=>d.st!=='Đã hủy').length;$('k-dt').textContent=vnd(dt);$('k-vd').textContent=vd}
+async function chayDon(d,from){
+ busy=true;$('don-new').disabled=$('don-bad').disabled=true;
+ const steps=[
+  async()=>{log('don-log',`${d.ma}: nhận đơn từ ${d.k}, ${d.kh}, ${d.sl}× ${d.p.t}`)},
+  async()=>{if(!d.sdt){d.st='Chờ nhân viên';renderDon();mark('r-don',1,'wait');hold=d;$('don-holdtxt').textContent=`${d.ma} của ${d.kh} thiếu số điện thoại.`;$('don-hold').classList.remove('hide');log('don-log',`${d.ma}: thiếu số điện thoại, chuyển nhân viên`);return 'stop'}log('don-log',`${d.ma}: thông tin hợp lệ, tự xác nhận`)},
+  async()=>{if(d.p.c<d.sl){d.st='Hết hàng';renderDon();log('don-log',`${d.ma}: không đủ hàng, báo kho nhập thêm`);return 'stop'}d.p.c-=d.sl;renderKho();log('don-log',`${d.ma}: trừ ${d.sl} ${d.p.t}, còn ${d.p.c}`)},
+  async()=>{d.vd='GHN'+Math.floor(100000+Math.random()*899999);vd++;log('don-log',`${d.ma}: tạo vận đơn ${d.vd}`)},
+  async()=>{d.st='Đã giao vận';dt+=d.sl*d.p.g;renderDon();log('don-log',`${d.ma}: cập nhật báo cáo, doanh thu ${vnd(dt)}`)}
+ ];
+ for(let i=from;i<steps.length;i++){mark('r-don',i);await wait(650);const r=await steps[i]();if(r==='stop'){busy=false;$('don-new').disabled=$('don-bad').disabled=!!hold;return}}
+ doneAll('r-don');busy=false;$('don-new').disabled=$('don-bad').disabled=false;
+}
+function taoDon(thieu){if(busy)return;const p=kho[Math.floor(Math.random()*kho.length)];const d={ma:'DH'+(++sdon),k:kenh[sdon%4],kh:ten[sdon%ten.length],p,sl:1+(sdon%2),sdt:!thieu,st:'Đang xử lý'};dons.unshift(d);renderDon();chayDon(d,0)}
+$('don-new').addEventListener('click',()=>taoDon(false));
+$('don-bad').addEventListener('click',()=>taoDon(true));
+$('don-fix').addEventListener('click',()=>{const d=hold;if(!d)return;hold=null;$('don-hold').classList.add('hide');d.sdt=true;d.st='Đang xử lý';renderDon();log('don-log',`${d.ma}: nhân viên đã gọi và bổ sung số điện thoại`);chayDon(d,2)});
+$('don-cancel').addEventListener('click',()=>{const d=hold;if(!d)return;hold=null;$('don-hold').classList.add('hide');d.st='Đã hủy';renderDon();mark('r-don',-1);log('don-log',`${d.ma}: nhân viên hủy đơn`);$('don-new').disabled=$('don-bad').disabled=false});
+// Mở sẵn vài đơn mẫu
+[[0,'Shopee','Chị Mai',2],[2,'Facebook','Anh Đức',1],[1,'Zalo','Chị Vy',1]].forEach(([pi,k,kh,sl],n)=>{const p=kho[pi];p.c-=sl;dt+=sl*p.g;vd++;dons.push({ma:'DH'+(1037+n),k,kh,p,sl,sdt:true,st:'Đã giao vận'})});
+renderKho();renderDon();doneAll('r-don');log('don-log','Ba đơn mẫu đã chạy xong. Bấm "Nhận một đơn mới" để xem một đơn đi qua hệ thống.');
+
+/* ===== Trợ lý AI ===== */
+route('r-ai',[['Nhận tin nhắn','Mọi kênh về một hộp thư','AI'],['Hiểu nhu cầu','Hỏi giá, giao hàng, đặt mua, khiếu nại','AI'],['Trả lời','Theo dữ liệu sản phẩm và chính sách','AI'],['Chấm mức độ','Nóng, ấm, lạnh','AI'],['Chuyển giao','Ca khó sang nhân viên, lên lịch nhắc','Người']]);
+let hoi=0,nong=0,chuyen=0,stt=0;const leads=[],nhac=[];
+const khach=['Khách Facebook #','Khách Zalo #'];
+function bubble(cls,t){$('chat').insertAdjacentHTML('beforeend',`<div class="msg ${cls}">${esc(t)}</div>`);$('chat').scrollTop=$('chat').scrollHeight}
+function renderAi(){$('k-hoi').textContent=hoi;$('k-nong').textContent=nong;$('k-chuyen').textContent=chuyen;
+ $('ai-lead').innerHTML=leads.slice(0,6).map(l=>`<tr><td>${esc(l.k)}</td><td>${esc(l.n)}</td><td><span class="pill ${l.m==='Nóng'?'hot':l.m==='Cần người'?'wait':''}">${l.m}</span></td><td>${esc(l.v)}</td></tr>`).join('');
+ $('ai-nhac').innerHTML=nhac.slice(0,6).map(r=>`<tr><td style="white-space:nowrap">${r.t}</td><td>${esc(r.k)}</td><td>${esc(r.n)}</td></tr>`).join('')}
+function hieu(q){q=q.toLowerCase();
+ if(/móp|hỏng|đổi|trả|khiếu|tệ|lỗi|hoàn tiền|nhân viên/.test(q))return{n:'Khiếu nại',m:'Cần người',a:'Mình rất tiếc về sự cố này. Mình đã chuyển ngay cho nhân viên chăm sóc khách hàng, bạn sẽ được gọi lại trong vòng 15 phút để đổi hàng.',v:'Nhân viên gọi lại',h:true};
+ if(/lấy|đặt|mua|chốt|ship cho|\d{4}\s?\d{3}/.test(q))return{n:'Đặt mua',m:'Nóng',a:'Mình đã ghi nhận đơn 2 hộp Serum dưỡng ẩm 30ml, tổng 640.000 ₫, miễn phí giao hàng. Bạn cho mình xin địa chỉ nhận hàng nhé.',v:'Xin địa chỉ, tạo đơn'};
+ if(/giá|bao nhiêu|nhiêu tiền|khuyến mãi/.test(q))return{n:'Hỏi giá',m:'Ấm',a:'Kem chống nắng SPF50 đang có giá 245.000 ₫. Tuần này mua kèm sữa rửa mặt được giảm 10%. Bạn dùng cho da dầu hay da khô ạ?',v:'Gửi ưu đãi sau 1 ngày'};
+ if(/giao|ship|mấy ngày|bao lâu|vận chuyển/.test(q))return{n:'Hỏi giao hàng',m:'Ấm',a:'Đơn về Đà Nẵng thường nhận sau 2 đến 3 ngày. Đơn từ 300.000 ₫ được miễn phí giao hàng.',v:'Nhắc chốt đơn sau 1 ngày'};
+ return{n:'Tìm hiểu',m:'Lạnh',a:'Cảm ơn bạn đã nhắn shop. Bạn đang quan tâm sản phẩm chăm sóc da hay thực phẩm bổ sung để mình tư vấn đúng nhé?',v:'Theo dõi sau 3 ngày'}}
+let aiBusy=false;
+async function hoiAi(q){if(aiBusy||!q.trim())return;aiBusy=true;const k=khach[stt%2]+(2101+stt);stt++;hoi++;
+ bubble('me',q);mark('r-ai',0);await wait(450);const r=hieu(q);mark('r-ai',1);await wait(450);mark('r-ai',2);bubble('ai',r.a);await wait(450);mark('r-ai',3);
+ if(r.m==='Nóng')nong++;leads.unshift({k,n:r.n,m:r.m,v:r.v});await wait(400);
+ if(r.h){mark('r-ai',4,'wait');chuyen++;bubble('sys','Đã chuyển cho nhân viên CSKH');}else{mark('r-ai',4);}
+ const d=new Date(Date.now()+(r.h?15*60e3:r.m==='Lạnh'?3*864e5:864e5));nhac.unshift({t:(r.h?'Trong 15 phút':`${d.getDate()}/${d.getMonth()+1} lúc 9:00`),k,n:r.v});
+ renderAi();await wait(300);if(!r.h)doneAll('r-ai');aiBusy=false}
+document.querySelectorAll('[data-q]').forEach(b=>b.addEventListener('click',()=>hoiAi(b.dataset.q)));
+$('chatf').addEventListener('submit',e=>{e.preventDefault();const v=$('chatin').value;$('chatin').value='';hoiAi(v)});
+bubble('ai','Chào bạn, mình là trợ lý bán hàng của shop. Bạn muốn hỏi sản phẩm, giá hay đặt hàng?');
+leads.push({k:'Khách Zalo #2098',n:'Hỏi giá',m:'Ấm',v:'Gửi ưu đãi sau 1 ngày'},{k:'Khách Facebook #2097',n:'Đặt mua',m:'Nóng',v:'Xin địa chỉ, tạo đơn'});
+nhac.push({t:'Ngày mai lúc 9:00',k:'Khách Zalo #2098',n:'Gửi ưu đãi sau 1 ngày'});hoi=2;nong=1;renderAi();
+
+/* ===== Duyệt chi ===== */
+route('r-chi',[['Đề nghị','Nhân viên tạo, đính kèm báo giá','Người'],['Phân luồng','Chọn cấp duyệt theo hạn mức','Hệ thống'],['Duyệt','Từng cấp duyệt trên điện thoại','Người'],['Xuất hóa đơn','Lập chứng từ, gửi nhà cung cấp','Hệ thống'],['Đối soát','Khớp với sao kê ngân hàng','Hệ thống']]);
+let chis=[],schi=311,cur=null;
+const cap=t=>t<5e6?['Trưởng phòng']:t<=5e7?['Trưởng phòng','Kế toán trưởng']:['Trưởng phòng','Kế toán trưởng','Giám đốc'];
+function renderChi(){$('chi-list').innerHTML=chis.slice(0,7).map(c=>`<tr><td>${c.ma}</td><td>${esc(c.nd)}</td><td class="n">${vnd(c.t)}</td><td>${c.tc?'<span class="pill hot">Từ chối</span>':c.ok>=c.cap.length?'<span class="pill ok">Đủ '+c.cap.length+' cấp</span>':'<span class="pill wait">'+c.ok+'/'+c.cap.length+'</span>'}</td><td>${c.hd||'–'}</td><td>${c.khop?'<span class="pill ok">Khớp</span>':'–'}</td></tr>`).join('');
+ $('k-cho').textContent=chis.filter(c=>!c.tc&&c.ok<c.cap.length).length;$('k-hd').textContent=chis.filter(c=>c.hd).length;$('k-khop').textContent=chis.filter(c=>c.khop).length}
+async function sauDuyet(c){mark('r-chi',3);await wait(650);c.hd='HĐ'+String(4500+parseInt(c.ma.slice(2))).padStart(6,'0');renderChi();log('chi-log',`${c.ma}: xuất hóa đơn ${c.hd} cho ${c.ncc}`);mark('r-chi',4);await wait(800);c.khop=true;renderChi();log('chi-log',`${c.ma}: khớp giao dịch ${vnd(c.t)} trên sao kê`);doneAll('r-chi');$('chif').querySelector('button').disabled=false}
+function hoiCap(){const c=cur;$('chi-role').textContent=c.cap[c.ok];$('chi-act').classList.remove('hide');mark('r-chi',2,'wait')}
+$('chif').addEventListener('submit',async e=>{e.preventDefault();if(cur)return;const t=parseInt(($('chi-tien').value||'').replace(/\D/g,''),10);if(!t){$('chi-tien').focus();return}
+ const c={ma:'DC'+(++schi),nd:$('chi-nd').value||'Đề nghị chi',t,ncc:$('chi-ncc').value,cap:cap(t),ok:0};chis.unshift(c);cur=c;$('chif').querySelector('button').disabled=true;renderChi();
+ mark('r-chi',0);log('chi-log',`${c.ma}: ${c.nd}, ${vnd(t)}`);await wait(600);mark('r-chi',1);await wait(600);log('chi-log',`${c.ma}: cần ${c.cap.length} cấp duyệt: ${c.cap.join(', ')}`);hoiCap()});
+$('chi-ok').addEventListener('click',async()=>{const c=cur;log('chi-log',`${c.ma}: ${c.cap[c.ok]} đã duyệt`);c.ok++;renderChi();if(c.ok<c.cap.length){hoiCap();return}$('chi-act').classList.add('hide');cur=null;await sauDuyet(c)});
+$('chi-no').addEventListener('click',()=>{const c=cur;c.tc=true;log('chi-log',`${c.ma}: ${c.cap[c.ok]} từ chối, trả về người đề nghị`);$('chi-act').classList.add('hide');cur=null;renderChi();mark('r-chi',-1);$('chif').querySelector('button').disabled=false});
+chis.push({ma:'DC309',nd:'Thuê kho tháng 12',t:42000000,ncc:'Công ty Vận tải Bắc Nam',cap:cap(42e6),ok:2,hd:'HĐ004809',khop:true},{ma:'DC310',nd:'Mực in và giấy A4',t:2350000,ncc:'Cửa hàng Văn phòng phẩm Hồng Hà',cap:cap(235e4),ok:1,hd:'HĐ004810',khop:false});
+renderChi();doneAll('r-chi');log('chi-log','Hai đề nghị mẫu đã có trong sổ. Bấm "Gửi đề nghị" để tạo đề nghị mới.');
+}
+</script>
+</body>
+</html>
